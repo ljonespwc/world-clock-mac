@@ -15,8 +15,17 @@ Durable decisions for the product and its development environment. The product b
 - Native work runs under the separate standard macOS user `clockdev` at `/Users/clockdev/Developer/world-clock-mac`.
 - The personal Mac remains the Codex control, documentation, review, and publishing machine, with a checkout at `/Users/lancejones/projects/world-clock-mac`.
 - Xcode, Derived Data, signing credentials, platform components, and build artifacts stay on Hooli.
-- SSH is the normal development path. High Performance Screen Sharing with one virtual display is used for visual inspection and private GUI prompts.
+- SSH is the normal development path. Screen Sharing with one virtual display is used for visual inspection and private GUI prompts; High Performance is preferred when available and useful.
 - Gavin and OpenClaw remain outside the initial build loop. Any later testing role must be constrained and must not receive signing credentials or direct access to the `clockdev` working tree.
+
+## 2026-08-31 — Development access and toolchain isolation
+
+- The personal Mac connects to the World Clock account with the dedicated SSH alias `hooli-clockdev`; `ssh hooli` remains the separate `lanceclone` operational connection.
+- Hooli accesses only this private repository through a repository-scoped GitHub deploy key. Personal GitHub credentials are not copied to Hooli.
+- Xcode 26.6 is installed system-wide, but `/Users/clockdev/.zshenv` sets `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` only for `clockdev`.
+- Hooli’s base command-line tool selection remains `/Library/Developer/CommandLineTools` so Gavin’s environment is not changed.
+- Install and use only macOS development support for version 1.0. Mobile, Watch, TV, and Vision simulators and the optional predictive-code model are omitted.
+- Run native builds and tests with reduced process priority.
 
 ## 2026-08-31 — Platform and distribution
 

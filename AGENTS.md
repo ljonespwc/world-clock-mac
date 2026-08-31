@@ -4,9 +4,11 @@ This repository is the canonical home for the World Clock for Mac product and im
 
 ## Sources of truth
 
-- Read `README.md`, `docs/product-brief.md`, and `docs/decision-log.md` before product or implementation work.
+- Read `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md` before product or implementation work.
 - `docs/product-brief.md` is the product source of truth.
 - `docs/decision-log.md` records durable decisions made across Codex tasks.
+- `CHECKLIST.md` records milestone progress and the single next implementation target.
+- `docs/development-runbook.md` records the non-secret personal-Mac/Hooli operating procedure.
 - Treat visual studies as direction, not pixel-perfect implementation specifications.
 
 ## Development boundary

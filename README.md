@@ -4,12 +4,14 @@ Private product and engineering repository for a native macOS world clock. The p
 
 ## Current status
 
-Product definition and development-environment setup. The first implementation milestone is a standalone SwiftUI window containing the Metal globe proof.
+Product definition and the two-machine development environment are complete. The next milestone is a standalone SwiftUI window containing the Metal globe proof; see `CHECKLIST.md` for its acceptance gate.
 
 ## Start here
 
+- [`CHECKLIST.md`](CHECKLIST.md) — durable milestone tracker, current next step, acceptance gates, and the prompt for the next Codex task.
 - [`docs/product-brief.md`](docs/product-brief.md) — canonical product brief, user stories, feature scope, visual studies, and light architecture.
 - [`docs/decision-log.md`](docs/decision-log.md) — durable decisions that should survive across Codex tasks.
+- [`docs/development-runbook.md`](docs/development-runbook.md) — non-secret SSH, Hooli, Xcode, Git, Screen Sharing, and credential-boundary operating guide.
 - [`AGENTS.md`](AGENTS.md) — working agreements and the personal-Mac/Hooli development boundary.
 
 ## Environments
@@ -18,7 +20,7 @@ Product definition and development-environment setup. The first implementation m
 - **Hooli:** Xcode installation, compilation, tests, native execution, signing, and visual inspection through Screen Sharing.
 - **GitHub:** canonical shared history at `ljonespwc/world-clock-mac`.
 
-The local checkout on the personal Mac is `/Users/lancejones/projects/world-clock-mac`. The intended Hooli checkout is `/Users/clockdev/Developer/world-clock-mac`.
+The local checkout on the personal Mac is `/Users/lancejones/projects/world-clock-mac`. The Hooli checkout is `/Users/clockdev/Developer/world-clock-mac`.
 
 ## Documentation site
 

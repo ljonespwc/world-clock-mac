@@ -1,0 +1,220 @@
+# World Clock Build Checklist
+
+This is the durable implementation tracker for World Clock for Mac. The product scope and user stories remain authoritative in [`docs/product-brief.md`](docs/product-brief.md); durable product and technical decisions belong in [`docs/decision-log.md`](docs/decision-log.md); the two-machine operating procedure lives in [`docs/development-runbook.md`](docs/development-runbook.md).
+
+## How we use this checklist
+
+- Work on one milestone at a time. Do not begin the next milestone until the current acceptance gate is met.
+- Check an item only after verifying the real result on Hooli as `clockdev`.
+- Keep visual studies directional. Judge native implementation in Screen Sharing rather than treating screenshots as pixel-perfect specifications.
+- Run native builds and tests on Hooli with reduced priority, for example `nice -n 10 xcodebuild ...`.
+- Keep the personal-Mac and Hooli checkouts clean and synchronized before beginning a milestone.
+- Record any product or architecture decision that should survive future Codex tasks in `docs/decision-log.md`.
+- Do not add out-of-scope features to complete a milestone.
+
+## Current state
+
+**Next milestone:** M1 — Native shell and Metal globe proof
+
+- [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
+- [x] Ten visual studies created and connected to the relevant user stories.
+- [x] Private GitHub repository and personal-Mac control checkout established.
+- [x] Isolated Hooli user, SSH access, repository-scoped GitHub access, and remote checkout established.
+- [x] Xcode 26.6 and Swift 6.3.3 installed and isolated to `clockdev`.
+- [x] SwiftUI and MetalKit compiler smoke test passed on Hooli.
+
+## Milestone definition of done
+
+Every implementation milestone must satisfy all of these before it is marked complete:
+
+- [ ] The milestone acceptance gate is demonstrated on Hooli.
+- [ ] Relevant automated tests pass.
+- [ ] A clean reduced-priority Release build passes on Hooli.
+- [ ] Idle resource behaviour is checked when the milestone adds animation, rendering, or networking.
+- [ ] Native visual behaviour is inspected through Screen Sharing when the milestone changes the interface.
+- [ ] Accessibility labels and keyboard behaviour are included with the feature, not postponed by default.
+- [ ] The checklist and decision log are updated where needed.
+- [ ] After Lance approves the milestone, its scoped changes are committed and pushed; both checkouts end clean and synchronized.
+
+## M1 — Native shell and Metal globe proof
+
+**Purpose:** Retire the largest technical and visual risk before building the surrounding product.
+
+**User stories informed:** US-17, US-18, US-20, US-23
+
+- [ ] Create the native macOS Xcode project and `WorldClock` target in the Hooli checkout.
+- [ ] Use SwiftUI with the provisional display name `Meridian` and provisional macOS 15 deployment target.
+- [ ] Create a standalone SwiftUI development window that hosts an `MTKView` through `NSViewRepresentable`.
+- [ ] Render a Retina-sharp sphere with a provisional bundled surface treatment.
+- [ ] Add accurate perspective, lighting, and an atmospheric edge treatment without pursuing photorealism.
+- [ ] Derive a visible day/night terminator from a supplied `Date` and sun-direction vector.
+- [ ] Support direct drag rotation and restrained trackpad or scroll zoom.
+- [ ] Demonstrate a SwiftUI city marker and accessible label projected above the Metal view.
+- [ ] Redraw continuously only during manipulation or animation; verify the still globe becomes idle.
+- [ ] Add focused tests for deterministic sun direction, coordinate projection, and rotation state.
+
+**Acceptance gate:** A signed-off native proof can rotate smoothly, shows the day/night boundary for a known instant, keeps an overlaid city label aligned, becomes quiet at rest, and passes a clean build and tests on Hooli.
+
+## M2 — Application foundation and shared world state
+
+**Purpose:** Establish the smallest durable model that can drive every product surface.
+
+**User stories informed:** US-01–US-04, US-07, US-08, US-10, US-16
+
+- [ ] Add the native application lifecycle, `MenuBarExtra`, and detachable standard window.
+- [ ] Define one observable world state with a canonical selected `Date` and explicit live-versus-exploring state.
+- [ ] Define saved places using stable IDs, IANA timezone identifiers, coordinates, order, and optional personal labels.
+- [ ] Use Foundation `TimeZone`, `Calendar`, and locale APIs rather than hand-written timezone offsets.
+- [ ] Seed a restrained default set of five places for development and first-run evaluation.
+- [ ] Persist places, home/reference city, clock format, units, offset mode, and last-used view locally.
+- [ ] Add deterministic tests for daylight-saving transitions, date boundaries, relative-day labels, and offset calculations.
+
+**Acceptance gate:** The menu-bar app and standard window show the same five places from one shared selected instant, preserve their state across relaunch, and pass timezone boundary tests.
+
+## M3 — The world now
+
+**Purpose:** Deliver the first genuinely useful daily clock before adding time travel or weather.
+
+**User stories covered:** US-01–US-04, US-06
+
+- [ ] Design the world-panel hierarchy around home/reference place and saved-place rows.
+- [ ] Show local time, date, Today/Tomorrow/Yesterday, and relative-to-home offset for every place.
+- [ ] Add the persistent relative-offset versus UTC presentation toggle.
+- [ ] Build accurate sunrise-to-sunset daylight lanes with sun or moon markers.
+- [ ] Reflect lunar phase when the marker is in nighttime, if it remains visually quiet.
+- [ ] Support personal labels such as “Mum” or “Tokyo office.”
+- [ ] Ensure the panel opens immediately and reads clearly at its default size.
+
+**Acceptance gate:** In three seconds, a user can understand the time, date relationship, offset, and light state of five saved places without doing timezone arithmetic.
+
+## M4 — Shared time travel
+
+**Purpose:** Make synchronized exploration the product’s defining interaction.
+
+**User stories covered:** US-07–US-11
+
+- [ ] Add direct scrubbing from a place’s 24-hour lane.
+- [ ] Update every place from the same selected instant without drift.
+- [ ] Keep the home time, distance from now, and live-versus-forecast state unmistakable while scrubbing.
+- [ ] Add an obvious Now action and keyboard shortcut.
+- [ ] Drive dates, daylight lanes, celestial markers, greetings if present, and globe lighting from the selected instant.
+- [ ] Add restrained haptic ticks on supported trackpads only if they improve orientation.
+- [ ] Test date-boundary, daylight-saving, rapid-drag, and return-to-now behaviour.
+
+**Acceptance gate:** Scrubbing any row moves the entire world smoothly and correctly, and the user can never mistake the explored instant for now.
+
+## M5 — Personal places and integrated globe
+
+**Purpose:** Turn the globe proof and clock list into one coherent personal world.
+
+**User stories covered:** US-12–US-20
+
+- [ ] Search cities, regions, airports, and timezone abbreviations without requiring timezone expertise.
+- [ ] Add, rename, reorder, remove, and briefly undo removal of saved places.
+- [ ] Replace provisional globe surfaces with the approved bundled 4K daytime and nighttime-light texture set; record asset provenance.
+- [ ] Plot saved places accurately and keep labels legible without overwhelming the globe.
+- [ ] Rotate to home on first open and to a selected place on demand.
+- [ ] Search and jump to an unsaved city, then optionally add it.
+- [ ] Synchronize list selection, globe focus, local details, and selected instant.
+- [ ] Create an original, meaningful transition between list and globe views.
+- [ ] Evaluate 8K textures only after measuring visible Retina benefit, memory cost, and load time.
+
+**Acceptance gate:** A user can build a personal list, move fluidly between list and globe, and explore any saved or searched place without the two views feeling like separate products.
+
+## M6 — Place-level weather
+
+**Purpose:** Add atmosphere and practical context without turning the product into a forecast dashboard.
+
+**User stories covered:** US-05, US-09, US-11, US-24
+
+- [ ] Configure WeatherKit capability and required attribution without adding a backend.
+- [ ] Show current temperature and condition for saved and selected places.
+- [ ] Transition to hourly forecast data when the selected instant is forecastable.
+- [ ] Distinguish current, forecast, unavailable, and stale weather states.
+- [ ] Cache the last successful response per location for offline display.
+- [ ] Refresh conservatively only when the product is active and data is stale.
+- [ ] Keep all live and forecast weather off the globe surface.
+- [ ] Verify the clock remains fully usable when WeatherKit is unavailable.
+
+**Acceptance gate:** Weather makes each place feel alive at now and during time travel, while failure or disconnection never compromises the clock.
+
+## M7 — Native Mac interaction
+
+**Purpose:** Make the product feel immediate and inevitable on macOS.
+
+**User stories covered:** US-01, US-10, US-12, US-19, US-21
+
+- [ ] Finalize the menu-bar icon and label behaviour.
+- [ ] Add a configurable global shortcut to open or dismiss the clock.
+- [ ] Add complete keyboard navigation for places, search, add, view switching, scrubbing, and Now.
+- [ ] Refine panel positioning, focus, hover, and dismissal using minimal AppKit bridging only where needed.
+- [ ] Verify multiple-display, Space, full-screen-app, and menu-bar-placement behaviour.
+- [ ] Keep panel-closed CPU and network activity negligible.
+
+**Acceptance gate:** Every primary action works naturally from the keyboard, the panel behaves correctly across ordinary Mac display configurations, and the app is quiet while closed.
+
+## M8 — Ambient day and night
+
+**Purpose:** Create the emotionally distinctive surface that can carry the product’s marketing.
+
+**User stories covered:** US-22, US-23
+
+- [ ] Build a detachable, resizable, full-screen ambient window with minimal chrome.
+- [ ] Create one exceptional adaptive visual system with deliberately tuned day and night compositions.
+- [ ] Treat typography, numerals, colour, light, and motion as core product materials.
+- [ ] Make time, weather, daylight, and remote places readable from across a room.
+- [ ] Add restrained positional drift for long-running display protection.
+- [ ] Respect Reduce Motion and avoid continuous expensive rendering at rest.
+- [ ] Test window restoration and behaviour on a secondary display.
+
+**Acceptance gate:** The ambient view is useful at a distance, beautiful enough to anchor the App Store presentation, and safe to leave running for extended periods.
+
+## M9 — Accessibility, offline behaviour, and quality
+
+**Purpose:** Meet the version 1.0 quality bar under real constraints.
+
+**User stories covered:** US-21, US-23, US-24
+
+- [ ] Complete VoiceOver names, values, actions, rotor order, and focus behaviour.
+- [ ] Verify larger text, higher contrast, Reduce Motion, locale, temperature units, and 12/24-hour settings.
+- [ ] Verify saved time, date, daylight, persistence, and globe interaction with the network disabled.
+- [ ] Profile panel-open, panel-closed, globe-manipulation, and ambient idle CPU, GPU, memory, energy, and network use.
+- [ ] Verify time correctness through representative daylight-saving transitions and date boundaries.
+- [ ] Test first run, relaunch, sleep/wake, display changes, timezone changes, and damaged or missing cached weather.
+- [ ] Remove generic placeholder UI, accidental debug affordances, and unfinished states.
+
+**Acceptance gate:** The complete app remains understandable, attractive, correct, and responsive across accessibility settings, offline use, and ordinary Mac lifecycle changes.
+
+## M10 — App Store release candidate
+
+**Purpose:** Turn the finished product into a reviewable, sellable Mac application.
+
+- [ ] Resolve the final product name, icon, bundle identifier, default view, menu-bar treatment, home-city onboarding, and launch palette.
+- [ ] Configure sandbox entitlements, WeatherKit, signing, hardened runtime, and App Store distribution under the intended developer account.
+- [ ] Add the required privacy, weather attribution, support, and legal surfaces without adding analytics or accounts.
+- [ ] Complete App Store screenshots, description, keywords, pricing, category, support URL, and privacy answers.
+- [ ] Test a clean install and upgrade path outside the development account.
+- [ ] Archive and validate the release candidate in Xcode.
+- [ ] Complete a focused TestFlight or external beta pass with recorded findings and fixes.
+- [ ] Submit only after the version 1.0 quality bar and every must-have user story are verified.
+
+**Acceptance gate:** A clean, signed archive passes validation, the App Store presentation matches the product, and no known issue undermines the core promise: “See the world’s time, light, and weather as one living moment.”
+
+## Product decision gates
+
+These open decisions should be resolved only when their milestone gives us real evidence:
+
+- [ ] **Before M2 polish:** Confirm macOS 15 compatibility or intentionally move to macOS 26.
+- [ ] **Before M3 completion:** Choose default view and first-run home-city strategy.
+- [ ] **Before M7 completion:** Choose menu-bar icon versus local or remote time label.
+- [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
+- [ ] **Before M9 completion:** Decide whether greetings and sharing the selected instant earn 1.0 scope.
+- [ ] **Before M10:** Finalize the product name and icon concept.
+
+## Explicit non-goals for version 1.0
+
+Do not add calendar access, events, meetings, availability scoring, AI features, accounts, collaboration, analytics, advertising, subscriptions, mobile or web apps, global weather layers, live satellite or radar imagery, or a Mac screensaver plug-in.
+
+## Prompt for the next Codex task
+
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M1 — Native shell and Metal globe proof. Orient to both Git checkouts and preserve any existing changes. Implement and verify the smallest complete M1 proof on Hooli as `clockdev`, using reduced-priority Xcode builds. Do not begin M2 or add weather, persistence, menu-bar UI, signing, or release work. Show me the running proof through Screen Sharing and stop at the M1 acceptance gate for review.

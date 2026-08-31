@@ -66,6 +66,7 @@ Verified setup snapshot on 2026-08-31:
 - Hooli: Apple silicon running macOS 26.3.
 - Xcode: 26.6, build 17F113, installed in `/Applications/Xcode.app` from the Mac App Store.
 - Swift: 6.3.3.
+- Metal Toolchain: 17F109, installed through Xcode's component manager for M1 shader compilation.
 - Installed development scope: macOS only. iPhone, Watch, TV, and Vision simulators and the optional predictive-code model were not installed.
 - No Apple signing identity or provisioning material has been added.
 

@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M1 — Native shell and Metal globe proof
+**Next milestone:** M2 — Application foundation and local World state
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -22,6 +22,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] Isolated Hooli user, SSH access, repository-scoped GitHub access, and remote checkout established.
 - [x] Xcode 26.6 and Swift 6.3.3 installed and isolated to `clockdev`.
 - [x] SwiftUI and MetalKit compiler smoke test passed on Hooli.
+- [x] M1 native globe proof accepted after direct Hooli visual and interaction review.
 
 ## Milestone definition of done
 
@@ -38,20 +39,22 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 ## M1 — Native shell and Metal globe proof
 
+**Status:** Accepted on Hooli after direct monitor review.
+
 **Purpose:** Retire the largest technical and visual risk before building the surrounding product.
 
 **User stories informed:** US-17, US-18, US-20, US-23
 
-- [ ] Create the native macOS Xcode project and `WorldClock` target in the Hooli checkout.
-- [ ] Use SwiftUI with the provisional display name `Meridian` and provisional macOS 15 deployment target.
-- [ ] Create a standalone SwiftUI development window that hosts an `MTKView` through `NSViewRepresentable`.
-- [ ] Render a Retina-sharp sphere with a provisional bundled surface treatment.
-- [ ] Add accurate perspective, lighting, and an atmospheric edge treatment without pursuing photorealism.
-- [ ] Derive a visible day/night terminator from a supplied `Date` and sun-direction vector.
-- [ ] Support direct drag rotation and restrained trackpad or scroll zoom.
-- [ ] Demonstrate a SwiftUI city marker and accessible label projected above the Metal view.
-- [ ] Redraw continuously only during manipulation or animation; verify the still globe becomes idle.
-- [ ] Add focused tests for deterministic sun direction, coordinate projection, and rotation state.
+- [x] Create the native macOS Xcode project and `WorldClock` target in the Hooli checkout.
+- [x] Use SwiftUI with the provisional display name `Meridian` and provisional macOS 15 deployment target.
+- [x] Create a standalone SwiftUI development window that hosts an `MTKView` through `NSViewRepresentable`.
+- [x] Render a Retina-sharp sphere with a provisional bundled surface treatment.
+- [x] Add accurate perspective, lighting, and an atmospheric edge treatment without pursuing photorealism.
+- [x] Derive a visible day/night terminator from a supplied `Date` and sun-direction vector.
+- [x] Support direct drag rotation and restrained trackpad or scroll zoom.
+- [x] Demonstrate a SwiftUI city marker and accessible label projected above the Metal view.
+- [x] Redraw continuously only during manipulation or animation; verify the still globe becomes idle.
+- [x] Add focused tests for deterministic sun direction, coordinate projection, and rotation state.
 
 **Acceptance gate:** A signed-off native proof can rotate smoothly, shows the day/night boundary for a known instant, keeps an overlaid city label aligned, becomes quiet at rest, and passes a clean build and tests on Hooli.
 
@@ -240,4 +243,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M1 — Native shell and Metal globe proof. Orient to both Git checkouts and preserve any existing changes. Implement and verify the smallest complete M1 proof on Hooli as `clockdev`, using reduced-priority Xcode builds. Do not begin M2 or add weather, persistence, menu-bar UI, signing, or release work. Show me the running proof through Screen Sharing and stop at the M1 acceptance gate for review.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M2 — Application foundation and local World state. Orient to both Git checkouts and preserve any existing changes. Build the smallest shared application state, local World model and persistence layer that drive a native `MenuBarExtra` and detachable standard window from one selected instant and the same five development places. Use Foundation timezone and calendar APIs, add the milestone's deterministic boundary tests, and verify on Hooli as `clockdev` with reduced-priority builds. Do not begin M3 presentation polish, weather, time scrubbing, sharing, signing, or release work. Resolve the macOS 15 compatibility decision only when M2 produces evidence, then stop at the M2 acceptance gate for review.

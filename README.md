@@ -1,6 +1,6 @@
 # World Clock for Mac
 
-Private product and engineering repository for a native macOS world clock. The provisional display name is **Meridian**; durable technical names remain `world-clock-mac` and `WorldClock`.
+Private product and engineering repository for a native macOS world clock with portable, shareable Worlds. The provisional display name is **Meridian**; durable technical names remain `world-clock-mac` and `WorldClock`.
 
 ## Current status
 

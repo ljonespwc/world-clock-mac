@@ -49,3 +49,14 @@ Durable decisions for the product and its development environment. The product b
 - It does not visualize live or forecast weather.
 - No satellite feed, radar, precipitation tiles, cloud maps, or licensed meteorological raster service is required.
 - WeatherKit remains place-level information for saved-city rows and selected-city details.
+
+## 2026-08-31 — Product differentiation and Worlds
+
+- The product hierarchy is: the living world experience first, Worlds second, and sharing-led distribution third.
+- A World is a named local collection of people and places such as Family, Toyo, Clients, or a project team.
+- Version 1.0 supports multiple local Worlds and snapshot sharing without changing the no-account, no-backend product boundary.
+- A share contains a beautiful World Card image for immediate preview and a versioned portable `.meridianworld` file for import. The recipient receives an independent local copy, not membership in a live workspace.
+- The primary acquisition loop is: create a World, share it in Slack, let a teammate preview it, lead them to install Meridian, and import the World.
+- Version 1.0 uses the standard macOS share sheet. Slack is a high-value destination, not an API integration or required dependency.
+- World exports contain only the explicit World definition: display names, cities, IANA timezones, coordinates, ordering, and necessary metadata. They do not require email addresses, Slack IDs, weather caches, device location, accounts, or employee-status data.
+- Live synchronization, shared editing, roles, permissions, presence, team administration, a hosted web builder, hosted preview pages, and direct Slack integration come later, if the native snapshot loop proves valuable.

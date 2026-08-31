@@ -4,7 +4,7 @@
 
 **Platform:** Native macOS application, distributed through the Mac App Store
 
-**Working name:** TBD
+**Working name:** Meridian (provisional)
 
 **Document purpose:** Define the core user experience, user stories, feature priorities, scope boundaries, and a light implementation direction. This is intentionally not a full PRD.
 
@@ -22,6 +22,24 @@ It should be immediately useful from the menu bar, unusually satisfying to inter
 ## Product promise
 
 **See the world’s time, light, and weather as one living moment.**
+
+## Product strategy and differentiation
+
+Meridian should win in three layers, in this order:
+
+1. **The living world experience.** Time, daylight, weather, geography, typography, and motion make distant places feel present. This is the product people first notice and return to use.
+2. **Worlds.** A World is a named, personal collection of people and places—Family, Toyo, Clients, or a project team—seen through the same living clock. Worlds turn a generic timezone list into something that reflects the user’s actual life.
+3. **Sharing as distribution.** A World can be shared as a beautiful preview and a portable Meridian file. The recipient understands it in Slack, installs Meridian, and imports the World without creating an account.
+
+The intended acquisition loop is deliberately simple:
+
+1. Create a World.
+2. Share it in Slack.
+3. A teammate previews it.
+4. The teammate installs Meridian.
+5. The teammate imports the World.
+
+This is not a collaboration suite. Version 1.0 shares a thoughtfully designed snapshot, not a live workspace. Each imported World becomes the recipient’s own local copy.
 
 ## Intended users
 
@@ -46,6 +64,7 @@ It should be immediately useful from the menu bar, unusually satisfying to inter
 5. **Native and immediate.** It should open instantly, work offline for core time functions, respect Mac conventions, and feel quiet in the menu bar.
 6. **Delight must carry information.** Motion and visual effects should clarify state or reinforce the idea of a living world—not decorate empty space.
 7. **Private by default.** No account, behavioural tracking, contact upload, or server-side user profile is required.
+8. **Sharing should create understanding, not overhead.** A shared World should help someone grasp the shape of a family or team without introducing administration, presence, or another communication system.
 
 ## Primary product surfaces
 
@@ -64,6 +83,10 @@ An interactive geographic view of the same saved places and selected instant. Th
 ### 4. Ambient view
 
 A detachable, resizable, full-screen-capable display intended to remain visible. This is the spiritual connection to Bauhaus Clock: very little interface, exceptional typography and motion, and a composition that evolves with time, daylight, and weather.
+
+### 5. Worlds
+
+A restrained switcher and editor for named collections of people and places. A World uses the same panel, globe, selected instant, and ambient system as the personal clock; it is an organizing and sharing layer, not a separate application mode.
 
 ## Core user stories
 
@@ -173,6 +196,32 @@ As a user who enables Reduce Motion, VoiceOver, larger text, or higher contrast,
 
 As a travelling or disconnected user, I want saved times, dates, daylight calculations, and globe interactions to continue working, with the last weather update clearly marked as stale.
 
+### F. Create and share a World
+
+**US-25 — Create a named World**
+
+As someone whose life spans several groups, I want to create named Worlds such as Family, Toyo, or Clients so each group has a coherent view without becoming one enormous list.
+
+**US-26 — Put people on the map**
+
+As a team member, I want to add a person’s name and city to a World so I understand whose day I am looking at, not merely which timezone it is.
+
+**US-27 — Move between Worlds**
+
+As a user with personal and work contexts, I want to switch Worlds quickly while keeping each World’s people, places, order, and preferred view intact.
+
+**US-28 — Share a World beautifully**
+
+As the person who created a World, I want to share a polished visual preview and an importable Meridian file through the standard Mac share sheet so the value is clear before the recipient installs anything.
+
+**US-29 — Understand a World before installing**
+
+As a teammate receiving a World in Slack, I want its image preview to show the people, places, light, and current instant clearly so I understand why Meridian is useful before visiting the App Store.
+
+**US-30 — Import without an account**
+
+As a Meridian user, I want to preview and import a shared World as my own local copy so setup takes seconds and no account, team administration, or continuous connection is required.
+
 ## Product vision: Solar Almanac
 
 These screens make the user stories concrete through one coherent visual direction: warm ivory, ink-black typography, solar yellow, storm blue, dusk plum, fine rules, and atmospheric motion. The working name **Meridian** is used only for the design study. The interfaces are not final specifications; they are a shared visual target for product and engineering decisions.
@@ -243,6 +292,17 @@ These screens make the user stories concrete through one coherent visual directi
 - Accurate sunrise and sunset for the location and date.
 - A 24-hour daylight lane with a sun or moon marker.
 - Moon phase reflected when the marker is in nighttime.
+
+### Worlds and sharing
+
+- Create, rename, switch, reorder, and delete named Worlds.
+- Begin with one private personal World and let the user create additional Worlds for family, teams, clients, or any other context.
+- Add people and places with a display name, city, IANA timezone, and coordinates; email addresses, Slack identities, and employee metadata are not required.
+- Preserve each World’s entries, order, home/reference place, and preferred view locally.
+- Export a versioned `.meridianworld` snapshot that contains the World definition but no weather cache, usage history, account identifier, or precise device location.
+- Generate a beautiful World Card image showing the World name, current instant, people, places, daylight, and a clear Meridian/App Store invitation.
+- Share the World Card and portable file through the standard macOS share sheet. Slack is an important destination, not a version 1.0 integration.
+- Preview and validate an incoming World before import, explain that it becomes an independent local copy, and handle duplicate names without overwriting an existing World silently.
 
 ### Shared time travel
 
@@ -350,7 +410,9 @@ These are useful ideas from existing products, not commitments.
 - Meeting scheduling, availability windows, or overlap scoring.
 - Video-call links or meeting notifications.
 - AI assistant, natural-language planning, summaries, or recommendations.
-- Team workspaces, shared lists, collaborative planning, or multiplayer features.
+- Live team workspaces, shared editing, continuous synchronization, roles, permissions, administration, presence, status monitoring, or employee availability.
+- Slack OAuth, a Slack app, Slack-directory import, bot commands, or any other Slack API integration in version 1.0.
+- A hosted World builder, hosted World preview page, or web application in version 1.0.
 - User accounts, profiles, or cloud backend.
 - Advertising or behavioural analytics.
 - iPhone, iPad, Apple Watch, or web application at launch.
@@ -378,6 +440,15 @@ This is a product constraint, not a complete technical design.
 - Store canonical IANA timezone identifiers with each saved place.
 - Calculate local dates and relative-day labels from the shared selected instant.
 
+### World model and portable documents
+
+- Model a World as a stable ID, name, ordered entries, home/reference place, and view preferences. An entry contains a stable ID, display name, city, IANA timezone, and coordinates.
+- Keep the active World and shared selected `Date` in one observable app state so the panel, globe, ambient view, and export renderer never disagree.
+- Persist Worlds in the same small local Codable store as the rest of the application. A person or place may appear independently in more than one World.
+- Define a versioned, Codable import/export envelope for the provisional `.meridianworld` document type. Treat imports as untrusted data: validate the schema, bound collection and string sizes, and present a preview before writing locally.
+- Render the World Card from deterministic application state so its names, times, date relationship, and daylight state match the attached snapshot.
+- Use the standard macOS sharing system for the card and file. Do not introduce a service-specific Slack SDK or a server merely to support sharing.
+
 ### Rendering and motion
 
 - Use SwiftUI `Canvas` and `TimelineView` for clock faces, daylight lanes, celestial markers, and scheduled redraws.
@@ -402,15 +473,18 @@ This is a product constraint, not a complete technical design.
 
 ### Local data and privacy
 
-- Persist saved places and preferences locally using a small Codable store and `AppStorage`; a database is unnecessary for 1.0.
+- Persist Worlds, saved places, and preferences locally using a small Codable store and `AppStorage`; a database is unnecessary for 1.0.
 - No backend is required.
 - Do not require precise location. The user can choose a home city manually; optional location permission may be offered only as a convenience.
 - Network access should be limited to WeatherKit and any Apple-provided location lookup needed for explicit city search.
+- Sharing is always an explicit user action. The export preview must show exactly which names and cities will leave the Mac.
 
 ### Distribution
 
 - Sandboxed Mac App Store application.
 - Paid upfront; provisional price target is **US$19.99**, subject to positioning and beta feedback.
+- Register the portable World document type so a received `.meridianworld` file can open directly in Meridian after installation.
+- Treat the World Card and import file as the version 1.0 acquisition surface. A hosted preview builder and direct Slack support may follow only after the native loop is proven.
 - Full-screen ambient mode ships in the App Store app.
 - A true screensaver plug-in, if ever pursued, would be a separately distributed and notarized direct-download product.
 
@@ -427,6 +501,8 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 - Nothing looks like a generic settings dashboard or forecast app.
 - The default composition is good enough that most users never need to customize its appearance.
 - The ambient view is beautiful enough to serve as the product’s primary marketing demonstration.
+- A shared World Card remains legible and desirable in Slack at ordinary preview sizes.
+- An exported World imports faithfully on a clean installation without an account, hidden network dependency, or silent overwrite.
 
 ## Open product decisions
 
@@ -435,9 +511,11 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 3. Is manual home-city selection preferable to requesting location access on first run?
 4. How many visual systems should launch with 1.0: one adaptive system or several authored palettes?
 5. Should multilingual local greetings earn a place in 1.0, or follow once linguistic quality can be assured?
-6. Should sharing the selected instant be a 1.0 feature or a small follow-up?
-7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
-8. What is the final product name and icon concept?
+6. What final extension, icon, and public type identifier should the portable World document use if the product name changes before release?
+7. Should a second import of the same World offer replacement, duplication, or an explicit merge—and can version 1.0 remain snapshot-only by supporting only the first two?
+8. Should sharing the selected instant separately from a World be a 1.0 feature or a small follow-up?
+9. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
+10. What is the final product name and icon concept?
 
 ## Reference sources
 

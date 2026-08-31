@@ -55,21 +55,22 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Acceptance gate:** A signed-off native proof can rotate smoothly, shows the day/night boundary for a known instant, keeps an overlaid city label aligned, becomes quiet at rest, and passes a clean build and tests on Hooli.
 
-## M2 — Application foundation and shared world state
+## M2 — Application foundation and local World state
 
 **Purpose:** Establish the smallest durable model that can drive every product surface.
 
-**User stories informed:** US-01–US-04, US-07, US-08, US-10, US-16
+**User stories informed:** US-01–US-04, US-07, US-08, US-10, US-16, US-25–US-27
 
 - [ ] Add the native application lifecycle, `MenuBarExtra`, and detachable standard window.
-- [ ] Define one observable world state with a canonical selected `Date` and explicit live-versus-exploring state.
-- [ ] Define saved places using stable IDs, IANA timezone identifiers, coordinates, order, and optional personal labels.
+- [ ] Define one observable application state with an active World, a canonical selected `Date`, and explicit live-versus-exploring state.
+- [ ] Define a local World store with stable IDs, names, ordered entries, a home/reference place, and view preferences.
+- [ ] Define World entries using stable IDs, IANA timezone identifiers, coordinates, order, and optional person/place labels.
 - [ ] Use Foundation `TimeZone`, `Calendar`, and locale APIs rather than hand-written timezone offsets.
-- [ ] Seed a restrained default set of five places for development and first-run evaluation.
-- [ ] Persist places, home/reference city, clock format, units, offset mode, and last-used view locally.
+- [ ] Seed one private personal World with a restrained default set of five places for development and first-run evaluation.
+- [ ] Persist Worlds, active World, entries, home/reference city, clock format, units, offset mode, and last-used view locally.
 - [ ] Add deterministic tests for daylight-saving transitions, date boundaries, relative-day labels, and offset calculations.
 
-**Acceptance gate:** The menu-bar app and standard window show the same five places from one shared selected instant, preserve their state across relaunch, and pass timezone boundary tests.
+**Acceptance gate:** The menu-bar app and standard window show the active World’s same five places from one shared selected instant, preserve local World state across relaunch, and pass timezone boundary tests. No sharing UI is required yet.
 
 ## M3 — The world now
 
@@ -119,7 +120,7 @@ Every implementation milestone must satisfy all of these before it is marked com
 - [ ] Create an original, meaningful transition between list and globe views.
 - [ ] Evaluate 8K textures only after measuring visible Retina benefit, memory cost, and load time.
 
-**Acceptance gate:** A user can build a personal list, move fluidly between list and globe, and explore any saved or searched place without the two views feeling like separate products.
+**Acceptance gate:** A user can build the active World’s list, move fluidly between list and globe, and explore any saved or searched place without the two views feeling like separate products.
 
 ## M6 — Place-level weather
 
@@ -169,7 +170,27 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Acceptance gate:** The ambient view is useful at a distance, beautiful enough to anchor the App Store presentation, and safe to leave running for extended periods.
 
-## M9 — Accessibility, offline behaviour, and quality
+## M9 — Worlds and sharing-led distribution
+
+**Purpose:** Turn a personal clock into a meaningful, portable view of a family or team without adding collaboration infrastructure.
+
+**User stories covered:** US-25–US-30
+
+- [ ] Create, rename, switch, reorder, and delete multiple named Worlds while preserving one private personal World.
+- [ ] Add people and places to a World using a display name, city, IANA timezone, and coordinates without requiring email addresses or Slack identities.
+- [ ] Preserve each World’s entry order, home/reference place, and preferred view locally.
+- [ ] Define and register a versioned provisional `.meridianworld` document type containing only the World definition and required format metadata.
+- [ ] Treat imported files as untrusted: validate schema and size limits, present an exact preview, and never silently overwrite an existing World.
+- [ ] Import a shared World as an independent local copy with no account, backend, or continuing relationship to the sender.
+- [ ] Generate a polished World Card image from the same selected instant and World state shown in the app.
+- [ ] Make the World Card legible at ordinary Slack preview sizes and include a clear Meridian and Mac App Store invitation.
+- [ ] Share the card and portable file through the standard macOS share sheet without a Slack SDK or API integration.
+- [ ] Verify the complete acquisition loop using an ordinary Slack message: create, share, preview, install or open Meridian, and import.
+- [ ] Keep a hosted World builder, hosted preview page, live sync, shared editing, team administration, and direct Slack support out of version 1.0.
+
+**Acceptance gate:** From a clean installation, a recipient can understand a shared World from its Slack preview, open the attached file in Meridian, inspect exactly what it contains, and reproduce the sender’s snapshot locally without creating an account or overwriting existing data.
+
+## M10 — Accessibility, offline behaviour, and quality
 
 **Purpose:** Meet the version 1.0 quality bar under real constraints.
 
@@ -185,12 +206,13 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Acceptance gate:** The complete app remains understandable, attractive, correct, and responsive across accessibility settings, offline use, and ordinary Mac lifecycle changes.
 
-## M10 — App Store release candidate
+## M11 — App Store release candidate
 
 **Purpose:** Turn the finished product into a reviewable, sellable Mac application.
 
 - [ ] Resolve the final product name, icon, bundle identifier, default view, menu-bar treatment, home-city onboarding, and launch palette.
 - [ ] Configure sandbox entitlements, WeatherKit, signing, hardened runtime, and App Store distribution under the intended developer account.
+- [ ] Finalize the portable World document extension, icon, public type identifier, and safe open/import behaviour.
 - [ ] Add the required privacy, weather attribution, support, and legal surfaces without adding analytics or accounts.
 - [ ] Complete App Store screenshots, description, keywords, pricing, category, support URL, and privacy answers.
 - [ ] Test a clean install and upgrade path outside the development account.
@@ -208,12 +230,13 @@ These open decisions should be resolved only when their milestone gives us real 
 - [ ] **Before M3 completion:** Choose default view and first-run home-city strategy.
 - [ ] **Before M7 completion:** Choose menu-bar icon versus local or remote time label.
 - [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
-- [ ] **Before M9 completion:** Decide whether greetings and sharing the selected instant earn 1.0 scope.
-- [ ] **Before M10:** Finalize the product name and icon concept.
+- [ ] **Before M9 completion:** Finalize the portable World document extension and decide how a repeated import handles replacement versus duplication.
+- [ ] **Before M10 completion:** Decide whether greetings and sharing the selected instant separately from a World earn 1.0 scope.
+- [ ] **Before M11:** Finalize the product name and icon concept.
 
 ## Explicit non-goals for version 1.0
 
-Do not add calendar access, events, meetings, availability scoring, AI features, accounts, collaboration, analytics, advertising, subscriptions, mobile or web apps, global weather layers, live satellite or radar imagery, or a Mac screensaver plug-in.
+Do not add calendar access, events, meetings, availability scoring, AI features, accounts, live collaboration, shared editing, synchronization, presence, team administration, analytics, advertising, subscriptions, mobile or web apps, a hosted World builder, direct Slack integration, global weather layers, live satellite or radar imagery, or a Mac screensaver plug-in. Version 1.0 Worlds are explicit, portable snapshots owned locally by each recipient.
 
 ## Prompt for the next Codex task
 

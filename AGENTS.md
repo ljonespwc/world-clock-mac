@@ -24,6 +24,7 @@ This repository is the canonical home for the World Clock for Mac product and im
 
 - Keep the app native Swift and SwiftUI. The globe is a focused MetalKit component hosted inside SwiftUI.
 - Do not add a backend, user accounts, analytics, AI, calendar access, meeting features, or global weather layers unless the product brief is explicitly changed.
+- Version 1.0 Worlds are named local collections shared as explicit snapshot files and preview images. Do not turn them into live workspaces, synchronization, presence, team administration, or a Slack API integration.
 - Never commit Apple credentials, signing certificates, provisioning material, SSH private keys, `.env` files, here.now credentials, Xcode user data, Derived Data, or build artifacts.
 - Keep changes simple, scoped, reversible, and suitable for a solo developer.
 

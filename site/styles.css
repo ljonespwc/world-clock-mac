@@ -99,6 +99,14 @@ main > h1 + p {
   line-height: 1.42;
 }
 
+#product-promise + p + p {
+  max-width: 760px;
+  margin-top: -4px;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.58;
+}
+
 strong {
   font-weight: 680;
 }

@@ -8,26 +8,28 @@
 
 **Document purpose:** Define the core user experience, user stories, feature priorities, scope boundaries, and a light implementation direction. This is intentionally not a full PRD.
 
+## Product promise
+
+**Your world, alive.**
+
+Meridian is a living world clock for the people and places you care about—bringing their time, daylight, and weather into one beautiful view.
+
 ## Product idea
 
-Build the most beautiful and pleasurable world clock for Mac: a native time instrument that makes distant places feel alive.
+Build the most beautiful and pleasurable world clock for Mac: a native time instrument that makes the people and places someone cares about feel present.
 
 The product should answer two ordinary questions exceptionally well:
 
-1. What is it like there right now?
-2. What will it be like there when it is a different time here?
+1. What is their day like right now?
+2. What will their day look like when it is a different time here?
 
 It should be immediately useful from the menu bar, unusually satisfying to interact with, and beautiful enough to leave open as an ambient display. Time, daylight, weather, geography, and motion should feel like one coherent system rather than separate pieces of data.
-
-## Product promise
-
-**See the world’s time, light, and weather as one living moment.**
 
 ## Product strategy and differentiation
 
 Meridian should win in three layers, in this order:
 
-1. **The living world experience.** Time, daylight, weather, geography, typography, and motion make distant places feel present. This is the product people first notice and return to use.
+1. **The living world experience.** Time, daylight, weather, geography, typography, and motion make the people and places someone cares about feel present. This is the product people first notice and return to use.
 2. **Worlds.** A World is a named, personal collection of people and places—Family, Toyo, Clients, or a project team—seen through the same living clock. Worlds turn a generic timezone list into something that reflects the user’s actual life.
 3. **Sharing as distribution.** A World can be shared as a beautiful preview and a portable Meridian file. The recipient understands it in Slack, installs Meridian, and imports the World without creating an account.
 
@@ -74,7 +76,7 @@ A persistent but restrained menu-bar presence. Clicking it opens the main clock 
 
 ### 2. World panel
 
-The primary quick-use interface. It shows saved places as live rows, each with time, date relationship, daylight, weather, and timezone context. This is where users add, remove, reorder, and scrub places.
+The primary quick-use interface. It shows the people and places in the active World as live rows, each with time, date relationship, daylight, weather, and timezone context. This is where users add, remove, reorder, and scrub places.
 
 ### 3. Globe view
 
@@ -224,7 +226,7 @@ As a Meridian user, I want to preview and import a shared World as my own local 
 
 ## Product vision: Solar Almanac
 
-These screens make the user stories concrete through one coherent visual direction: warm ivory, ink-black typography, solar yellow, storm blue, dusk plum, fine rules, and atmospheric motion. The working name **Meridian** is used only for the design study. The interfaces are not final specifications; they are a shared visual target for product and engineering decisions.
+These screens show how Meridian can make the people and places in someone’s world feel alive through one coherent visual direction: warm ivory, ink-black typography, solar yellow, storm blue, dusk plum, fine rules, and atmospheric motion. The working name **Meridian** is used only for the design study. The interfaces are not final specifications; they are a shared visual target for product and engineering decisions.
 
 <figure class="product-shot">
   <img src="visuals/01-world-now.png" alt="Meridian world clock showing five cities with local times, weather, date relationships, and daylight lanes." loading="lazy">
@@ -501,6 +503,7 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 - Nothing looks like a generic settings dashboard or forecast app.
 - The default composition is good enough that most users never need to customize its appearance.
 - The ambient view is beautiful enough to serve as the product’s primary marketing demonstration.
+- A new user understands that Meridian is about the people and places they care about, not merely timezone conversion.
 - A shared World Card remains legible and desirable in Slack at ordinary preview sizes.
 - An exported World imports faithfully on a clean installation without an account, hidden network dependency, or silent overwrite.
 

@@ -1,0 +1,24 @@
+.DS_Store
+
+# Local and generated documentation output
+.build/
+.herenow/
+
+# Xcode
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+
+# Swift Package Manager
+.swiftpm/
+Packages/
+
+# Credentials and local environment
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.provisionprofile

@@ -1,0 +1,455 @@
+# World Clock for Mac — Initial Product Brief
+
+**Status:** Early product definition
+
+**Platform:** Native macOS application, distributed through the Mac App Store
+
+**Working name:** TBD
+
+**Document purpose:** Define the core user experience, user stories, feature priorities, scope boundaries, and a light implementation direction. This is intentionally not a full PRD.
+
+## Product idea
+
+Build the most beautiful and pleasurable world clock for Mac: a native time instrument that makes distant places feel alive.
+
+The product should answer two ordinary questions exceptionally well:
+
+1. What is it like there right now?
+2. What will it be like there when it is a different time here?
+
+It should be immediately useful from the menu bar, unusually satisfying to interact with, and beautiful enough to leave open as an ambient display. Time, daylight, weather, geography, and motion should feel like one coherent system rather than separate pieces of data.
+
+## Product promise
+
+**See the world’s time, light, and weather as one living moment.**
+
+## Intended users
+
+### Primary
+
+- People with family, friends, collaborators, or clients in several parts of the world.
+- Remote workers who regularly need to understand another person’s day without doing timezone arithmetic.
+- Mac users who value native, focused, beautifully made utilities.
+
+### Secondary
+
+- Travellers checking home and destination conditions.
+- Designers and desktop enthusiasts who want an ambient clock on a second display.
+- People who enjoy clocks, maps, weather, and the passage of time as objects of contemplation.
+
+## Product principles
+
+1. **Time should be felt, not decoded.** Daylight, weather, colour, motion, and geography should do part of the explanatory work.
+2. **One interaction should explain the whole world.** Scrubbing time in any place moves every place to the same instant.
+3. **Beautiful at rest; rewarding in motion.** The product must be worth looking at before the user touches it and become more revealing when they do.
+4. **Focused, not comprehensive.** It is a world clock, not a calendar, meeting assistant, weather app, or productivity suite.
+5. **Native and immediate.** It should open instantly, work offline for core time functions, respect Mac conventions, and feel quiet in the menu bar.
+6. **Delight must carry information.** Motion and visual effects should clarify state or reinforce the idea of a living world—not decorate empty space.
+7. **Private by default.** No account, behavioural tracking, contact upload, or server-side user profile is required.
+
+## Primary product surfaces
+
+### 1. Menu-bar clock
+
+A persistent but restrained menu-bar presence. Clicking it opens the main clock panel. The menu-bar label may be an icon, the local time, or one selected remote time.
+
+### 2. World panel
+
+The primary quick-use interface. It shows saved places as live rows, each with time, date relationship, daylight, weather, and timezone context. This is where users add, remove, reorder, and scrub places.
+
+### 3. Globe view
+
+An interactive geographic view of the same saved places and selected instant. The globe is not a separate mode with separate data; it is another expression of the same state.
+
+### 4. Ambient view
+
+A detachable, resizable, full-screen-capable display intended to remain visible. This is the spiritual connection to Bauhaus Clock: very little interface, exceptional typography and motion, and a composition that evolves with time, daylight, and weather.
+
+## Core user stories
+
+### A. Understand the world now
+
+**US-01 — Open instantly**
+
+As a Mac user, I want to open the clock from the menu bar so I can understand my saved places without switching context.
+
+**US-02 — Read several places at once**
+
+As someone with people in several timezones, I want to see their local times together so I do not have to perform timezone arithmetic.
+
+**US-03 — Understand the day relationship**
+
+As a user, I want each place to say Today, Tomorrow, or Yesterday relative to me so date-boundary mistakes are obvious.
+
+**US-04 — Understand light at a glance**
+
+As a user, I want an accurate sunrise-to-sunset lane and a sun or moon marker for each place so I can tell whether it is morning, daytime, evening, or night without reading the clock closely.
+
+**US-05 — Understand conditions without opening a weather app**
+
+As a user, I want the current temperature and condition for each place so I know what the day feels like there.
+
+**US-06 — Relate places to people**
+
+As a user, I want to rename “Europe/London” to “Mum” or “London office” so the clock reflects why I care about that timezone.
+
+### B. Explore another moment
+
+**US-07 — Scrub one instant across the world**
+
+As a user planning ahead, I want to drag the time marker in any city and have every city update in lockstep so I can understand the same future instant everywhere.
+
+**US-08 — Keep the reference clear**
+
+As I scrub, I want the header to tell me how far the selected instant is from now and what time it is at home so I never lose orientation.
+
+**US-09 — See forecast atmosphere**
+
+As I scrub through forecastable hours, I want weather and atmospheric colour to update to the hourly forecast so the future feels meaningfully different from now.
+
+**US-10 — Return to now immediately**
+
+As a user who has explored another time, I want one obvious action or keyboard shortcut to return the entire world to the live moment.
+
+**US-11 — Avoid false certainty**
+
+As a user, I want forecast information distinguished from current conditions, and unavailable weather to disappear gracefully, so the clock never presents invented precision.
+
+### C. Build a personal world
+
+**US-12 — Add a place quickly**
+
+As a user, I want to search cities, regions, airports, and timezone abbreviations so I can add a place without knowing its timezone identifier.
+
+**US-13 — Reorder by importance**
+
+As a user, I want to drag places into my preferred order so the people and places I care about most remain at the top.
+
+**US-14 — Remove without fuss**
+
+As a user, I want to remove a saved place directly from its row, with a brief undo opportunity, so maintenance feels effortless.
+
+**US-15 — Choose timezone language**
+
+As a user, I want to switch offsets between “relative to me” and UTC and have that preference persist so the display matches how I think about time.
+
+**US-16 — Preserve my setup**
+
+As a returning user, I want my places, names, order, units, clock format, and view preference restored automatically.
+
+### D. Explore geographically
+
+**US-17 — See saved places on a globe**
+
+As a user, I want to rotate an interactive globe with my saved places marked so their geographic relationships become intuitive.
+
+**US-18 — Focus a place**
+
+As a user, I want to select a city and have the globe rotate to it, showing its local time, weather, and daylight state.
+
+**US-19 — Jump anywhere**
+
+As a keyboard user, I want to search for a city and jump the globe to it without first saving it.
+
+**US-20 — See the living terminator**
+
+As a user, I want the globe’s day/night boundary to match the selected instant so time travel changes the planet, not only the numbers.
+
+### E. Live with it on the Mac
+
+**US-21 — Use it without a mouse**
+
+As a keyboard-oriented Mac user, I want shortcuts for opening, adding, searching, switching views, returning to now, and moving between places.
+
+**US-22 — Leave it open**
+
+As a user with a spare or external display, I want a full-screen ambient view that evolves quietly over the day.
+
+**US-23 — Respect accessibility settings**
+
+As a user who enables Reduce Motion, VoiceOver, larger text, or higher contrast, I want the clock to remain understandable and attractive.
+
+**US-24 — Remain useful offline**
+
+As a travelling or disconnected user, I want saved times, dates, daylight calculations, and globe interactions to continue working, with the last weather update clearly marked as stale.
+
+## Product vision: Solar Almanac
+
+These screens make the user stories concrete through one coherent visual direction: warm ivory, ink-black typography, solar yellow, storm blue, dusk plum, fine rules, and atmospheric motion. The working name **Meridian** is used only for the design study. The interfaces are not final specifications; they are a shared visual target for product and engineering decisions.
+
+<figure class="product-shot">
+  <img src="visuals/01-world-now.png" alt="Meridian world clock showing five cities with local times, weather, date relationships, and daylight lanes." loading="lazy">
+  <figcaption><strong>01 — The world now.</strong> Several places, their day relationship, local weather, and daylight state are understandable in one glance. <span>US-01–US-05</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/02-personal-places.png" alt="Meridian My Places editor with personal labels, reordering, local time, and UTC controls." loading="lazy">
+  <figcaption><strong>02 — A personal world.</strong> Places can be named for the people and reasons that make them meaningful, then reordered to match the user’s life. <span>US-06, US-12–US-16</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/03-shared-time-travel.png" alt="Meridian future-time view with synchronized cities and a shared time scrubber." loading="lazy">
+  <figcaption><strong>03 — One instant, everywhere.</strong> A single scrubber moves every city together while the reference place and route back to Now remain clear. <span>US-07, US-08, US-10</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/04-forecast-atmosphere.png" alt="Meridian forecast view showing rain, clouds, thunderstorms, sunshine, and clear night across five cities." loading="lazy">
+  <figcaption><strong>04 — Weather belongs to the moment.</strong> Conditions and atmospheric colour change with the selected time, with forecast state explicitly distinguished from current weather. <span>US-09, US-11</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/05-living-globe.png" alt="Meridian interactive globe centered on the Pacific with saved cities and an accurate day-night boundary." loading="lazy">
+  <figcaption><strong>05 — The living globe.</strong> Saved places sit on a geographic expression of the same instant, including the moving day–night terminator. <span>US-17, US-18, US-20</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/06-globe-search.png" alt="Meridian city search over the globe, with Honolulu selected and keyboard commands visible." loading="lazy">
+  <figcaption><strong>06 — Jump anywhere.</strong> Search can rotate the globe to an unsaved city, reveal its local context, or add it without leaving the keyboard. <span>US-18, US-19, US-21</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/07-menu-bar-quick-view.png" alt="Meridian compact Mac menu-bar popover with four world clocks, weather, and daylight indicators." loading="lazy">
+  <figcaption><strong>07 — Three-second utility.</strong> The essential world view is available from the menu bar without forcing a context switch. <span>US-01–US-05, US-21</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/08-ambient-day.png" alt="Meridian full-screen daytime ambient view with a large Vancouver clock, sun, weather, and four distant cities." loading="lazy">
+  <figcaption><strong>08 — Ambient day.</strong> A full-screen composition makes time, weather, and distance useful from across the room. <span>US-22</span></figcaption>
+</figure>
+
+<figure class="product-shot product-shot-dark">
+  <img src="visuals/09-ambient-night.png" alt="Meridian full-screen nighttime ambient view centered on Tokyo with the moon, city lights, weather, and distant cities." loading="lazy">
+  <figcaption><strong>09 — Ambient night.</strong> The same information system becomes a hushed night instrument instead of merely switching to dark mode. <span>US-22</span></figcaption>
+</figure>
+
+<figure class="product-shot">
+  <img src="visuals/10-accessible-offline.png" alt="Meridian large-text offline state showing live world times, stale weather status, accessibility features, and keyboard shortcuts." loading="lazy">
+  <figcaption><strong>10 — Graceful under constraint.</strong> Larger text, keyboard access, VoiceOver, reduced motion, and stale weather are first-class product states. <span>US-21, US-23, US-24</span></figcaption>
+</figure>
+
+## Must-have feature set for version 1.0
+
+### Clock and place list
+
+- Native macOS menu-bar app with a data-rich window-style panel.
+- Home location or reference timezone shown clearly at the top.
+- Five to eight places presented beautifully by default; additional places supported through scrolling.
+- City name or custom person/place label.
+- Large local time with 12- or 24-hour preference.
+- Local calendar date and Today/Tomorrow/Yesterday relationship.
+- Offset relative to home, with persistent UTC toggle.
+- Search, add, rename, reorder, remove, and undo remove.
+- Current local weather condition and temperature.
+- Accurate sunrise and sunset for the location and date.
+- A 24-hour daylight lane with a sun or moon marker.
+- Moon phase reflected when the marker is in nighttime.
+
+### Shared time travel
+
+- Dragging any city’s marker changes the selected instant for all places.
+- The home/reference line explains the selected instant and its distance from now.
+- Current conditions transition to hourly forecast when forecast data exists.
+- Clear “Now” action and keyboard shortcut.
+- Daylight lanes, dates, globe lighting, greetings, and forecast state all respond to the selected instant.
+
+### Globe
+
+- Graphic, rotatable globe rather than a conventional map.
+- High-resolution authored Earth surface with accurate geography and enough texture detail to remain crisp on a Retina display.
+- Saved places plotted and labelled without overwhelming the surface.
+- Automatic focus animation to the home location on first open.
+- Select a saved place to rotate to it and reveal local details.
+- Search and jump to an unsaved city.
+- Accurate day/night terminator for the selected instant.
+- Static nighttime-light texture revealed naturally on the dark side of the terminator.
+- Weather may appear in the selected city’s detail, but weather is not visualized across the globe itself.
+- Smooth transition between list and globe views.
+
+### Version 1.0 globe decision
+
+The globe communicates **geography, time, daylight, and human presence**. It is not a weather map.
+
+- The planet’s orientation, saved-city positions, daylight boundary, and transition into nighttime must be accurate for the selected instant.
+- Daytime surface imagery and nighttime lights are prepared, compressed assets bundled with the application so the globe remains available offline.
+- The globe does not require or consume live satellite imagery, weather radar, cloud maps, precipitation tiles, or a licensed raster feed.
+- WeatherKit continues to supply text and icon conditions for saved or selected cities, but those point forecasts do not alter the globe’s surface.
+- Any clouds used for atmosphere would be a restrained artistic texture, not a claim about live conditions. Version 1.0 may omit them entirely if the globe is stronger without them.
+
+### Ambient presentation
+
+- Detachable and resizable main window.
+- Full-screen ambient mode with minimal chrome.
+- At least one exceptional day palette and one exceptional night palette.
+- Typography and animation designed as core product materials, not interchangeable themes.
+- Sensible OLED protection, such as subtle periodic positional drift in ambient mode.
+
+### Native behaviour and quality
+
+- Global keyboard shortcut to open or dismiss the clock.
+- Useful keyboard controls throughout the panel.
+- Local persistence with no account.
+- Core clock behaviour works without a network connection.
+- Respect Reduce Motion, VoiceOver, system appearance, temperature units, locale, and 12/24-hour preference.
+- Low idle CPU use and no continuous network polling while the panel is closed.
+- Mac App Store sandbox compliance and WeatherKit attribution.
+
+## Jason Fried’s Omarchy clock: observed ideas and disposition
+
+Jason Fried’s five-minute demonstration is a particularly useful reference because it establishes a coherent 1.0 rather than a long speculative feature list. The following items were observed directly in his August 31, 2026 demo.
+
+| Observed idea | Our disposition | Why |
+|---|---|---|
+| Menu-bar globe icon tilted to Earth’s approximately 23-degree axial tilt | Consider | A lovely hidden rationale, but icon clarity matters more than literal borrowing. |
+| Header states the user’s current place | Must have | Preserves orientation and makes all offsets legible. |
+| Globe animates to the current location when opened | Must have | Connects the abstract globe to the user immediately. |
+| Saved city rows | Must have | The fastest practical representation of several places. |
+| Search and add by city, including keyboard shortcut | Must have | Core setup and daily maintenance. |
+| Midnight-to-midnight day lane | Must have, improved | Use real sunrise and sunset rather than a generic fixed daytime span. |
+| Yellow sun by day and white moon by night | Must have | Communicates daytime before the time is read. |
+| Moon marker reflects the real lunar phase | Must have if visually quiet | Beautiful, informative, and relatively bounded. |
+| Hover reveals a time-appropriate greeting in the local language | Consider for 1.0 | Delightful, but requires careful linguistic and regional accuracy. The architecture should allow it. |
+| Scrubbing one row updates every city | Must have | This is the core interaction. |
+| Greeting changes as the selected time changes | Consider | Worth including only if local greetings make 1.0. |
+| Relative-to-home offset and UTC mode | Must have | Serves both ordinary users and UTC-oriented users. |
+| Small weather readout beside each city | Must have, expanded | Weather should also affect the visual atmosphere and update to forecast during time travel. |
+| Drag to reorder and direct delete | Must have | Expected list management. |
+| Rotatable global view | Must have | Makes the product more than a polished timezone list. |
+| Click a city on the globe to see its time | Must have | Makes the globe useful, not ornamental. |
+| Keyboard search to jump the globe to a city | Must have | Efficient and delightful for exploration. |
+| Globe transition physically pushes city rows away | Consider | A strong example of meaningful playfulness; create an original transition with similar craft rather than copying it. |
+| Space toggles globe; A or plus adds a city | Must have in spirit | The exact keys can follow Mac conventions, but all primary actions need shortcuts. |
+| Local/UTC preference persists across sessions and views | Must have | Prevents repeated configuration. |
+
+## Additional competitive signals
+
+These are useful ideas from existing products, not commitments.
+
+### Strong considerations
+
+- **Person-centred labels** such as “Mum” or “Tokyo office,” seen in Zone Bar and Overlap.
+- **Global shortcut and adjustable text size,** as offered by Zone Bar.
+- **Subtle haptic ticks while scrubbing** on supported trackpads, as used by World Clock Pro.
+- **Copy or share the selected instant** as clean text: “Tuesday at 8:30 AM in Vancouver / Wednesday at 1:30 AM in Tokyo.”
+- **A clear stale-weather state** rather than blanking or silently showing old information.
+- **Local-only setup and no analytics,** a meaningful trust signal in newer Mac clock utilities.
+- **Widgets** for one or several favourite places, but only after the core menu-bar and ambient experiences are excellent.
+
+### Design-quality considerations inspired by Bauhaus Clock
+
+- Custom or carefully modified numerals rather than relying on an untouched system font everywhere.
+- Deliberately tuned day and night colour systems.
+- Clock movement with physical character rather than generic easing.
+- Fine grain, light, shadow, and glow used sparingly to create material presence.
+- Pixel-shift protection for long-running ambient mode.
+- A one-time purchase and an intentionally small product surface.
+
+## Explicitly out of scope
+
+- Calendar access or calendar display.
+- Event creation.
+- Meeting scheduling, availability windows, or overlap scoring.
+- Video-call links or meeting notifications.
+- AI assistant, natural-language planning, summaries, or recommendations.
+- Team workspaces, shared lists, collaborative planning, or multiplayer features.
+- User accounts, profiles, or cloud backend.
+- Advertising or behavioural analytics.
+- iPhone, iPad, Apple Watch, or web application at launch.
+- A conventional forecast dashboard with precipitation charts and ten-day forecasts.
+- Live or forecast weather visualization on the globe, including satellite clouds, radar, precipitation, or meteorological raster tiles.
+- An installable `.saver` screensaver module in the Mac App Store build.
+- Subscriptions.
+
+## Light architecture direction
+
+This is a product constraint, not a complete technical design.
+
+### Application shell
+
+- Build natively in Swift and SwiftUI.
+- Use SwiftUI `MenuBarExtra` with window style for the menu-bar panel.
+- Use a standard SwiftUI window scene for the detachable and ambient experiences.
+- Use a small AppKit bridge only where SwiftUI cannot deliver the required panel positioning, window focus, hover, or keyboard behaviour cleanly.
+- Provisional deployment target: macOS 15 or later. Re-evaluate a macOS 26-only target only if it produces a materially better product.
+
+### Time model
+
+- Maintain one canonical selected `Date` shared by every surface.
+- Use Foundation `TimeZone`, `Calendar`, and locale APIs for timezone and daylight-saving behaviour; do not hand-roll offsets.
+- Store canonical IANA timezone identifiers with each saved place.
+- Calculate local dates and relative-day labels from the shared selected instant.
+
+### Rendering and motion
+
+- Use SwiftUI `Canvas` and `TimelineView` for clock faces, daylight lanes, celestial markers, and scheduled redraws.
+- Build the globe as a small custom Metal renderer hosted in SwiftUI through `NSViewRepresentable` and `MTKView`; do not attempt to construct the high-fidelity globe from ordinary SwiftUI shapes or MapKit.
+- Render a sphere mesh with bundled, compressed daytime-surface and static nighttime-light textures. Begin with a 4K texture set and evaluate 8K assets on Retina displays only after measuring memory use, load time, and visible improvement.
+- Calculate the day/night terminator in the globe shader from a sun-direction vector derived from the canonical selected `Date`. Time scrubbing updates that vector rather than swapping pre-rendered planet images.
+- Use restrained shader effects for atmospheric rim light and the transition into night. The surface should remain authored and legible rather than becoming a photorealistic space simulation.
+- Project saved-city latitude and longitude into screen coordinates and render their sharp labels and interaction states as accessible SwiftUI overlays above the Metal view.
+- Support drag rotation, smooth focus animation, scroll or trackpad zoom, and hit testing without introducing a general-purpose game engine.
+- Render continuously only during direct manipulation or animation. When the globe is still, redraw on meaningful state changes so idle GPU and battery use remain negligible.
+- Drive the list, globe lighting, selected-city details, and ambient display from the same observable world-state model.
+
+### Weather and celestial data
+
+- Use Apple WeatherKit for current conditions and hourly forecasts.
+- Treat WeatherKit as place-level information for clock rows and selected-city details, not as a source for a global weather layer.
+- Cache weather per location and avoid refreshing while the product is closed or inactive.
+- A provisional refresh policy is 20–30 minutes for current conditions, with explicit refresh when the user reopens after a stale interval.
+- Preserve the last successful weather response for offline use and label it when stale.
+- Use WeatherKit’s required Apple Weather attribution and legal link.
+- Derive sunrise, sunset, and forecast availability from WeatherKit where available; keep astronomical calculations isolated behind a service boundary so behaviour can be verified independently.
+
+### Local data and privacy
+
+- Persist saved places and preferences locally using a small Codable store and `AppStorage`; a database is unnecessary for 1.0.
+- No backend is required.
+- Do not require precise location. The user can choose a home city manually; optional location permission may be offered only as a convenience.
+- Network access should be limited to WeatherKit and any Apple-provided location lookup needed for explicit city search.
+
+### Distribution
+
+- Sandboxed Mac App Store application.
+- Paid upfront; provisional price target is **US$19.99**, subject to positioning and beta feedback.
+- Full-screen ambient mode ships in the App Store app.
+- A true screensaver plug-in, if ever pursued, would be a separately distributed and notarized direct-download product.
+
+## Version 1.0 quality bar
+
+The product is not ready merely when every feature exists. Version 1.0 should meet these experience conditions:
+
+- Opening the panel feels immediate.
+- Every displayed time remains correct through daylight-saving transitions and date boundaries.
+- Scrubbing is smooth and all representations remain synchronized.
+- The interface is fully usable with keyboard and VoiceOver.
+- The clock remains useful without weather or connectivity.
+- Idle CPU and network activity are negligible.
+- Nothing looks like a generic settings dashboard or forecast app.
+- The default composition is good enough that most users never need to customize its appearance.
+- The ambient view is beautiful enough to serve as the product’s primary marketing demonstration.
+
+## Open product decisions
+
+1. Is the product’s default view the place list, the globe, or the last-used view?
+2. Should the menu-bar item show only an icon, local time, or one chosen remote time?
+3. Is manual home-city selection preferable to requesting location access on first run?
+4. How many visual systems should launch with 1.0: one adaptive system or several authored palettes?
+5. Should multilingual local greetings earn a place in 1.0, or follow once linguistic quality can be assured?
+6. Should sharing the selected instant be a 1.0 feature or a small follow-up?
+7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
+8. What is the final product name and icon concept?
+
+## Reference sources
+
+- [Jason Fried’s Omarchy world clock demonstration](https://x.com/jasonfried/status/2094225265069379678)
+- [DHH’s announcement that the clock is intended for Omarchy 4.1](https://x.com/dhh/status/2094286817910501779)
+- [Bauhaus Clock](https://bauhausclock.com/)
+- [Apple: MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra)
+- [Apple: WeatherKit](https://developer.apple.com/weatherkit/)
+- [Apple: TimeZone](https://developer.apple.com/documentation/foundation/timezone)
+- [Apple: Mac App Store review requirements](https://developer.apple.com/app-store/review/guidelines/)
+- [Zone Bar](https://sindresorhus.com/zone-bar)
+- [Dato](https://sindresorhus.com/dato)
+- [Overlap](https://apps.apple.com/us/app/overlap-world-clock/id1516950324?platform=mac)
+- [World Clock Pro](https://worldclock.pro/mac)
+- [Elsewhen](https://apps.apple.com/us/app/elsewhen-menu-bar-world-clock/id6787928976?mt=12)

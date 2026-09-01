@@ -2,9 +2,13 @@ import SwiftUI
 
 struct IntegratedGlobeView: View {
   @EnvironmentObject private var applicationState: ApplicationState
+  @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.scenePhase) private var scenePhase
   @StateObject private var model = GlobeViewModel()
   @State private var lastFocusedPlaceID: String?
+  @State private var weatherConsumerID = UUID()
+  @State private var isVisible = false
 
   let onSearch: () -> Void
   let onManagePlaces: () -> Void
@@ -30,6 +34,8 @@ struct IntegratedGlobeView: View {
         .frame(width: 300)
     }
     .onAppear {
+      isVisible = true
+      synchronizeWeatherActivity()
       synchronizeModel()
       let initial = focusedPlace ?? world.homeEntry.map(FocusedPlace.init(entry:))
       if let initial {
@@ -37,10 +43,26 @@ struct IntegratedGlobeView: View {
         model.focus(on: initial.coordinates, animated: false)
       }
     }
-    .onChange(of: applicationState.selectedDate) { _, _ in synchronizeModel() }
-    .onChange(of: applicationState.activeWorld) { _, _ in synchronizeModel() }
+    .onDisappear {
+      isVisible = false
+      weatherCoordinator.deactivate(consumer: weatherConsumerID)
+    }
+    .onChange(of: scenePhase) { _, _ in synchronizeWeatherActivity() }
+    .onChange(of: applicationState.selectedInstantMode) { _, _ in
+      synchronizeWeatherActivity()
+    }
+    .onChange(of: applicationState.selectedDate) { _, _ in
+      synchronizeModel()
+      guard isVisible, scenePhase == .active else { return }
+      weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
+    }
+    .onChange(of: applicationState.activeWorld) { _, _ in
+      synchronizeModel()
+      synchronizeWeatherActivity()
+    }
     .onChange(of: applicationState.focusedPlace) { _, newFocus in
       synchronizeModel()
+      synchronizeWeatherActivity()
       guard let newFocus, newFocus.id != lastFocusedPlaceID else { return }
       lastFocusedPlaceID = newFocus.id
       model.focus(on: newFocus.coordinates, animated: !reduceMotion)
@@ -135,6 +157,14 @@ struct IntegratedGlobeView: View {
           periodSize: 25
         )
 
+        WeatherReadout(
+          presentation: focusedWeather,
+          units: world.viewPreferences.units,
+          style: .detail
+        )
+
+        WeatherModeSummary(mode: applicationState.selectedInstantMode)
+
         if isExploring {
           VStack(alignment: .leading, spacing: 9) {
             Label(
@@ -195,6 +225,16 @@ struct IntegratedGlobeView: View {
 
       Spacer()
 
+      WeatherSurfaceFooter(
+        presentations: focusedPlace == nil ? [] : [focusedWeather],
+        hasFailedRefresh: focusedPlace.map {
+          weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
+        } ?? false,
+        attribution: weatherCoordinator.attribution,
+        now: applicationState.currentDate,
+        onRetry: weatherCoordinator.retryActive
+      )
+
       Button(action: onSearch) {
         Label("Jump anywhere", systemImage: "magnifyingglass")
       }
@@ -227,6 +267,39 @@ struct IntegratedGlobeView: View {
 
   private func synchronizeModel() {
     model.update(selectedDate: applicationState.selectedDate, places: globePlaces)
+  }
+
+  private var focusedWeather: WeatherPresentation {
+    guard let focusedPlace else { return .unavailable }
+    return weatherCoordinator.presentation(
+      for: focusedPlace.coordinates,
+      mode: applicationState.selectedInstantMode,
+      selectedDate: applicationState.selectedDate,
+      now: applicationState.currentDate
+    )
+  }
+
+  private var weatherLocations: [WeatherLocation] {
+    var locations = world.orderedEntries.map { WeatherLocation(coordinates: $0.coordinates) }
+    if let focusedPlace {
+      let focused = WeatherLocation(coordinates: focusedPlace.coordinates)
+      if !locations.contains(focused) {
+        locations.append(focused)
+      }
+    }
+    return locations
+  }
+
+  private func synchronizeWeatherActivity() {
+    guard isVisible, scenePhase == .active else {
+      weatherCoordinator.deactivate(consumer: weatherConsumerID)
+      return
+    }
+    weatherCoordinator.activate(
+      consumer: weatherConsumerID,
+      locations: weatherLocations,
+      mode: applicationState.selectedInstantMode
+    )
   }
 
   private var globePlaces: [GlobePlace] {

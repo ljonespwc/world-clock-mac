@@ -68,7 +68,7 @@ Verified setup snapshot on 2026-08-31:
 - Swift: 6.3.3.
 - Metal Toolchain: 17F109, installed through Xcode's component manager for M1 shader compilation.
 - Installed development scope: macOS only. iPhone, Watch, TV, and Vision simulators and the optional predictive-code model were not installed.
-- No Apple signing identity or provisioning material has been added.
+- M6 live-service validation added a private Apple Development certificate and Xcode-managed provisioning profile to `clockdev`'s local keychain/account state. Neither is repository state and neither may be printed, copied, synchronized, or committed.
 
 Xcode is installed system-wide, but its command-line selection is scoped to `clockdev` through `/Users/clockdev/.zshenv`:
 
@@ -150,9 +150,11 @@ Never log out, restart, or shut down the `lanceclone` session as part of World C
 
 - Passwords, Apple Account credentials, two-factor codes, SSH private keys, signing certificates, provisioning profiles, and here.now credentials never enter the repository or chat.
 - Lance handles private authentication directly in Screen Sharing.
-- The App Store is authenticated under `clockdev` for Xcode updates, but Apple Developer signing is not configured yet.
-- Signing and App Store distribution belong to the release milestone unless an earlier task explicitly requires them.
+- Private development signing is configured on Hooli only for the narrow M6 live WeatherKit proof. The repository project stays manual and unsigned, with no developer team, automatic-signing selection, certificate identity, or provisioning-profile value.
+- The explicit App ID is `com.lancejones.WorldClock`. WeatherKit must be enabled for it in the Apple Developer portal under both **App Capabilities** and **App Services**. If App Services changes, refresh or regenerate the Xcode-managed profile before rebuilding so the embedded profile carries `com.apple.developer.weatherkit = true`.
+- The repository preserves `WorldClock/WorldClock.entitlements` with the WeatherKit entitlement. The certificate and profile remain in Hooli's private keychain/account state.
+- General signing, sandbox, archive, and App Store distribution work remain in M11 unless a future task explicitly narrows that boundary.
 
 ## Current implementation handoff
 
-Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current milestone, acceptance gate, and next-task prompt. M1 through M5R are accepted; the single next task is **M6 — Place-level weather**, which has not begun. Keep WeatherKit data place-level, preserve the local clock when weather is unavailable, and do not add a backend or a weather layer to the globe. Verify the checklist and Git history at the start of every task rather than inferring that this handoff remains current.
+Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current milestone, acceptance gate, and next-task prompt. M1 through M6 are accepted. **M7 — Native Mac interaction** is the single next milestone and has not begun. The M6 signed and unsigned evidence is recorded in [`m6-review.md`](m6-review.md); keep WeatherKit data place-level, preserve the local clock when weather is unavailable, and do not add a backend or weather layer to the globe. Verify the checklist and Git history at the start of every task rather than inferring that this handoff remains current.

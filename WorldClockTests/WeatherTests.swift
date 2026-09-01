@@ -1,0 +1,615 @@
+import XCTest
+
+@testable import WorldClock
+
+final class WeatherSelectionTests: XCTestCase {
+  func testLiveModeSelectsCurrentWeather() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now)
+
+    let result = WeatherSelection.presentation(
+      from: payload,
+      mode: .live,
+      selectedDate: now,
+      now: now
+    )
+
+    XCTAssertEqual(result.state, .current)
+    XCTAssertEqual(result.reading, payload.current)
+  }
+
+  func testExploringSelectsTheApplicableHourlyForecast() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now)
+    let selected = payload.hourly[2].date.addingTimeInterval(37 * 60)
+
+    let result = WeatherSelection.presentation(
+      from: payload,
+      mode: .exploring,
+      selectedDate: selected,
+      now: now
+    )
+
+    XCTAssertEqual(result.state, .forecast)
+    XCTAssertEqual(result.reading, payload.hourly[2])
+  }
+
+  func testHourlyAvailabilityIsStartInclusiveAndEndExclusive() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now)
+    let first = try! XCTUnwrap(payload.hourly.first)
+    let last = try! XCTUnwrap(payload.hourly.last)
+
+    XCTAssertEqual(WeatherSelection.applicableHour(at: first.date, in: payload.hourly), first)
+    XCTAssertNil(
+      WeatherSelection.applicableHour(
+        at: first.date.addingTimeInterval(-0.001),
+        in: payload.hourly
+      )
+    )
+    XCTAssertEqual(
+      WeatherSelection.applicableHour(
+        at: last.date.addingTimeInterval(3_599.999),
+        in: payload.hourly
+      ),
+      last
+    )
+    XCTAssertNil(
+      WeatherSelection.applicableHour(
+        at: last.date.addingTimeInterval(3_600),
+        in: payload.hourly
+      )
+    )
+  }
+
+  func testPastAndFarFutureExplorationAreUnavailable() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now)
+
+    for selected in [now.addingTimeInterval(-86_400), now.addingTimeInterval(30 * 86_400)] {
+      let result = WeatherSelection.presentation(
+        from: payload,
+        mode: .exploring,
+        selectedDate: selected,
+        now: now
+      )
+      XCTAssertEqual(result, .unavailable)
+      XCTAssertNotEqual(result.reading, payload.current)
+    }
+  }
+
+  func testExpiredCurrentAndHourlyDataRemainVisibleAsStale() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now, isStale: true)
+
+    XCTAssertEqual(
+      WeatherSelection.presentation(
+        from: payload,
+        mode: .live,
+        selectedDate: now,
+        now: now
+      ).state,
+      .staleCurrent
+    )
+    XCTAssertEqual(
+      WeatherSelection.presentation(
+        from: payload,
+        mode: .exploring,
+        selectedDate: payload.hourly[1].date,
+        now: now
+      ).state,
+      .staleForecast
+    )
+  }
+
+  func testProviderExpirationWinsAndInvalidExpirationUsesCentralFallback() {
+    let fetched = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = fetched.addingTimeInterval(12 * 60)
+
+    XCTAssertEqual(WeatherFreshness.expiration(providerDate: provider, fetchedAt: fetched), provider)
+    XCTAssertEqual(
+      WeatherFreshness.expiration(providerDate: fetched, fetchedAt: fetched),
+      fetched.addingTimeInterval(WeatherFreshness.fallbackLifetime)
+    )
+  }
+
+  func testTemperatureFormattingRespectsExplicitAndSystemUnits() {
+    let metric = WeatherTemperatureFormatter.string(
+      celsius: 17,
+      units: .metric,
+      locale: Locale(identifier: "en_CA")
+    )
+    let imperial = WeatherTemperatureFormatter.string(
+      celsius: 17,
+      units: .imperial,
+      locale: Locale(identifier: "en_US")
+    )
+    let systemUS = WeatherTemperatureFormatter.string(
+      celsius: 17,
+      units: .system,
+      locale: Locale(identifier: "en_US")
+    )
+    let systemCanada = WeatherTemperatureFormatter.string(
+      celsius: 17,
+      units: .system,
+      locale: Locale(identifier: "en_CA")
+    )
+
+    XCTAssertTrue(metric.contains("17"))
+    XCTAssertTrue(metric.contains("°C"))
+    XCTAssertTrue(imperial.contains("63"))
+    XCTAssertTrue(imperial.contains("°F"))
+    XCTAssertTrue(systemUS.contains("°F"))
+    XCTAssertTrue(systemCanada.contains("°C"))
+  }
+
+  func testAccessibilityDescriptionsNameEveryWeatherState() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let reading = weatherReading(date: now)
+    let cases: [(WeatherPresentationState, String)] = [
+      (.current, "Current weather"),
+      (.forecast, "Hourly forecast"),
+      (.staleCurrent, "Stale current weather"),
+      (.staleForecast, "Stale hourly forecast"),
+    ]
+
+    for (state, expected) in cases {
+      let description = WeatherCopy.accessibilityDescription(
+        for: WeatherPresentation(state: state, reading: reading, fetchedAt: now),
+        units: .metric,
+        locale: Locale(identifier: "en_CA")
+      )
+      XCTAssertTrue(description.contains(expected))
+      XCTAssertTrue(description.contains("17"))
+      XCTAssertTrue(description.localizedCaseInsensitiveContains("cloud"))
+    }
+    XCTAssertEqual(
+      WeatherCopy.accessibilityDescription(for: .unavailable, units: .metric),
+      "Weather unavailable for this instant"
+    )
+  }
+}
+
+final class WeatherCacheTests: XCTestCase {
+  func testCacheRoundTripPreservesWeatherAndAttribution() {
+    let store = MemoryWeatherCacheStore()
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let key = WeatherLocation(coordinates: testCoordinates).key
+    let envelope = WeatherCacheEnvelope(
+      version: WeatherCacheEnvelope.currentVersion,
+      records: [WeatherCacheRecord(location: key, payload: weatherPayload(now: now))],
+      attribution: testAttribution
+    )
+
+    let persistence = WeatherCachePersistence(store: store)
+    XCTAssertTrue(persistence.save(envelope))
+    XCTAssertEqual(persistence.restore(), envelope)
+  }
+
+  func testCorruptAndUnsupportedCachesRepairToEmptyVersionedData() throws {
+    let corrupt = MemoryWeatherCacheStore(data: Data("not-json".utf8))
+    XCTAssertEqual(WeatherCachePersistence(store: corrupt).restore(), .empty)
+    XCTAssertNotNil(corrupt.data)
+
+    let unsupported = MemoryWeatherCacheStore()
+    unsupported.data = try JSONEncoder().encode(
+      WeatherCacheEnvelope(version: 999, records: [], attribution: nil)
+    )
+    XCTAssertEqual(WeatherCachePersistence(store: unsupported).restore(), .empty)
+    XCTAssertEqual(
+      try JSONDecoder().decode(WeatherCacheEnvelope.self, from: XCTUnwrap(unsupported.data)).version,
+      WeatherCacheEnvelope.currentVersion
+    )
+  }
+}
+
+@MainActor
+final class WeatherCoordinatorTests: XCTestCase {
+  func testFreshCacheSatisfiesTwoConsumersWithoutARequest() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .success(weatherPayload(now: now)))
+    let coordinator = coordinatorWithCache(
+      payload: weatherPayload(now: now),
+      provider: provider,
+      now: now
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await settle()
+
+    XCTAssertEqual(provider.requestCount, 0)
+    XCTAssertEqual(
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: .live,
+        selectedDate: now,
+        now: now
+      ).state,
+      .current
+    )
+  }
+
+  func testCompactAndExpandedConsumersDeduplicateOneMissingCacheRequest() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .success(weatherPayload(now: now)))
+    let coordinator = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await eventually { provider.requestCount == 1 }
+
+    XCTAssertEqual(provider.requestCount, 1)
+  }
+
+  func testMinuteLevelSelectedDateChangesUseTheExistingHourlyPayloadLocally() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .success(weatherPayload(now: now)))
+    let coordinator = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+    let consumer = UUID()
+    coordinator.activate(consumer: consumer, locations: [location], mode: .exploring)
+    await eventually { provider.requestCount == 1 }
+
+    for minute in 0..<60 {
+      coordinator.refreshIfNeeded(locations: [location])
+      let presentation = coordinator.presentation(
+        for: testCoordinates,
+        mode: .exploring,
+        selectedDate: now.addingTimeInterval(Double(minute * 60)),
+        now: now
+      )
+      XCTAssertEqual(presentation.state, .forecast)
+    }
+    await settle()
+    XCTAssertEqual(provider.requestCount, 1)
+  }
+
+  func testFailedRefreshPreservesStaleCachedWeather() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .failure(TestWeatherError.offline))
+    let coordinator = coordinatorWithCache(
+      payload: weatherPayload(now: now, isStale: true),
+      provider: provider,
+      now: now
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await eventually { provider.requestCount == 1 }
+
+    let result = coordinator.presentation(
+      for: testCoordinates,
+      mode: .live,
+      selectedDate: now,
+      now: now
+    )
+    XCTAssertEqual(result.state, .staleCurrent)
+    XCTAssertNotNil(result.reading)
+    XCTAssertTrue(coordinator.hasFailedRefresh(for: testCoordinates))
+  }
+
+  func testMissingCacheAndFailedFetchBecomeUnavailable() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .failure(TestWeatherError.offline))
+    let coordinator = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await eventually { coordinator.hasFailedRefresh(for: testCoordinates) }
+
+    XCTAssertEqual(
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: .live,
+        selectedDate: now,
+        now: now
+      ),
+      .unavailable
+    )
+  }
+
+  func testRetryReplacesAnUnavailableFailureWithSuccessfulWeather() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .failure(TestWeatherError.offline))
+    let coordinator = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await eventually { coordinator.hasFailedRefresh(for: testCoordinates) }
+    provider.result = .success(weatherPayload(now: now))
+    coordinator.retryActive()
+    await eventually {
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: .live,
+        selectedDate: now,
+        now: now
+      ).state == .current
+    }
+
+    XCTAssertEqual(provider.requestCount, 2)
+    XCTAssertFalse(coordinator.hasFailedRefresh(for: testCoordinates))
+  }
+
+  func testChangingConsumerLocationsCancelsObsoleteWork() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(
+      result: .success(weatherPayload(now: now)),
+      delay: .seconds(60)
+    )
+    let coordinator = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    let consumer = UUID()
+    let first = WeatherLocation(coordinates: testCoordinates)
+    let second = WeatherLocation(
+      coordinates: WorldCoordinates(latitude: 51.5074, longitude: -0.1278)
+    )
+
+    coordinator.activate(consumer: consumer, locations: [first], mode: .live)
+    await eventually { provider.requestCount == 1 }
+    coordinator.activate(consumer: consumer, locations: [second], mode: .live)
+    await eventually { provider.cancellationCount == 1 && provider.requestCount == 2 }
+
+    XCTAssertEqual(provider.cancellationCount, 1)
+  }
+
+  func testReturnToNowRestoresCurrentWeatherPresentation() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(result: .success(weatherPayload(now: now)))
+    let coordinator = coordinatorWithCache(
+      payload: weatherPayload(now: now),
+      provider: provider,
+      now: now
+    )
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: TestWorldStore()),
+      selectedDate: now,
+      startsLiveClock: false,
+      nowProvider: { now }
+    )
+    state.explore(now.addingTimeInterval(2 * 60 * 60))
+
+    XCTAssertEqual(
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: state.selectedInstantMode,
+        selectedDate: state.selectedDate,
+        now: now
+      ).state,
+      .forecast
+    )
+
+    state.returnToLive()
+    XCTAssertEqual(
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: state.selectedInstantMode,
+        selectedDate: state.selectedDate,
+        now: now
+      ).state,
+      .current
+    )
+  }
+
+  func testWeatherFailureDoesNotMutateClockDaylightSelectionOrGlobeInputs() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: TestWorldStore()),
+      selectedDate: now,
+      startsLiveClock: false,
+      nowProvider: { now }
+    )
+    let worldBefore = state.activeWorld
+    let focusBefore = state.focusedPlace
+    let dateBefore = state.selectedDate
+    let provider = ControlledWeatherProvider(result: .failure(TestWeatherError.offline))
+    let coordinator = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await eventually { coordinator.hasFailedRefresh(for: testCoordinates) }
+
+    XCTAssertEqual(state.activeWorld, worldBefore)
+    XCTAssertEqual(state.focusedPlace, focusBefore)
+    XCTAssertEqual(state.selectedDate, dateBefore)
+    XCTAssertEqual(
+      WorldTime.timeString(
+        at: state.selectedDate,
+        in: try! XCTUnwrap(worldBefore.homeEntry?.timeZone),
+        clockFormat: .twentyFourHour
+      ),
+      WorldTime.timeString(
+        at: dateBefore,
+        in: try! XCTUnwrap(worldBefore.homeEntry?.timeZone),
+        clockFormat: .twentyFourHour
+      )
+    )
+    let globe = GlobeViewModel()
+    globe.update(selectedDate: state.selectedDate, places: [])
+    XCTAssertEqual(globe.selectedDate, dateBefore)
+  }
+
+  func testCoordinatorDoesNotRetainItselfAcrossAnInFlightRequest() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(
+      result: .success(weatherPayload(now: now)),
+      delay: .seconds(60)
+    )
+    var coordinator: WeatherCoordinator? = WeatherCoordinator(
+      provider: provider,
+      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
+      nowProvider: { now }
+    )
+    weak let releasedCoordinator = coordinator
+    coordinator?.activate(
+      consumer: UUID(),
+      locations: [WeatherLocation(coordinates: testCoordinates)],
+      mode: .live
+    )
+
+    await Task.yield()
+    coordinator = nil
+    for _ in 0..<10 where releasedCoordinator != nil {
+      await Task.yield()
+    }
+
+    XCTAssertNil(releasedCoordinator)
+  }
+
+  private func coordinatorWithCache(
+    payload: CachedWeatherPayload,
+    provider: ControlledWeatherProvider,
+    now: Date
+  ) -> WeatherCoordinator {
+    let store = MemoryWeatherCacheStore()
+    let key = WeatherLocation(coordinates: testCoordinates).key
+    let persistence = WeatherCachePersistence(store: store)
+    XCTAssertTrue(
+      persistence.save(
+        WeatherCacheEnvelope(
+          version: WeatherCacheEnvelope.currentVersion,
+          records: [WeatherCacheRecord(location: key, payload: payload)],
+          attribution: testAttribution
+        )))
+    return WeatherCoordinator(provider: provider, persistence: persistence, nowProvider: { now })
+  }
+
+  private func settle() async {
+    try? await Task.sleep(for: .milliseconds(25))
+  }
+
+  private func eventually(
+    _ condition: @escaping @MainActor () -> Bool,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) async {
+    for _ in 0..<100 {
+      if condition() { return }
+      try? await Task.sleep(for: .milliseconds(5))
+    }
+    XCTFail("Condition did not become true", file: file, line: line)
+  }
+}
+
+private let testCoordinates = WorldCoordinates(latitude: 49.2827, longitude: -123.1207)
+
+private let testAttribution = WeatherAttributionInfo(
+  serviceName: "Apple Weather",
+  legalPageURL: URL(string: "https://weather.apple.com/legal-attribution.html")!,
+  combinedMarkLightURL: URL(string: "https://weatherkit.apple.com/mark-light.svg")!,
+  combinedMarkDarkURL: URL(string: "https://weatherkit.apple.com/mark-dark.svg")!
+)
+
+private func weatherReading(
+  date: Date,
+  temperature: Double = 17,
+  code: String = "cloudy",
+  symbol: String = "cloud.fill"
+) -> WeatherReading {
+  WeatherReading(
+    date: date,
+    temperatureCelsius: temperature,
+    conditionCode: code,
+    conditionDescription: "Cloudy",
+    accessibilityDescription: "Cloudy",
+    symbolName: symbol
+  )
+}
+
+private func weatherPayload(now: Date, isStale: Bool = false) -> CachedWeatherPayload {
+  let firstHour = Date(timeIntervalSince1970: floor(now.timeIntervalSince1970 / 3_600) * 3_600)
+  return CachedWeatherPayload(
+    current: weatherReading(date: now),
+    currentExpiresAt: now.addingTimeInterval(isStale ? -60 : 20 * 60),
+    hourly: (0..<6).map {
+      weatherReading(
+        date: firstHour.addingTimeInterval(Double($0 * 3_600)),
+        temperature: 17 + Double($0),
+        code: $0.isMultiple(of: 2) ? "cloudy" : "rain",
+        symbol: $0.isMultiple(of: 2) ? "cloud.fill" : "cloud.rain.fill"
+      )
+    },
+    hourlyExpiresAt: now.addingTimeInterval(isStale ? -60 : 20 * 60),
+    fetchedAt: now.addingTimeInterval(isStale ? -42 * 60 : -60)
+  )
+}
+
+private enum TestWeatherError: Error {
+  case offline
+}
+
+@MainActor
+private final class ControlledWeatherProvider: WeatherProviding {
+  var requestCount = 0
+  var attributionCount = 0
+  var cancellationCount = 0
+  var result: Result<CachedWeatherPayload, Error>
+  let delay: Duration?
+
+  init(result: Result<CachedWeatherPayload, Error>, delay: Duration? = nil) {
+    self.result = result
+    self.delay = delay
+  }
+
+  func weather(for location: WeatherLocation) async throws -> CachedWeatherPayload {
+    requestCount += 1
+    if let delay {
+      do {
+        try await Task.sleep(for: delay)
+      } catch is CancellationError {
+        cancellationCount += 1
+        throw CancellationError()
+      }
+    }
+    return try result.get()
+  }
+
+  func attribution() async throws -> WeatherAttributionInfo {
+    attributionCount += 1
+    return testAttribution
+  }
+}
+
+private final class MemoryWeatherCacheStore: WeatherCacheDataStore {
+  var data: Data?
+
+  init(data: Data? = nil) {
+    self.data = data
+  }
+
+  func loadData() throws -> Data? { data }
+  func saveData(_ data: Data) throws { self.data = data }
+}
+
+private final class TestWorldStore: WorldDataStore {
+  var data: Data?
+
+  func loadData() throws -> Data? { data }
+  func saveData(_ data: Data) throws { self.data = data }
+}

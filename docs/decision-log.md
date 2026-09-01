@@ -117,3 +117,17 @@ Durable decisions for the product and its development environment. The product b
 - The minute-boundary clock task does not retain `ApplicationState` while sleeping. Saved-place rows expose the same selection through mouse, Return, Space, and the default VoiceOver action.
 - The M5R Hooli baseline and verification record lives in `docs/m5r-review.md`. The Metal renderer remains render-on-demand and quiet at rest. Direct Energy Impact could not be captured without unsupported or elevated tooling, so CPU, idle wakeups, disk activity, sleep prevention, and renderer state are the durable energy proxies until M10's wider quality pass.
 - M5R is accepted and complete after Lance's review, the coordinator's final audit corrections, 54 passing Hooli tests, a clean Release build, and checkout synchronization. M6 is the single next milestone and has not begun.
+
+## 2026-09-01 — M6 WeatherKit App ID prerequisite
+
+- WeatherKit requires an explicit App ID during M6, earlier than Meridian's general signing and App Store work in M11.
+- The durable neutral application bundle identifier is `com.lancejones.WorldClock`; the test bundle identifier is `com.lancejones.WorldClockTests`. The provisional customer-facing display name remains Meridian.
+- The former proof identifiers must not be registered or provisioned. No Apple developer team identifier, provisioning profile, credential, or signing material belongs in the repository.
+- M6 implementation and repository verification use unsigned builds. Its one signed request was a separate private Xcode acceptance gate; general signing, distribution, and App Store configuration remain in M11.
+
+## 2026-09-01 — M6 WeatherKit service configuration and acceptance
+
+- Apple WeatherKit must be enabled for the explicit App ID `com.lancejones.WorldClock` under both **App Capabilities** and **App Services** in the Apple Developer portal. The two settings are distinct; enabling only the capability does not activate the live service.
+- Changing the App Services setting can invalidate an existing provisioning profile. Refresh or regenerate the Xcode-managed profile before rebuilding the signed app, then verify that both the embedded profile and app signature contain `com.apple.developer.weatherkit = true`.
+- The repository preserves the canonical bundle identifier and `WorldClock/WorldClock.entitlements`. Developer-team selection, automatic-signing state, certificate identity, and provisioning-profile values remain private Hooli state and must not be synchronized or committed.
+- M6 is accepted after real current and hourly WeatherKit responses for five saved locations, coherent shared-instant forecast presentation, Return to Now, genuine Apple Weather attribution and legal-link validation, 74 passing tests, a clean warnings-as-errors Release build, and idle request/performance verification. M7 is the single next milestone and has not begun.

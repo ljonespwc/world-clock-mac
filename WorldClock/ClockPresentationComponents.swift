@@ -9,6 +9,8 @@ struct HomeClockView: View {
   let solarSnapshot: SolarAlmanacSnapshot
   let instantMode: SelectedInstantMode
   let distanceFromNow: String
+  let weather: WeatherPresentation
+  let units: MeasurementUnits
   let onReturnToNow: () -> Void
 
   private var timeZone: TimeZone {
@@ -34,9 +36,7 @@ struct HomeClockView: View {
     HStack(alignment: .bottom, spacing: 48) {
       VStack(alignment: .leading, spacing: 4) {
         Text(
-          instantMode == .live
-            ? "Now in \(entry.displayName)"
-            : fullDate
+          instantMode == .live ? "Now in \(entry.displayName)" : "Forecast at a shared moment"
         )
         .font(
           .system(
@@ -60,7 +60,7 @@ struct HomeClockView: View {
             .foregroundStyle(MeridianPalette.muted)
         } else {
           HStack(spacing: 10) {
-            Text("in \(entry.displayName)")
+            Text("\(fullDate) in \(entry.displayName)")
               .font(.title3)
             Text("·")
               .foregroundStyle(MeridianPalette.muted)
@@ -81,6 +81,12 @@ struct HomeClockView: View {
             .help("Return to the live instant (Command–R)")
         }
 
+        WeatherReadout(presentation: weather, units: units, style: .homeExpanded)
+          .frame(minWidth: 190, alignment: .leading)
+
+        WeatherModeSummary(mode: instantMode)
+          .frame(minWidth: 190, alignment: .leading)
+
         HomeSolarSummary(snapshot: solarSnapshot, timeZone: timeZone)
           .frame(minWidth: 190, alignment: .leading)
       }
@@ -90,7 +96,7 @@ struct HomeClockView: View {
     .padding(.vertical, 24)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(solarAccessibilitySummary)"
+      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
     )
   }
 
@@ -114,8 +120,13 @@ struct HomeClockView: View {
 
       ClockTimeText(value: time, primarySize: 58, periodSize: 29)
 
-      Text(entry.displayName)
-        .font(.body)
+      HStack(spacing: 5) {
+        Text(entry.displayName)
+          .font(.body)
+        Text("·")
+          .foregroundStyle(MeridianPalette.muted)
+        WeatherReadout(presentation: weather, units: units, style: .homeCompact)
+      }
 
       DaylightLane(
         snapshot: solarSnapshot,
@@ -129,7 +140,7 @@ struct HomeClockView: View {
     .padding(.vertical, 14)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(solarAccessibilitySummary)"
+      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
     )
   }
 
@@ -205,6 +216,8 @@ struct WorldEntryRow: View {
   let offsetMode: OffsetMode
   let presentation: WorldSurfaceView.Presentation
   let solarSnapshot: SolarAlmanacSnapshot
+  let weather: WeatherPresentation
+  let units: MeasurementUnits
   let isSelected: Bool
   let onSelect: () -> Void
   let onScrub: (Double, Date) -> Void
@@ -247,7 +260,7 @@ struct WorldEntryRow: View {
   private var expandedBody: some View {
     HStack(alignment: .center, spacing: 18) {
       placeColumn(expanded: true)
-        .frame(width: 170, alignment: .leading)
+        .frame(width: 145, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 2) {
         ClockTimeText(value: time, primarySize: 34, periodSize: 18)
@@ -255,17 +268,20 @@ struct WorldEntryRow: View {
           .font(.caption)
           .foregroundStyle(MeridianPalette.muted)
       }
-      .frame(width: 170, alignment: .leading)
+      .frame(width: 145, alignment: .leading)
 
       Text(relativeDay.label)
         .font(.body.weight(.medium))
         .foregroundStyle(relativeDayColor)
-        .frame(width: 95, alignment: .leading)
+        .frame(width: 72, alignment: .leading)
 
       Text(offset)
         .font(.callout.monospacedDigit().weight(.medium))
         .foregroundStyle(MeridianPalette.muted)
-        .frame(width: 95, alignment: .leading)
+        .frame(width: 72, alignment: .leading)
+
+      WeatherReadout(presentation: weather, units: units, style: .expanded)
+        .frame(width: 140, alignment: .leading)
 
       DaylightLane(
         snapshot: solarSnapshot,
@@ -280,7 +296,12 @@ struct WorldEntryRow: View {
     }
     .padding(.horizontal, 42)
     .padding(.vertical, 13)
-    .background(isSelected ? MeridianPalette.solar.opacity(0.09) : .clear)
+    .background { WeatherAtmosphericWash(presentation: weather) }
+    .overlay {
+      if isSelected {
+        MeridianPalette.solar.opacity(0.09).allowsHitTesting(false)
+      }
+    }
     .contentShape(Rectangle())
     .onTapGesture(perform: onSelect)
     .focusable()
@@ -313,8 +334,9 @@ struct WorldEntryRow: View {
           .frame(minWidth: 38, alignment: .trailing)
       }
 
-      HStack {
-        Spacer()
+      HStack(spacing: 8) {
+        WeatherReadout(presentation: weather, units: units, style: .compact)
+        Spacer(minLength: 8)
         Text(date)
           .font(.caption)
           .foregroundStyle(MeridianPalette.muted)
@@ -378,7 +400,7 @@ struct WorldEntryRow: View {
   private var accessibilityLabel: String {
     let customCity = entry.displayName == entry.city ? "" : ", \(entry.city)"
     let home = entry.id == homeEntryID ? ", home" : ""
-    return "\(entry.displayName)\(customCity)\(home), \(time), \(relativeDay.label), \(date), \(offset), \(SolarCopy.accessibilitySummary(for: solarSnapshot, in: timeZone))"
+    return "\(entry.displayName)\(customCity)\(home), \(time), \(relativeDay.label), \(date), \(offset), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(SolarCopy.accessibilitySummary(for: solarSnapshot, in: timeZone))"
   }
 }
 

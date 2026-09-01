@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M6 — Place-level weather
+**Next milestone:** M7 — Native Mac interaction
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -28,6 +28,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M4 shared time travel accepted after native visual review and Lance’s hands-on multi-lane drag and Return-to-Now review.
 - [x] M5 personal places and integrated globe accepted after native review, full search and place-management verification, and final Hooli test and Release-build validation.
 - [x] M5R core code and architecture review accepted after final audit corrections, 54 passing Hooli tests, a clean Release build, and synchronized checkout verification.
+- [x] M6 place-level weather accepted after signed live WeatherKit current/hourly validation, native current/forecast/attribution review, 74 passing tests, a clean Release build, and idle request/performance verification.
 
 ## Milestone definition of done
 
@@ -166,22 +167,26 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Entry gate:** M5R — Core code and architecture review is accepted. Do not add WeatherKit, caching, attribution, or weather-state complexity before that gate is complete.
 
+**Status:** Accepted and complete after signed live WeatherKit validation and final Hooli closeout verification. See [`docs/m6-review.md`](docs/m6-review.md). M7 is the single next milestone and has not begun.
+
 **User stories covered:** US-05, US-09, US-11, US-24
 
-- [ ] Configure WeatherKit capability and required attribution without adding a backend.
-- [ ] Show current temperature and condition for saved and selected places.
-- [ ] Transition to hourly forecast data when the selected instant is forecastable.
-- [ ] Distinguish current, forecast, unavailable, and stale weather states.
-- [ ] Cache the last successful response per location for offline display.
-- [ ] Refresh conservatively only when the product is active and data is stale.
-- [ ] Keep all live and forecast weather off the globe surface.
-- [ ] Verify the clock remains fully usable when WeatherKit is unavailable.
+- [x] Configure WeatherKit capability and required attribution without adding a backend.
+- [x] Show current temperature and condition for saved and selected places.
+- [x] Transition to hourly forecast data when the selected instant is forecastable.
+- [x] Distinguish current, forecast, unavailable, and stale weather states.
+- [x] Cache the last successful response per location for offline display.
+- [x] Refresh conservatively only when the product is active and data is stale.
+- [x] Keep all live and forecast weather off the globe surface.
+- [x] Verify the clock remains fully usable when WeatherKit is unavailable.
 
 **Acceptance gate:** Weather makes each place feel alive at now and during time travel, while failure or disconnection never compromises the clock.
 
 ## M7 — Native Mac interaction
 
 **Purpose:** Make the product feel immediate and inevitable on macOS.
+
+**Status:** Single next milestone; not begun.
 
 **User stories covered:** US-01, US-10, US-12, US-19, US-21
 
@@ -280,4 +285,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M6 — Place-level weather. Orient to the clean, synchronized personal-Mac and Hooli checkouts and confirm M5R is accepted before changing state. Add WeatherKit as place-level information for saved-place rows and selected-place details without adding a backend or any weather layer to the globe. Support current temperature and condition at now, hourly forecasts only when the canonical selected instant is forecastable, and explicit current, forecast, unavailable, and stale states. Cache the last successful response per location for offline display and refresh conservatively only while the product is active and data is stale. Keep the clock, time travel, places, search, persistence, and globe fully usable when WeatherKit is unavailable, and preserve the one canonical `ApplicationState` and selected instant. Add only focused deterministic tests justified by the implemented weather states, then verify on Hooli as `clockdev` with the complete test suite, `git diff --check`, a clean reduced-priority Release build, and native Screen Sharing inspection. Do not begin M7, Worlds, sharing, ambient mode, global shortcuts, signing, App Store work, release work, or another later milestone. Stop at the M6 acceptance gate with nothing committed, pushed, or marked accepted.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and `docs/m6-review.md`. Begin only M7 — Native Mac interaction. Orient to the clean, synchronized personal-Mac and Hooli checkouts and confirm M6 is accepted before changing state. Preserve the one canonical `ApplicationState`, selected instant, accepted clock and daylight hierarchy, place-level weather architecture, search, persistence, and integrated globe. Finalize the menu-bar icon and label behaviour, add the scoped global shortcut, complete keyboard navigation, refine panel focus/positioning/dismissal with minimal AppKit bridging, and verify ordinary multiple-display, Space, full-screen-app, and menu-bar-placement behaviour. Keep panel-closed CPU and network activity negligible. Verify on Hooli as `clockdev` with focused tests, the complete test suite, `git diff --check`, a clean reduced-priority Release build, and native Screen Sharing inspection. Do not begin M8, ambient mode, Worlds, sharing, App Store work, or another later milestone. Stop at the M7 acceptance gate with the work unaccepted, uncommitted, and unpushed.

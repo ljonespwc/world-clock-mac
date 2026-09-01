@@ -155,4 +155,4 @@ Never log out, restart, or shut down the `lanceclone` session as part of World C
 
 ## Current implementation handoff
 
-Read [`../CHECKLIST.md`](../CHECKLIST.md) for the current milestone and acceptance gate. At the time of this runbook’s creation, the next task is **M1 — Native shell and Metal globe proof**. Do not infer that this status remains current; verify the checklist and Git history at the start of every task.
+Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current milestone, acceptance gate, and next-task prompt. After M4 acceptance, the single next implementation task is **M5 — Personal places and integrated globe**. M5 must keep the clock surfaces, search and editing, globe presentation, Metal coordination, and shared state in focused files rather than expanding `WorldSurfaceView.swift` into a catch-all. M5R remains the mandatory review gate after M5 and before M6. Verify the checklist and Git history at the start of every task rather than inferring that this handoff remains current.

@@ -14,6 +14,9 @@ final class ApplicationState: ObservableObject {
   @Published private(set) var selectedInstantMode: SelectedInstantMode
 
   private let persistence: WorldPersistence
+  private let nowProvider: () -> Date
+  private let liveClockEnabled: Bool
+  private let liveClockInterval: Duration
   private var liveClockTask: Task<Void, Never>?
 
   var activeWorld: World {
@@ -25,9 +28,13 @@ final class ApplicationState: ObservableObject {
     selectedDate: Date = Date(),
     selectedInstantMode: SelectedInstantMode = .live,
     startsLiveClock: Bool = true,
-    liveClockInterval: Duration = .seconds(1)
+    liveClockInterval: Duration = .seconds(1),
+    nowProvider: @escaping () -> Date = Date.init
   ) {
     self.persistence = persistence
+    self.nowProvider = nowProvider
+    liveClockEnabled = startsLiveClock
+    self.liveClockInterval = liveClockInterval
     let restored = persistence.restore()
     worlds = restored.worlds
     activeWorldID = restored.activeWorldID
@@ -42,19 +49,32 @@ final class ApplicationState: ObservableObject {
     liveClockTask?.cancel()
   }
 
-  func updateLiveInstant(_ date: Date = Date()) {
+  var currentDate: Date {
+    nowProvider()
+  }
+
+  func updateLiveInstant(_ date: Date? = nil) {
     guard selectedInstantMode == .live else { return }
-    selectedDate = date
+    selectedDate = date ?? nowProvider()
   }
 
   func explore(_ date: Date) {
+    liveClockTask?.cancel()
+    liveClockTask = nil
     selectedInstantMode = .exploring
     selectedDate = date
   }
 
-  func returnToLive(at date: Date = Date()) {
+  func incrementExploredInstant(direction: Int, amount: TimeTravelIncrement) {
+    explore(TimeTravel.increment(selectedDate, direction: direction, amount: amount))
+  }
+
+  func returnToLive(at date: Date? = nil) {
     selectedInstantMode = .live
-    selectedDate = date
+    selectedDate = date ?? nowProvider()
+    if liveClockEnabled {
+      startLiveClock(every: liveClockInterval)
+    }
   }
 
   private func startLiveClock(every interval: Duration) {

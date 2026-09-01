@@ -79,3 +79,21 @@ Durable decisions for the product and its development environment. The product b
 - The inferred city must not become permanent until the user confirms it.
 - Vancouver remains only the development seed until the first-run confirmation flow exists.
 - Place search and first-run onboarding are not part of M3 and remain deferred to their later milestones.
+
+## 2026-08-31 — M4 shared time travel
+
+- Every expanded daylight lane maps the pointer to that place’s local civil day, then resolves it through Foundation `Calendar` and `TimeZone` into the one canonical selected `Date` owned by `ApplicationState`. Daylight-saving gaps resolve forward and repeated hours use the first occurrence deterministically.
+- Entering exploration stops the single live clock from mutating the selected instant. Return to Now restores live mode, selects the current instant, and resumes that same clock; no parallel timer or presentation-owned date model exists.
+- The shared ruler is symmetric around Now so past and future exploration have equal orientation. The expanded window is the primary time-travel workspace; the compact menu-bar panel reflects the same explored instant and retains direct routes to the expanded window and back to Now.
+- Command–R is the app-local Return to Now shortcut. Control–Option combinations are reserved for VoiceOver and must not be used for Meridian commands.
+- Haptic ticks were evaluated and intentionally omitted. The ruler, distance language, and synchronized movement provide sufficient orientation, while ticks during rapid dragging would add excessive feedback.
+- The compact From home / From UTC control uses a native `NSSegmentedControl` bridge to retain native focus and semantics while providing reliable selected and unselected label contrast.
+- M4 does not integrate the globe. It preserves the canonical selected instant that M5 globe lighting and coordination will consume.
+
+## 2026-08-31 — Post-M5 architecture review gate
+
+- M5 must keep compact and expanded clock surfaces, place search and editing, globe presentation, Metal coordination, and shared state in focused files rather than extending `WorldSurfaceView.swift` as a catch-all implementation file.
+- File separation must preserve one canonical `ApplicationState` and selected instant. It must not create parallel clocks, presentation-owned state stores, search stores, globe stores, or persistence paths simply to make files smaller.
+- After M5 is accepted, Meridian pauses for M5R: a complete code, architecture, accessibility, correctness, and native performance review of the local product foundation built through M5.
+- M5R resolves material findings and records genuinely lower-priority work durably. M6 WeatherKit and caching work cannot begin until the review gate is accepted.
+- The review should improve boundaries that the implemented product proves necessary, while avoiding speculative frameworks, generic architecture, or abstractions for later milestones.

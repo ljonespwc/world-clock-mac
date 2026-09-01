@@ -85,6 +85,9 @@ struct ContentView: View {
   }
 }
 
+/// The accepted M1 globe remains available as a focused proof surface for M5 reuse.
+typealias GlobeProofView = ContentView
+
 private struct CityMarker: View {
   let city: GlobeCity
   let isDaylight: Bool

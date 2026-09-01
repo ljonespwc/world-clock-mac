@@ -1,0 +1,120 @@
+import XCTest
+
+@testable import WorldClock
+
+final class WorldPersistenceTests: XCTestCase {
+  func testRoundTripPreservesMultipleWorldsActiveWorldEntriesAndPreferences() {
+    let store = MemoryWorldDataStore()
+    let persistence = WorldPersistence(store: store)
+
+    var personal = PersistedApplicationData.seed.worlds[0]
+    personal.viewPreferences = WorldViewPreferences(
+      clockFormat: .twentyFourHour,
+      units: .metric,
+      offsetMode: .utc,
+      lastUsedView: .globe
+    )
+    var work = personal
+    work.id = UUID(uuidString: "B2000000-0000-4000-8000-000000000001")!
+    work.name = "Work"
+
+    let snapshot = PersistedApplicationData(
+      version: PersistedApplicationData.currentVersion,
+      worlds: [personal, work],
+      activeWorldID: work.id
+    )
+
+    XCTAssertTrue(persistence.save(snapshot))
+    XCTAssertEqual(persistence.restore(), snapshot)
+  }
+
+  func testMissingLocalDataSeedsOnePrivatePersonalWorldAndPersistsRepair() {
+    let store = MemoryWorldDataStore()
+    let restored = WorldPersistence(store: store).restore()
+
+    XCTAssertEqual(restored, .seed)
+    XCTAssertEqual(restored.worlds.count, 1)
+    XCTAssertEqual(restored.activeWorld?.orderedEntries.count, 5)
+    XCTAssertNotNil(store.data)
+  }
+
+  func testCorruptLocalDataFallsBackSafely() {
+    let store = MemoryWorldDataStore(data: Data("not-json".utf8))
+
+    XCTAssertEqual(WorldPersistence(store: store).restore(), .seed)
+  }
+
+  func testInvalidTimezoneFallsBackSafely() throws {
+    let store = MemoryWorldDataStore()
+    var invalid = PersistedApplicationData.seed
+    invalid.worlds[0].entries[0].timeZoneIdentifier = "Mars/Olympus_Mons"
+    store.data = try JSONEncoder().encode(invalid)
+
+    XCTAssertEqual(WorldPersistence(store: store).restore(), .seed)
+  }
+
+  func testMissingActiveWorldFallsBackSafely() throws {
+    let store = MemoryWorldDataStore()
+    var invalid = PersistedApplicationData.seed
+    invalid.activeWorldID = UUID()
+    store.data = try JSONEncoder().encode(invalid)
+
+    XCTAssertEqual(WorldPersistence(store: store).restore(), .seed)
+  }
+
+  @MainActor
+  func testApplicationStateOwnsLiveClockUpdates() async throws {
+    let selected = Date(timeIntervalSince1970: 0)
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: MemoryWorldDataStore()),
+      selectedDate: selected,
+      liveClockInterval: .milliseconds(10)
+    )
+
+    try await Task.sleep(for: .milliseconds(40))
+
+    XCTAssertEqual(state.selectedInstantMode, .live)
+    XCTAssertGreaterThan(state.selectedDate, selected)
+  }
+
+  @MainActor
+  func testApplicationStateKeepsOneCanonicalInstantAndExplicitMode() throws {
+    let selected = try XCTUnwrap(
+      ISO8601DateFormatter().date(from: "2026-08-31T17:18:00Z"))
+    let explored = selected.addingTimeInterval(3_600)
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: MemoryWorldDataStore()),
+      selectedDate: selected,
+      startsLiveClock: false
+    )
+
+    XCTAssertEqual(state.selectedInstantMode, .live)
+    XCTAssertEqual(state.selectedDate, selected)
+
+    state.explore(explored)
+    state.updateLiveInstant(selected.addingTimeInterval(7_200))
+
+    XCTAssertEqual(state.selectedInstantMode, .exploring)
+    XCTAssertEqual(state.selectedDate, explored)
+
+    state.returnToLive(at: selected)
+    XCTAssertEqual(state.selectedInstantMode, .live)
+    XCTAssertEqual(state.selectedDate, selected)
+  }
+}
+
+private final class MemoryWorldDataStore: WorldDataStore {
+  var data: Data?
+
+  init(data: Data? = nil) {
+    self.data = data
+  }
+
+  func loadData() throws -> Data? {
+    data
+  }
+
+  func saveData(_ data: Data) throws {
+    self.data = data
+  }
+}

@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M2 — Application foundation and local World state
+**Next milestone:** M3 — The world now
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -23,6 +23,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] Xcode 26.6 and Swift 6.3.3 installed and isolated to `clockdev`.
 - [x] SwiftUI and MetalKit compiler smoke test passed on Hooli.
 - [x] M1 native globe proof accepted after direct Hooli visual and interaction review.
+- [x] M2 application foundation and local World state accepted after Screen Sharing review.
 
 ## Milestone definition of done
 
@@ -60,18 +61,20 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 ## M2 — Application foundation and local World state
 
+**Status:** Accepted on Hooli after Screen Sharing review.
+
 **Purpose:** Establish the smallest durable model that can drive every product surface.
 
 **User stories informed:** US-01–US-04, US-07, US-08, US-10, US-16, US-25–US-27
 
-- [ ] Add the native application lifecycle, `MenuBarExtra`, and detachable standard window.
-- [ ] Define one observable application state with an active World, a canonical selected `Date`, and explicit live-versus-exploring state.
-- [ ] Define a local World store with stable IDs, names, ordered entries, a home/reference place, and view preferences.
-- [ ] Define World entries using stable IDs, IANA timezone identifiers, coordinates, order, and optional person/place labels.
-- [ ] Use Foundation `TimeZone`, `Calendar`, and locale APIs rather than hand-written timezone offsets.
-- [ ] Seed one private personal World with a restrained default set of five places for development and first-run evaluation.
-- [ ] Persist Worlds, active World, entries, home/reference city, clock format, units, offset mode, and last-used view locally.
-- [ ] Add deterministic tests for daylight-saving transitions, date boundaries, relative-day labels, and offset calculations.
+- [x] Add the native application lifecycle, `MenuBarExtra`, and detachable standard window.
+- [x] Define one observable application state with an active World, a canonical selected `Date`, and explicit live-versus-exploring state.
+- [x] Define a local World store with stable IDs, names, ordered entries, a home/reference place, and view preferences.
+- [x] Define World entries using stable IDs, IANA timezone identifiers, coordinates, order, and optional person/place labels.
+- [x] Use Foundation `TimeZone`, `Calendar`, and locale APIs rather than hand-written timezone offsets.
+- [x] Seed one private personal World with a restrained default set of five places for development and first-run evaluation.
+- [x] Persist Worlds, active World, entries, home/reference city, clock format, units, offset mode, and last-used view locally.
+- [x] Add deterministic tests for daylight-saving transitions, date boundaries, relative-day labels, and offset calculations.
 
 **Acceptance gate:** The menu-bar app and standard window show the active World’s same five places from one shared selected instant, preserve local World state across relaunch, and pass timezone boundary tests. No sharing UI is required yet.
 
@@ -229,7 +232,7 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 These open decisions should be resolved only when their milestone gives us real evidence:
 
-- [ ] **Before M2 polish:** Confirm macOS 15 compatibility or intentionally move to macOS 26.
+- [x] **Before M2 polish:** Retain macOS 15 compatibility; the M2 APIs compile cleanly with the macOS 15 deployment target.
 - [ ] **Before M3 completion:** Choose default view and first-run home-city strategy.
 - [ ] **Before M7 completion:** Choose menu-bar icon versus local or remote time label.
 - [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
@@ -243,4 +246,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M2 — Application foundation and local World state. Orient to both Git checkouts and preserve any existing changes. Build the smallest shared application state, local World model and persistence layer that drive a native `MenuBarExtra` and detachable standard window from one selected instant and the same five development places. Use Foundation timezone and calendar APIs, add the milestone's deterministic boundary tests, and verify on Hooli as `clockdev` with reduced-priority builds. Do not begin M3 presentation polish, weather, time scrubbing, sharing, signing, or release work. Resolve the macOS 15 compatibility decision only when M2 produces evidence, then stop at the M2 acceptance gate for review.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M3 — The world now. Orient to both Git checkouts and preserve the accepted M1 globe proof and M2 application foundation. Build the smallest useful daily clock hierarchy around the home/reference place and five saved-place rows, including accurate local time, civil date relationship, relative-to-home offset, the persistent offset-mode toggle, and restrained daylight lanes. Use the existing shared selected instant and Foundation timezone/calendar APIs. Do not begin time scrubbing, globe integration, place editing, weather, Worlds management, sharing, ambient mode, signing, or release work. Verify on Hooli as `clockdev` with reduced-priority builds, then stop at the M3 acceptance gate for review.

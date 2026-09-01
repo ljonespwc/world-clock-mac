@@ -4,7 +4,7 @@ Private product and engineering repository for a native macOS world clock with p
 
 ## Current status
 
-Product definition and the two-machine development environment are complete. The next milestone is a standalone SwiftUI window containing the Metal globe proof; see `CHECKLIST.md` for its acceptance gate.
+Product definition, the two-machine development environment, the accepted M1 Metal globe proof, and the accepted M2 application foundation are complete. The current milestone is M3 — The world now; see `CHECKLIST.md` for its acceptance gate.
 
 ## Start here
 

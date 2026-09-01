@@ -14,6 +14,13 @@
 		A10000000000000000000006 /* GlobeShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* GlobeShaders.metal */; };
 		A10000000000000000000007 /* GlobeMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* GlobeMathTests.swift */; };
 		A10000000000000000000008 /* WorldClock.app in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* WorldClock.app */; settings = {ATTRIBUTES = (TestTargetID, ); }; };
+		A10000000000000000000009 /* ApplicationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* ApplicationState.swift */; };
+		A10000000000000000000010 /* WorldModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* WorldModels.swift */; };
+		A10000000000000000000011 /* WorldPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* WorldPersistence.swift */; };
+		A10000000000000000000012 /* WorldSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* WorldSurfaceView.swift */; };
+		A10000000000000000000013 /* WorldTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* WorldTime.swift */; };
+		A10000000000000000000014 /* WorldTimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* WorldTimeTests.swift */; };
+		A10000000000000000000015 /* WorldPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* WorldPersistenceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,6 +43,13 @@
 		B10000000000000000000007 /* GlobeMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeMathTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000008 /* WorldClock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WorldClock.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000009 /* WorldClockTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WorldClockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000000000000000000010 /* ApplicationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationState.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* WorldModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldModels.swift; sourceTree = "<group>"; };
+		B10000000000000000000012 /* WorldPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPersistence.swift; sourceTree = "<group>"; };
+		B10000000000000000000013 /* WorldSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldSurfaceView.swift; sourceTree = "<group>"; };
+		B10000000000000000000014 /* WorldTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTime.swift; sourceTree = "<group>"; };
+		B10000000000000000000015 /* WorldTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000016 /* WorldPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPersistenceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,13 +65,13 @@
 		};
 		F10000000000000000000002 /* WorldClock */ = {
 			isa = PBXGroup;
-			children = (B10000000000000000000001, B10000000000000000000002, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, );
+			children = (B10000000000000000000001, B10000000000000000000002, B10000000000000000000010, B10000000000000000000011, B10000000000000000000012, B10000000000000000000013, B10000000000000000000014, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, );
 			path = WorldClock;
 			sourceTree = "<group>";
 		};
 		F10000000000000000000003 /* WorldClockTests */ = {
 			isa = PBXGroup;
-			children = (B10000000000000000000007, );
+			children = (B10000000000000000000007, B10000000000000000000015, B10000000000000000000016, );
 			path = WorldClockTests;
 			sourceTree = "<group>";
 		};
@@ -116,8 +130,8 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		E10000000000000000000003 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, ); runOnlyForDeploymentPostprocessing = 0; };
-		E10000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000007, ); runOnlyForDeploymentPostprocessing = 0; };
+		E10000000000000000000003 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000009, A10000000000000000000010, A10000000000000000000011, A10000000000000000000012, A10000000000000000000013, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, ); runOnlyForDeploymentPostprocessing = 0; };
+		E10000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000007, A10000000000000000000014, A10000000000000000000015, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */

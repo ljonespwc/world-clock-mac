@@ -60,3 +60,13 @@ Durable decisions for the product and its development environment. The product b
 - Version 1.0 uses the standard macOS share sheet. Slack is a high-value destination, not an API integration or required dependency.
 - World exports contain only the explicit World definition: display names, cities, IANA timezones, coordinates, ordering, and necessary metadata. They do not require email addresses, Slack IDs, weather caches, device location, accounts, or employee-status data.
 - Live synchronization, shared editing, roles, permissions, presence, team administration, a hosted web builder, hosted preview pages, and direct Slack integration come later, if the native snapshot loop proves valuable.
+
+## 2026-08-31 — M2 application foundation
+
+- Meridian uses one native SwiftUI `MenuBarExtra` and one detachable standard `Window` backed by the same `ApplicationState` instance.
+- `ApplicationState` owns the single live-clock task and canonical selected `Date`; presentations observe that state and do not start independent update loops.
+- Closing the standard window leaves the menu-bar application running. The menu-bar extra uses an explicit insertion binding, and the application delegate declines termination when the last window closes.
+- Worlds and entries are versioned `Codable` value models stored as JSON data in `UserDefaults`. Invalid, corrupt, missing, or unsupported local data repairs safely to the restrained personal seed World.
+- The seed World is `My World`, with Vancouver as home followed by New York, London, Tokyo, and Sydney. Models support multiple local Worlds, but M2 exposes no Worlds-management or sharing interface.
+- Foundation `TimeZone`, `Calendar`, and locale behavior remain authoritative for offsets, civil dates, daylight-saving transitions, and formatting.
+- Retain the macOS 15 deployment target. The M2 lifecycle, persistence, and time APIs compile cleanly for macOS 15 in the Hooli Release build.

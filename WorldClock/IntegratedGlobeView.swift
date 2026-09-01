@@ -92,10 +92,7 @@ struct IntegratedGlobeView: View {
           Label("Drag to turn · Scroll to zoom", systemImage: "hand.draw")
           Spacer()
           Label(
-            GlobeRenderPolicy.rendersContinuously(
-              isInteracting: model.isInteracting,
-              isAnimating: model.isAnimating
-            ) ? "Rendering movement" : "Idle at rest",
+            model.isInteracting || model.isAnimating ? "Rendering movement" : "Idle at rest",
             systemImage: model.isInteracting || model.isAnimating ? "waveform.path" : "leaf"
           )
         }

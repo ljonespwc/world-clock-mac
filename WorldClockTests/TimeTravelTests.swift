@@ -129,6 +129,25 @@ final class TimeTravelTests: XCTestCase {
     )
   }
 
+  func testSharedRulerSupportsFrozenLongRangeMappingAcrossOneGesture() throws {
+    let now = try date("2026-08-31T17:00:00Z")
+    let initialOffset = 10 * 86_400.0
+    let frozenSpan = TimeTravel.rulerSpan(forSelectedOffset: initialOffset)
+
+    let halfwayBackToNow = TimeTravel.rulerInstant(
+      at: 0.75,
+      referenceNow: now,
+      span: frozenSpan
+    )
+
+    XCTAssertEqual(frozenSpan, 10 * 86_400)
+    XCTAssertEqual(halfwayBackToNow, now.addingTimeInterval(5 * 86_400))
+    XCTAssertEqual(
+      TimeTravel.rulerSpan(forSelectedOffset: halfwayBackToNow.timeIntervalSince(now)),
+      5 * 86_400
+    )
+  }
+
   func testKeyboardIncrementsUseSharedAbsoluteTime() throws {
     let selected = try date("2026-08-31T17:00:00Z")
 

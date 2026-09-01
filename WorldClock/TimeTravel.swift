@@ -15,6 +15,20 @@ enum TimeTravelIncrement: Equatable, Sendable {
 }
 
 enum TimeTravel {
+  static func rulerSpan(forSelectedOffset offset: TimeInterval) -> TimeInterval {
+    max(3 * 86_400, ceil(abs(offset) / 86_400) * 86_400)
+  }
+
+  static func rulerInstant(
+    at fraction: Double,
+    referenceNow: Date,
+    span: TimeInterval
+  ) -> Date {
+    let clamped = min(max(fraction, 0), 1)
+    let offset = (clamped * 2 - 1) * max(span, 0)
+    return referenceNow.addingTimeInterval(offset)
+  }
+
   static func instant(
     atCivilDayFraction fraction: Double,
     onCivilDayContaining anchor: Date,

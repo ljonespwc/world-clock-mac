@@ -89,12 +89,6 @@ final class GlobeIntegrationTests: XCTestCase {
     XCTAssertEqual(GlobeMarkerLayout.labelSide(anchorX: 1_040, viewportWidth: 1_120), .left)
   }
 
-  func testIdleRenderPolicyStopsAfterInteractionAndAnimation() {
-    XCTAssertFalse(GlobeRenderPolicy.rendersContinuously(isInteracting: false, isAnimating: false))
-    XCTAssertTrue(GlobeRenderPolicy.rendersContinuously(isInteracting: true, isAnimating: false))
-    XCTAssertTrue(GlobeRenderPolicy.rendersContinuously(isInteracting: false, isAnimating: true))
-  }
-
   @MainActor
   func testFocusAnimationReturnsToIdle() async throws {
     let model = GlobeViewModel()
@@ -107,10 +101,6 @@ final class GlobeIntegrationTests: XCTestCase {
     try await Task.sleep(for: .milliseconds(650))
 
     XCTAssertFalse(model.isAnimating)
-    XCTAssertFalse(
-      GlobeRenderPolicy.rendersContinuously(
-        isInteracting: model.isInteracting,
-        isAnimating: model.isAnimating
-      ))
+    XCTAssertFalse(model.isInteracting)
   }
 }

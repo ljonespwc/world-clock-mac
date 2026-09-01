@@ -6,6 +6,15 @@ enum SelectedInstantMode: Equatable, Sendable {
   case exploring
 }
 
+enum LiveClockSchedule {
+  static func delayUntilNextMinute(after date: Date) -> Duration {
+    let seconds = date.timeIntervalSinceReferenceDate
+    let nextBoundary = (floor(seconds / 60) + 1) * 60
+    let remaining = nextBoundary - seconds
+    return .milliseconds(Int64((remaining * 1_000).rounded(.up)))
+  }
+}
+
 @MainActor
 final class ApplicationState: ObservableObject {
   @Published private(set) var worlds: [World]
@@ -18,7 +27,7 @@ final class ApplicationState: ObservableObject {
   private let persistence: WorldPersistence
   private let nowProvider: () -> Date
   private let liveClockEnabled: Bool
-  private let liveClockInterval: Duration
+  private let liveClockInterval: Duration?
   private var liveClockTask: Task<Void, Never>?
 
   var activeWorld: World {
@@ -30,7 +39,7 @@ final class ApplicationState: ObservableObject {
     selectedDate: Date = Date(),
     selectedInstantMode: SelectedInstantMode = .live,
     startsLiveClock: Bool = true,
-    liveClockInterval: Duration = .seconds(1),
+    liveClockInterval: Duration? = nil,
     nowProvider: @escaping () -> Date = Date.init
   ) {
     self.persistence = persistence
@@ -45,7 +54,7 @@ final class ApplicationState: ObservableObject {
     focusedPlace = restored.activeWorld?.homeEntry.map(FocusedPlace.init(entry:))
     removableUndo = nil
     if startsLiveClock {
-      startLiveClock(every: liveClockInterval)
+      startLiveClock()
     }
   }
 
@@ -77,16 +86,24 @@ final class ApplicationState: ObservableObject {
     selectedInstantMode = .live
     selectedDate = date ?? nowProvider()
     if liveClockEnabled {
-      startLiveClock(every: liveClockInterval)
+      startLiveClock()
     }
   }
 
-  private func startLiveClock(every interval: Duration) {
+  private func startLiveClock() {
     guard liveClockTask == nil else { return }
     liveClockTask = Task { [weak self] in
       while !Task.isCancelled {
+        let delay: Duration
+        if let interval = self?.liveClockInterval {
+          delay = interval
+        } else if let now = self?.nowProvider() {
+          delay = LiveClockSchedule.delayUntilNextMinute(after: now)
+        } else {
+          return
+        }
         do {
-          try await Task.sleep(for: interval)
+          try await Task.sleep(for: delay)
         } catch {
           return
         }

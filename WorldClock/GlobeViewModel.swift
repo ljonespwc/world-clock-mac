@@ -2,12 +2,6 @@ import CoreGraphics
 import Foundation
 import simd
 
-struct GlobeCity: Equatable, Sendable {
-  let name: String
-  let latitude: Double
-  let longitude: Double
-}
-
 struct GlobePlace: Equatable, Identifiable, Sendable {
   let id: String
   let name: String
@@ -35,12 +29,6 @@ struct GlobeRenderInputs: Equatable, Sendable {
 
   var sunDirection: SIMD3<Double> {
     SunPosition.direction(at: selectedDate)
-  }
-}
-
-enum GlobeRenderPolicy {
-  static func rendersContinuously(isInteracting: Bool, isAnimating: Bool) -> Bool {
-    isInteracting || isAnimating
   }
 }
 
@@ -122,36 +110,12 @@ enum GlobeMarkerLayout {
 
 @MainActor
 final class GlobeViewModel: ObservableObject {
-  private static let proofInstantFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = TimeZone(secondsFromGMT: 0)
-    formatter.dateFormat = "MMMM d, yyyy · HH:mm 'UTC'"
-    return formatter
-  }()
-
-  static let proofInstant = ISO8601DateFormatter().date(from: "2026-08-31T17:18:00Z")!
-  static let proof = GlobeViewModel(
-    selectedDate: proofInstant,
-    places: [
-      GlobePlace(
-        id: "proof-vancouver",
-        name: "Vancouver",
-        city: "Vancouver",
-        coordinates: WorldCoordinates(latitude: 49.2827, longitude: -123.1207),
-        source: .saved(PersistedApplicationData.vancouverID),
-        isHome: true
-      )
-    ],
-    rotation: GlobeRotation(yaw: .degrees(123), pitch: .degrees(25), cameraDistance: 2.65)
-  )
-
   @Published private(set) var rotation: GlobeRotation
   @Published private(set) var projections: [String: CityProjection] = [:]
   @Published private(set) var isInteracting = false
   @Published private(set) var isAnimating = false
 
-  private(set) var selectedDate: Date
+  @Published private(set) var selectedDate: Date
   private(set) var places: [GlobePlace]
   private var viewSize: CGSize = .zero
   private var focusTask: Task<Void, Never>?
@@ -160,36 +124,8 @@ final class GlobeViewModel: ObservableObject {
     GlobeRenderInputs(rotation: rotation, selectedDate: selectedDate)
   }
 
-  var city: GlobeCity {
-    let place = places.first ?? GlobePlace(
-      id: "fallback",
-      name: "Vancouver",
-      city: "Vancouver",
-      coordinates: WorldCoordinates(latitude: 49.2827, longitude: -123.1207),
-      source: .saved(PersistedApplicationData.vancouverID),
-      isHome: true
-    )
-    return GlobeCity(
-      name: place.name,
-      latitude: place.coordinates.latitude,
-      longitude: place.coordinates.longitude
-    )
-  }
-
-  var cityProjection: CityProjection {
-    projections[places.first?.id ?? ""] ?? .hidden
-  }
-
-  var displayProofInstant: String {
-    Self.proofInstantFormatter.string(from: selectedDate)
-  }
-
-  var accessibleProofInstant: String {
-    displayProofInstant.replacingOccurrences(of: " · ", with: " at ")
-  }
-
   init(
-    selectedDate: Date = GlobeViewModel.proofInstant,
+    selectedDate: Date = Date(timeIntervalSince1970: 0),
     places: [GlobePlace] = [],
     rotation: GlobeRotation = GlobeRotation(cameraDistance: 2.65)
   ) {

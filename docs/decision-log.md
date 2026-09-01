@@ -107,3 +107,13 @@ Durable decisions for the product and its development environment. The product b
 - Globe lighting, place details, and clock surfaces consume the same selected instant. Globe mode visibly identifies exploration and provides the same Command–R Return to Now action as the clock surfaces.
 - The renderer remains demand-driven and idle at rest. Formal panel-open, panel-closed, globe-idle, globe-manipulation, memory, and energy baselines remain an explicit M5R acceptance requirement.
 - M5 is accepted after 52 passing Hooli tests, a clean Release build with compiler warnings treated as errors, native visual inspection, live representative MapKit searches, and byte-identical personal-Mac and Hooli source trees. M5R is now the mandatory next milestone; M6 remains blocked.
+
+## 2026-09-01 — M5R local-foundation review
+
+- `ApplicationState` remains the sole mutable application owner and clock owner. Its production clock advances at minute boundaries because every implemented surface presents minute precision; tests may still inject a short interval deterministically.
+- Globe camera, projection, and interaction remain derived coordination in `GlobeViewModel`. Its selected renderer instant is published so the `NSViewRepresentable` and Metal surface reliably consume changes to the canonical application instant, including Return to Now; this does not establish a second clock or persistence path.
+- Shared clock presentation is separated only by current cohesive responsibilities: clock rows and headers, time-travel/daylight controls, and the single native offset-control bridge. The M1 proof surface and proof-only globe API are removed rather than preserved as milestone leftovers.
+- A shared-ruler gesture freezes its reference instant and long-range scale through pointer-up. The scale may adapt between gestures, never during one gesture.
+- The minute-boundary clock task does not retain `ApplicationState` while sleeping. Saved-place rows expose the same selection through mouse, Return, Space, and the default VoiceOver action.
+- The M5R Hooli baseline and verification record lives in `docs/m5r-review.md`. The Metal renderer remains render-on-demand and quiet at rest. Direct Energy Impact could not be captured without unsupported or elevated tooling, so CPU, idle wakeups, disk activity, sleep prevention, and renderer state are the durable energy proxies until M10's wider quality pass.
+- M5R is accepted and complete after Lance's review, the coordinator's final audit corrections, 54 passing Hooli tests, a clean Release build, and checkout synchronization. M6 is the single next milestone and has not begun.

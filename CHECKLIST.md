@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M5R — Core code and architecture review
+**Next milestone:** M6 — Place-level weather
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -27,6 +27,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M3 world-now clock experience accepted after native panel and standard-window review.
 - [x] M4 shared time travel accepted after native visual review and Lance’s hands-on multi-lane drag and Return-to-Now review.
 - [x] M5 personal places and integrated globe accepted after native review, full search and place-management verification, and final Hooli test and Release-build validation.
+- [x] M5R core code and architecture review accepted after final audit corrections, 54 passing Hooli tests, a clean Release build, and synchronized checkout verification.
 
 ## Milestone definition of done
 
@@ -145,15 +146,17 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Entry gate:** M5 is accepted, committed, pushed, and synchronized across both checkouts. M6 must not begin until this review is accepted.
 
-- [ ] Review all production and test changes from M1 through M5 for correctness, unnecessary complexity, duplicated ownership, dead code, fragile assumptions, and accidental milestone leftovers.
-- [ ] Review the boundaries among SwiftUI surfaces, focused presentation components, `ApplicationState`, World persistence, time travel, solar calculations, place search and editing, globe coordination, and the Metal renderer.
-- [ ] Confirm `WorldSurfaceView.swift` is no longer a catch-all file. Extract only cohesive components justified by the implemented product; do not introduce speculative layers, generic frameworks, or architecture for later milestones.
-- [ ] Verify one canonical selected instant and one clear owner for mutable application state, with no independent timers, clocks, globe state stores, or persistence paths hidden inside presentation components.
-- [ ] Review timezone, daylight-saving, civil-date, solar, search-result, coordinate, and globe-selection correctness at representative boundaries.
-- [ ] Review keyboard and VoiceOver behaviour, focus order, Reduce Motion handling where applicable, and native AppKit bridges added through M5.
-- [ ] Establish and record a native performance baseline for panel open and closed, globe idle and manipulation, memory, and energy use. Resolve regressions introduced through M5 before adding weather.
-- [ ] Run the complete test suite, `git diff --check`, and a clean reduced-priority Release build on Hooli; inspect the compact surface, expanded surface, place-management flow, search, and integrated globe through Screen Sharing.
-- [ ] Resolve all correctness, ownership, accessibility, and material performance findings before M6. Record any genuinely lower-priority quality work explicitly in this checklist or the decision log rather than leaving informal TODOs.
+**Status:** Accepted and complete after Lance's review and final Hooli closeout verification. See [`docs/m5r-review.md`](docs/m5r-review.md). M6 is the single next milestone and has not begun.
+
+- [x] Review all production and test changes from M1 through M5 for correctness, unnecessary complexity, duplicated ownership, dead code, fragile assumptions, and accidental milestone leftovers.
+- [x] Review the boundaries among SwiftUI surfaces, focused presentation components, `ApplicationState`, World persistence, time travel, solar calculations, place search and editing, globe coordination, and the Metal renderer.
+- [x] Confirm `WorldSurfaceView.swift` is no longer a catch-all file. Extract only cohesive components justified by the implemented product; do not introduce speculative layers, generic frameworks, or architecture for later milestones.
+- [x] Verify one canonical selected instant and one clear owner for mutable application state, with no independent timers, clocks, globe state stores, or persistence paths hidden inside presentation components.
+- [x] Review timezone, daylight-saving, civil-date, solar, search-result, coordinate, and globe-selection correctness at representative boundaries.
+- [x] Review keyboard and VoiceOver behaviour, focus order, Reduce Motion handling where applicable, and native AppKit bridges added through M5.
+- [x] Establish and record a native performance baseline for panel open and closed, globe idle and manipulation, memory, and energy use. Resolve regressions introduced through M5 before adding weather.
+- [x] Run the complete test suite, `git diff --check`, and a clean reduced-priority Release build on Hooli; inspect the compact surface, expanded surface, place-management flow, search, and integrated globe through Screen Sharing.
+- [x] Resolve all correctness, ownership, accessibility, and material performance findings before M6. Record any genuinely lower-priority quality work explicitly in this checklist or the decision log rather than leaving informal TODOs.
 
 **Acceptance gate:** Meridian’s local clock, time travel, places, search, persistence, and integrated globe form a coherent, maintainable foundation; material review findings are resolved; remaining lower-priority work is durably recorded; and both checkouts finish clean, synchronized, tested, and buildable before M6 begins.
 
@@ -277,4 +280,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M5R — Core code and architecture review. Orient to the clean, synchronized personal-Mac and Hooli checkouts and review the complete accepted M1–M5 production and test foundation. Audit correctness, ownership, unnecessary complexity, duplication, dead code, fragile assumptions, accessibility and keyboard behaviour, native bridges, and performance. Confirm that one canonical `ApplicationState` and selected instant drive the clock surfaces, place persistence, search selection, globe coordination, and Metal rendering; do not introduce parallel state or speculative architecture. Review the focused file boundaries created in M5, including the remaining large shared-component files, and extract only cohesive components justified by the implemented product. Establish a repeatable native performance baseline for the panel and globe, resolve material findings, add or strengthen focused deterministic tests, and record any genuinely lower-priority work durably. Verify on Hooli as `clockdev` with the complete test suite, `git diff --check`, a clean reduced-priority Release build, and Screen Sharing inspection of the compact surface, expanded surface, place-management flow, search, and integrated globe. Do not begin M6 WeatherKit, Worlds, sharing, ambient mode, signing, release work, or other later milestones. Stop at the M5R acceptance gate with nothing committed, pushed, or marked accepted.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M6 — Place-level weather. Orient to the clean, synchronized personal-Mac and Hooli checkouts and confirm M5R is accepted before changing state. Add WeatherKit as place-level information for saved-place rows and selected-place details without adding a backend or any weather layer to the globe. Support current temperature and condition at now, hourly forecasts only when the canonical selected instant is forecastable, and explicit current, forecast, unavailable, and stale states. Cache the last successful response per location for offline display and refresh conservatively only while the product is active and data is stale. Keep the clock, time travel, places, search, persistence, and globe fully usable when WeatherKit is unavailable, and preserve the one canonical `ApplicationState` and selected instant. Add only focused deterministic tests justified by the implemented weather states, then verify on Hooli as `clockdev` with the complete test suite, `git diff --check`, a clean reduced-priority Release build, and native Screen Sharing inspection. Do not begin M7, Worlds, sharing, ambient mode, global shortcuts, signing, App Store work, release work, or another later milestone. Stop at the M6 acceptance gate with nothing committed, pushed, or marked accepted.

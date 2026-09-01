@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlaceManagementView: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @EnvironmentObject private var applicationState: ApplicationState
   @State private var isSearching = false
   @State private var entryToRename: WorldEntry?
@@ -136,7 +137,10 @@ struct PlaceManagementView: View {
     .onDisappear {
       applicationState.clearRemoveUndo()
     }
-    .animation(.easeInOut(duration: 0.2), value: applicationState.removableUndo?.entry.id)
+    .animation(
+      reduceMotion ? nil : .easeInOut(duration: 0.2),
+      value: applicationState.removableUndo?.entry.id
+    )
   }
 
   private func move(from source: IndexSet, to destination: Int) {

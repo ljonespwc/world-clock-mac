@@ -78,6 +78,23 @@ final class WorldPersistenceTests: XCTestCase {
   }
 
   @MainActor
+  func testLiveClockTaskDoesNotRetainApplicationStateDuringSleep() async throws {
+    var state: ApplicationState? = ApplicationState(
+      persistence: WorldPersistence(store: MemoryWorldDataStore()),
+      liveClockInterval: .seconds(60)
+    )
+    weak let releasedState = state
+
+    await Task.yield()
+    state = nil
+    for _ in 0..<5 where releasedState != nil {
+      await Task.yield()
+    }
+
+    XCTAssertNil(releasedState)
+  }
+
+  @MainActor
   func testApplicationStateKeepsOneCanonicalInstantAndExplicitMode() throws {
     let selected = try XCTUnwrap(
       ISO8601DateFormatter().date(from: "2026-08-31T17:18:00Z"))
@@ -100,6 +117,27 @@ final class WorldPersistenceTests: XCTestCase {
     state.returnToLive(at: selected)
     XCTAssertEqual(state.selectedInstantMode, .live)
     XCTAssertEqual(state.selectedDate, selected)
+  }
+
+  func testProductionLiveClockScheduleAlignsToTheNextMinute() {
+    let instant = Date(timeIntervalSinceReferenceDate: 20.250)
+
+    XCTAssertEqual(
+      LiveClockSchedule.delayUntilNextMinute(after: instant),
+      .milliseconds(39_750)
+    )
+    XCTAssertEqual(
+      LiveClockSchedule.delayUntilNextMinute(
+        after: Date(timeIntervalSinceReferenceDate: 60)
+      ),
+      .seconds(60)
+    )
+    XCTAssertEqual(
+      LiveClockSchedule.delayUntilNextMinute(
+        after: Date(timeIntervalSinceReferenceDate: -20.250)
+      ),
+      .milliseconds(20_250)
+    )
   }
 
   @MainActor

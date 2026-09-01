@@ -23,7 +23,7 @@ struct MetalGlobeView: NSViewRepresentable {
     }
 
     guard let device = view.device else {
-      preconditionFailure("Metal is required for the M1 globe proof")
+      preconditionFailure("Metal is required for Meridian globe rendering")
     }
     let renderer = GlobeRenderer(
       device: device,
@@ -200,7 +200,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
       let vertex = library.makeFunction(name: "globeVertex"),
       let fragment = library.makeFunction(name: "globeFragment")
     else {
-      preconditionFailure("Metal is required for the M1 globe proof")
+      preconditionFailure("Metal is required for Meridian globe rendering")
     }
 
     let textureLoader = MTKTextureLoader(device: device)

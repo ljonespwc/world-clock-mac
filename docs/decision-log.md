@@ -97,3 +97,13 @@ Durable decisions for the product and its development environment. The product b
 - After M5 is accepted, Meridian pauses for M5R: a complete code, architecture, accessibility, correctness, and native performance review of the local product foundation built through M5.
 - M5R resolves material findings and records genuinely lower-priority work durably. M6 WeatherKit and caching work cannot begin until the review gate is accepted.
 - The review should improve boundaries that the implemented product proves necessary, while avoiding speculative frameworks, generic architecture, or abstractions for later milestones.
+
+## 2026-09-01 — M5 personal places and integrated globe
+
+- Apple `MKLocalSearch` provides local city, region, airport, and timezone-oriented search without a Meridian backend. A result can become the shared focused place before it is saved, then be added explicitly to the active World.
+- Saved-place add, rename, reorder, remove, undo, home repair, persistence, list selection, globe focus, and local details all flow through the canonical `ApplicationState`; search and globe presentation do not own alternate World or clock state.
+- The integrated globe uses the accepted 4K NASA daytime and nighttime-light textures documented in `globe-asset-provenance.md`. The evaluated 8K pair is rejected for version 1.0 because it materially increases payload, memory, and load time without a meaningful visible improvement at the rendered Retina scale.
+- Saved places use geographically anchored dots. Labels remain restrained and become prominent for the focused place, home, hover, or keyboard focus rather than turning the globe into a permanently labelled map.
+- Globe lighting, place details, and clock surfaces consume the same selected instant. Globe mode visibly identifies exploration and provides the same Command–R Return to Now action as the clock surfaces.
+- The renderer remains demand-driven and idle at rest. Formal panel-open, panel-closed, globe-idle, globe-manipulation, memory, and energy baselines remain an explicit M5R acceptance requirement.
+- M5 is accepted after 52 passing Hooli tests, a clean Release build with compiler warnings treated as errors, native visual inspection, live representative MapKit searches, and byte-identical personal-Mac and Hooli source trees. M5R is now the mandatory next milestone; M6 remains blocked.

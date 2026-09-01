@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M5 — Personal places and integrated globe
+**Next milestone:** M5R — Core code and architecture review
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -26,6 +26,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M2 application foundation and local World state accepted after Screen Sharing review.
 - [x] M3 world-now clock experience accepted after native panel and standard-window review.
 - [x] M4 shared time travel accepted after native visual review and Lance’s hands-on multi-lane drag and Return-to-Now review.
+- [x] M5 personal places and integrated globe accepted after native review, full search and place-management verification, and final Hooli test and Release-build validation.
 
 ## Milestone definition of done
 
@@ -118,21 +119,23 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 ## M5 — Personal places and integrated globe
 
+**Status:** Accepted on Hooli after native review and final acceptance audit.
+
 **Purpose:** Turn the globe proof and clock list into one coherent personal world.
 
 **User stories covered:** US-12–US-20
 
-- [ ] Search cities, regions, airports, and timezone abbreviations without requiring timezone expertise.
-- [ ] Add, rename, reorder, remove, and briefly undo removal of saved places.
-- [ ] Replace provisional globe surfaces with the approved bundled 4K daytime and nighttime-light texture set; record asset provenance.
-- [ ] Plot saved places accurately and keep labels legible without overwhelming the globe.
-- [ ] Rotate to home on first open and to a selected place on demand.
-- [ ] Search and jump to an unsaved city, then optionally add it.
-- [ ] Synchronize list selection, globe focus, local details, and selected instant.
-- [ ] Create an original, meaningful transition between list and globe views.
-- [ ] Evaluate 8K textures only after measuring visible Retina benefit, memory cost, and load time.
-- [ ] Keep compact and expanded clock surfaces, place search and editing, globe presentation, Metal coordination, and shared state in focused files with clear ownership; do not continue growing `WorldSurfaceView.swift` into a catch-all implementation file.
-- [ ] Preserve one canonical `ApplicationState` and selected instant. Do not create parallel view-owned clocks, globe state stores, search stores, or persistence paths merely to split files.
+- [x] Search cities, regions, airports, and timezone abbreviations without requiring timezone expertise.
+- [x] Add, rename, reorder, remove, and briefly undo removal of saved places.
+- [x] Replace provisional globe surfaces with the approved bundled 4K daytime and nighttime-light texture set; record asset provenance.
+- [x] Plot saved places accurately and keep labels legible without overwhelming the globe.
+- [x] Rotate to home on first open and to a selected place on demand.
+- [x] Search and jump to an unsaved city, then optionally add it.
+- [x] Synchronize list selection, globe focus, local details, and selected instant.
+- [x] Create an original, meaningful transition between list and globe views.
+- [x] Evaluate 8K textures only after measuring visible Retina benefit, memory cost, and load time.
+- [x] Keep compact and expanded clock surfaces, place search and editing, globe presentation, Metal coordination, and shared state in focused files with clear ownership; do not continue growing `WorldSurfaceView.swift` into a catch-all implementation file.
+- [x] Preserve one canonical `ApplicationState` and selected instant. Do not create parallel view-owned clocks, globe state stores, search stores, or persistence paths merely to split files.
 
 **Acceptance gate:** A user can build the active World’s list, move fluidly between list and globe, and explore any saved or searched place without the two views feeling like separate products. The implementation also has understandable component boundaries and does not concentrate the new globe and search work in the existing surface file.
 
@@ -274,4 +277,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M5 — Personal places and integrated globe. Orient to both Git checkouts and preserve the accepted M1 Metal proof, M2 application foundation, M3 world-now experience, and M4 shared time travel, including one canonical `ApplicationState` and selected instant, the default menu-bar surface, the expanded standard window, the symmetric time-travel ruler, and Command–R Return to Now. Implement the M5 search, place editing, saved-place plotting, globe focus, approved bundled texture, and list/globe coordination scope in the milestone checklist. Keep compact and expanded clock surfaces, place search and editing, globe presentation, Metal coordination, and shared state in focused files with clear ownership; do not continue growing `WorldSurfaceView.swift` into a catch-all file, and do not create parallel clocks, state stores, or persistence paths. Preserve the M5R review as the mandatory gate after M5 and before M6. Do not begin WeatherKit, M5R itself, Worlds management, sharing, ambient mode, global shortcuts, signing, release work, or other later milestones. Add focused deterministic tests, verify natively on Hooli as `clockdev` with reduced-priority tests and a clean Release build, inspect the complete M5 flow through Screen Sharing, and stop at the M5 acceptance gate for review.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M5R — Core code and architecture review. Orient to the clean, synchronized personal-Mac and Hooli checkouts and review the complete accepted M1–M5 production and test foundation. Audit correctness, ownership, unnecessary complexity, duplication, dead code, fragile assumptions, accessibility and keyboard behaviour, native bridges, and performance. Confirm that one canonical `ApplicationState` and selected instant drive the clock surfaces, place persistence, search selection, globe coordination, and Metal rendering; do not introduce parallel state or speculative architecture. Review the focused file boundaries created in M5, including the remaining large shared-component files, and extract only cohesive components justified by the implemented product. Establish a repeatable native performance baseline for the panel and globe, resolve material findings, add or strengthen focused deterministic tests, and record any genuinely lower-priority work durably. Verify on Hooli as `clockdev` with the complete test suite, `git diff --check`, a clean reduced-priority Release build, and Screen Sharing inspection of the compact surface, expanded surface, place-management flow, search, and integrated globe. Do not begin M6 WeatherKit, Worlds, sharing, ambient mode, signing, release work, or other later milestones. Stop at the M5R acceptance gate with nothing committed, pushed, or marked accepted.

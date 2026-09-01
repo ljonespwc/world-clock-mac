@@ -40,6 +40,23 @@ final class GlobeMathTests: XCTestCase {
     XCTAssertFalse(result.isVisible)
   }
 
+  func testProjectionVisibilityStaysInsideRenderedGlobeDisk() {
+    XCTAssertTrue(
+      GlobeProjection.isWithinVisibleDisk(
+        ndcX: 0,
+        ndcY: 0,
+        cameraDistance: 2.65,
+        aspect: 2
+      ))
+    XCTAssertFalse(
+      GlobeProjection.isWithinVisibleDisk(
+        ndcX: 0.45,
+        ndcY: 0.7,
+        cameraDistance: 2.65,
+        aspect: 2
+      ))
+  }
+
   func testRotationAccumulatesAndClamps() {
     var rotation = GlobeRotation()
 

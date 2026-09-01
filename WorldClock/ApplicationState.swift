@@ -12,6 +12,8 @@ final class ApplicationState: ObservableObject {
   @Published private(set) var activeWorldID: UUID
   @Published private(set) var selectedDate: Date
   @Published private(set) var selectedInstantMode: SelectedInstantMode
+  @Published private(set) var focusedPlace: FocusedPlace?
+  @Published private(set) var removableUndo: RemovedWorldEntry?
 
   private let persistence: WorldPersistence
   private let nowProvider: () -> Date
@@ -40,6 +42,8 @@ final class ApplicationState: ObservableObject {
     activeWorldID = restored.activeWorldID
     self.selectedDate = selectedDate
     self.selectedInstantMode = selectedInstantMode
+    focusedPlace = restored.activeWorld?.homeEntry.map(FocusedPlace.init(entry:))
+    removableUndo = nil
     if startsLiveClock {
       startLiveClock(every: liveClockInterval)
     }
@@ -115,6 +119,163 @@ final class ApplicationState: ObservableObject {
     var updatedWorlds = worlds
     updatedWorlds[worldIndex].viewPreferences.offsetMode = mode
     return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
+  func setWorldView(_ view: WorldView) -> Bool {
+    guard let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }) else {
+      return false
+    }
+    guard worlds[worldIndex].viewPreferences.lastUsedView != view else { return true }
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].viewPreferences.lastUsedView = view
+    return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  func focusSavedPlace(id: UUID) {
+    guard let entry = activeWorld.entries.first(where: { $0.id == id }) else { return }
+    focusedPlace = FocusedPlace(entry: entry)
+  }
+
+  func focusSearchResult(_ result: PlaceSearchResult) {
+    focusedPlace = FocusedPlace(searchResult: result)
+  }
+
+  @discardableResult
+  func addPlace(
+    _ result: PlaceSearchResult,
+    personalLabel: String? = nil,
+    id: UUID = UUID()
+  ) -> UUID? {
+    guard let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }) else { return nil }
+
+    if let existing = worlds[worldIndex].entries.first(where: {
+      $0.timeZoneIdentifier == result.timeZoneIdentifier
+        && abs($0.coordinates.latitude - result.coordinates.latitude) < 0.001
+        && abs($0.coordinates.longitude - result.coordinates.longitude) < 0.001
+    }) {
+      focusSavedPlace(id: existing.id)
+      return existing.id
+    }
+
+    let label = personalLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let placeLabel = (label?.isEmpty == false ? label : nil)
+      ?? (result.name == result.city ? nil : result.name)
+    let entry = WorldEntry(
+      id: id,
+      city: result.city,
+      timeZoneIdentifier: result.timeZoneIdentifier,
+      coordinates: result.coordinates,
+      order: worlds[worldIndex].entries.count,
+      personLabel: nil,
+      placeLabel: placeLabel
+    )
+    guard entry.isValid else { return nil }
+
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].entries.append(entry)
+    guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return nil }
+    removableUndo = nil
+    focusedPlace = FocusedPlace(entry: entry)
+    return id
+  }
+
+  @discardableResult
+  func renamePlace(id: UUID, label: String?) -> Bool {
+    guard
+      let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
+      let entryIndex = worlds[worldIndex].entries.firstIndex(where: { $0.id == id })
+    else { return false }
+
+    var updatedWorlds = worlds
+    let trimmed = label?.trimmingCharacters(in: .whitespacesAndNewlines)
+    updatedWorlds[worldIndex].entries[entryIndex].personLabel = nil
+    updatedWorlds[worldIndex].entries[entryIndex].placeLabel =
+      trimmed?.isEmpty == false ? trimmed : nil
+    let updatedEntry = updatedWorlds[worldIndex].entries[entryIndex]
+    guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return false }
+    if focusedPlace?.source == .saved(id) {
+      focusedPlace = FocusedPlace(entry: updatedEntry)
+    }
+    return true
+  }
+
+  @discardableResult
+  func reorderPlaces(ids: [UUID]) -> Bool {
+    guard let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }) else { return false }
+    let currentEntries = worlds[worldIndex].entries
+    guard Set(ids) == Set(currentEntries.map(\.id)), ids.count == currentEntries.count else {
+      return false
+    }
+
+    let byID = Dictionary(uniqueKeysWithValues: currentEntries.map { ($0.id, $0) })
+    var updatedEntries: [WorldEntry] = []
+    for (order, id) in ids.enumerated() {
+      guard var entry = byID[id] else { return false }
+      entry.order = order
+      updatedEntries.append(entry)
+    }
+
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].entries = updatedEntries
+    return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
+  func removePlace(id: UUID) -> Bool {
+    guard
+      let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
+      worlds[worldIndex].entries.count > 1,
+      let entryIndex = worlds[worldIndex].entries.firstIndex(where: { $0.id == id })
+    else { return false }
+
+    let removed = worlds[worldIndex].entries[entryIndex]
+    let previousHome = worlds[worldIndex].homeEntryID
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].entries.remove(at: entryIndex)
+    for index in updatedWorlds[worldIndex].entries.indices {
+      updatedWorlds[worldIndex].entries[index].order = index
+    }
+    if previousHome == id, let replacement = updatedWorlds[worldIndex].orderedEntries.first {
+      updatedWorlds[worldIndex].homeEntryID = replacement.id
+    }
+
+    guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return false }
+    removableUndo = RemovedWorldEntry(
+      worldID: activeWorldID,
+      entry: removed,
+      previousHomeEntryID: previousHome
+    )
+    if focusedPlace?.source == .saved(id), let home = activeWorld.homeEntry {
+      focusedPlace = FocusedPlace(entry: home)
+    }
+    return true
+  }
+
+  @discardableResult
+  func undoRemove() -> Bool {
+    guard
+      let removal = removableUndo,
+      let worldIndex = worlds.firstIndex(where: { $0.id == removal.worldID })
+    else { return false }
+
+    var updatedWorlds = worlds
+    let insertionIndex = min(max(removal.entry.order, 0), updatedWorlds[worldIndex].entries.count)
+    updatedWorlds[worldIndex].entries.insert(removal.entry, at: insertionIndex)
+    for index in updatedWorlds[worldIndex].entries.indices {
+      updatedWorlds[worldIndex].entries[index].order = index
+    }
+    if removal.previousHomeEntryID == removal.entry.id {
+      updatedWorlds[worldIndex].homeEntryID = removal.entry.id
+    }
+    guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return false }
+    removableUndo = nil
+    focusedPlace = FocusedPlace(entry: removal.entry)
+    return true
+  }
+
+  func clearRemoveUndo() {
+    removableUndo = nil
   }
 
   @discardableResult

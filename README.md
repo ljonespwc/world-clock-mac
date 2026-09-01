@@ -4,7 +4,7 @@ Private product and engineering repository for a native macOS world clock with p
 
 ## Current status
 
-Product definition, the two-machine development environment, the accepted M1 Metal globe proof, M2 application foundation, M3 world-now clock experience, and M4 shared-time-travel interaction are complete. The single next implementation milestone is M5 — Personal places and integrated globe. M5R remains the mandatory review gate after M5 and before M6; see `CHECKLIST.md` for scope and acceptance gates.
+Product definition, the two-machine development environment, and M1 through M5 are complete: the Metal globe proof, application foundation, world-now clock experience, shared time travel, personal place management and search, and the integrated living globe. The single next milestone is M5R — Core code and architecture review. M6 remains blocked until that review is accepted; see `CHECKLIST.md` for scope and acceptance gates.
 
 ## Start here
 

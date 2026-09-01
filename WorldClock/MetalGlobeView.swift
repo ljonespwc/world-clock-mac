@@ -28,7 +28,8 @@ struct MetalGlobeView: NSViewRepresentable {
     let renderer = GlobeRenderer(
       device: device,
       colorPixelFormat: view.colorPixelFormat,
-      sampleCount: view.sampleCount
+      sampleCount: view.sampleCount,
+      bundle: .main
     )
     context.coordinator.renderer = renderer
     view.delegate = renderer
@@ -88,7 +89,7 @@ struct MetalGlobeView: NSViewRepresentable {
 
     func update(view: MTKView) {
       renderer?.rotation = model.rotation
-      renderer?.sunDirection = SunPosition.direction(at: model.proofInstant)
+      renderer?.sunDirection = model.renderInputs.sunDirection
       model.updateProjection(viewSize: view.bounds.size)
       view.needsDisplay = true
     }
@@ -180,11 +181,19 @@ private struct GlobeUniforms {
 final class GlobeRenderer: NSObject, MTKViewDelegate {
   private let commandQueue: MTLCommandQueue
   private let pipelineState: MTLRenderPipelineState
+  private let dayTexture: MTLTexture
+  private let nightTexture: MTLTexture
+  private let samplerState: MTLSamplerState
 
   var rotation = GlobeRotation()
   var sunDirection = SIMD3<Double>(0, 0, 1)
 
-  init(device: MTLDevice, colorPixelFormat: MTLPixelFormat, sampleCount: Int) {
+  init(
+    device: MTLDevice,
+    colorPixelFormat: MTLPixelFormat,
+    sampleCount: Int,
+    bundle: Bundle
+  ) {
     guard
       let commandQueue = device.makeCommandQueue(),
       let library = device.makeDefaultLibrary(),
@@ -192,6 +201,31 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
       let fragment = library.makeFunction(name: "globeFragment")
     else {
       preconditionFailure("Metal is required for the M1 globe proof")
+    }
+
+    let textureLoader = MTKTextureLoader(device: device)
+    let textureOptions: [MTKTextureLoader.Option: Any] = [
+      .SRGB: true,
+      .origin: MTKTextureLoader.Origin.topLeft,
+      .generateMipmaps: true,
+    ]
+    guard
+      let dayURL = bundle.url(forResource: "earth-day-4k", withExtension: "jpg"),
+      let nightURL = bundle.url(forResource: "earth-night-4k", withExtension: "jpg"),
+      let dayTexture = try? textureLoader.newTexture(URL: dayURL, options: textureOptions),
+      let nightTexture = try? textureLoader.newTexture(URL: nightURL, options: textureOptions)
+    else {
+      preconditionFailure("The bundled Meridian globe textures are required")
+    }
+
+    let samplerDescriptor = MTLSamplerDescriptor()
+    samplerDescriptor.minFilter = .linear
+    samplerDescriptor.magFilter = .linear
+    samplerDescriptor.mipFilter = .linear
+    samplerDescriptor.sAddressMode = .repeat
+    samplerDescriptor.tAddressMode = .clampToEdge
+    guard let samplerState = device.makeSamplerState(descriptor: samplerDescriptor) else {
+      preconditionFailure("Unable to create the globe texture sampler")
     }
 
     let descriptor = MTLRenderPipelineDescriptor()
@@ -207,6 +241,9 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     }
 
     self.commandQueue = commandQueue
+    self.dayTexture = dayTexture
+    self.nightTexture = nightTexture
+    self.samplerState = samplerState
     super.init()
   }
 
@@ -234,6 +271,9 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
 
     encoder.setRenderPipelineState(pipelineState)
     encoder.setFragmentBytes(&uniforms, length: MemoryLayout<GlobeUniforms>.stride, index: 0)
+    encoder.setFragmentTexture(dayTexture, index: 0)
+    encoder.setFragmentTexture(nightTexture, index: 1)
+    encoder.setFragmentSamplerState(samplerState, index: 0)
     encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     encoder.endEncoding()
     commandBuffer.present(drawable)

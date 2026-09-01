@@ -125,11 +125,32 @@ enum GlobeProjection {
     let ndcX = viewPoint.x / (depth * tangent * aspect)
     let ndcY = viewPoint.y / (depth * tangent)
     let facingCamera = viewPoint.z > 1 / rotation.cameraDistance
+    let insideVisibleDisk = isWithinVisibleDisk(
+      ndcX: ndcX,
+      ndcY: ndcY,
+      cameraDistance: rotation.cameraDistance,
+      aspect: aspect
+    )
 
     return Result(
       unitPoint: CGPoint(x: (ndcX + 1) / 2, y: (1 - ndcY) / 2),
-      isVisible: facingCamera && abs(ndcX) <= 1.08 && abs(ndcY) <= 1.08
+      isVisible: facingCamera && insideVisibleDisk
     )
+  }
+
+  static func isWithinVisibleDisk(
+    ndcX: Double,
+    ndcY: Double,
+    cameraDistance: Double,
+    aspect: Double
+  ) -> Bool {
+    guard cameraDistance > 1, aspect > 0 else { return false }
+    let tangent = tan(verticalFieldOfView / 2)
+    let verticalRadius = 1 / (sqrt(cameraDistance * cameraDistance - 1) * tangent)
+    let horizontalRadius = verticalRadius / aspect
+    let normalizedRadiusSquared =
+      pow(ndcX / horizontalRadius, 2) + pow(ndcY / verticalRadius, 2)
+    return normalizedRadiusSquared <= 0.96 * 0.96
   }
 
   static func rotate(_ vector: SIMD3<Double>, yaw: Double, pitch: Double) -> SIMD3<Double> {

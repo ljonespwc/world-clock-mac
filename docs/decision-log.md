@@ -70,3 +70,12 @@ Durable decisions for the product and its development environment. The product b
 - The seed World is `My World`, with Vancouver as home followed by New York, London, Tokyo, and Sydney. Models support multiple local Worlds, but M2 exposes no Worlds-management or sharing interface.
 - Foundation `TimeZone`, `Calendar`, and locale behavior remain authoritative for offsets, civil dates, daylight-saving transitions, and formatting.
 - Retain the macOS 15 deployment target. The M2 lifecycle, persistence, and time APIs compile cleanly for macOS 15 in the Hooli Release build.
+
+## 2026-08-31 — Default surface and first-run home city
+
+- The menu-bar panel is Meridian's normal and default surface.
+- **Open Meridian** reveals the expanded standard window. Both surfaces continue to present the same active World and selected instant from the shared `ApplicationState`.
+- On first run, Meridian should infer a suggested home city from the system timezone without requesting location permission, then ask the user to confirm that city or choose another.
+- The inferred city must not become permanent until the user confirms it.
+- Vancouver remains only the development seed until the first-run confirmation flow exists.
+- Place search and first-run onboarding are not part of M3 and remain deferred to their later milestones.

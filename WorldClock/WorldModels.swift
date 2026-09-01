@@ -54,7 +54,7 @@ enum MeasurementUnits: String, Codable, CaseIterable, Sendable {
   case imperial
 }
 
-enum OffsetMode: String, Codable, CaseIterable, Sendable {
+enum OffsetMode: String, Codable, CaseIterable, Hashable, Sendable {
   case relativeToHome
   case utc
 }

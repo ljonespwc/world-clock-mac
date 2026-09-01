@@ -102,6 +102,41 @@ final class WorldTimeTests: XCTestCase {
     )
   }
 
+  func testOffsetLabelsSupportRelativeHomeUTCAndFractionalOffsets() throws {
+    let instant = try date("2026-01-15T12:00:00Z")
+    let vancouver = try XCTUnwrap(TimeZone(identifier: "America/Vancouver"))
+    let newYork = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+    let kathmandu = try XCTUnwrap(TimeZone(identifier: "Asia/Kathmandu"))
+
+    XCTAssertEqual(
+      WorldTime.offsetLabel(
+        at: instant,
+        entryTimeZone: vancouver,
+        homeTimeZone: vancouver,
+        mode: .relativeToHome
+      ),
+      "Home"
+    )
+    XCTAssertEqual(
+      WorldTime.offsetLabel(
+        at: instant,
+        entryTimeZone: newYork,
+        homeTimeZone: vancouver,
+        mode: .relativeToHome
+      ),
+      "+3h"
+    )
+    XCTAssertEqual(
+      WorldTime.offsetLabel(
+        at: instant,
+        entryTimeZone: kathmandu,
+        homeTimeZone: vancouver,
+        mode: .utc
+      ),
+      "UTC+5:45"
+    )
+  }
+
   private func date(_ value: String) throws -> Date {
     try XCTUnwrap(ISO8601DateFormatter().date(from: value))
   }

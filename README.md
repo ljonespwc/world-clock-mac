@@ -4,7 +4,7 @@ Private product and engineering repository for a native macOS world clock with p
 
 ## Current status
 
-Product definition, the two-machine development environment, the accepted M1 Metal globe proof, and the accepted M2 application foundation are complete. The current milestone is M3 — The world now; see `CHECKLIST.md` for its acceptance gate.
+Product definition, the two-machine development environment, the accepted M1 Metal globe proof, M2 application foundation, and M3 world-now clock experience are complete. The single next milestone is M4 — Shared time travel; see `CHECKLIST.md` for its scope and acceptance gate.
 
 ## Start here
 

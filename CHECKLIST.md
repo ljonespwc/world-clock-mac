@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M3 — The world now
+**Next milestone:** M4 — Shared time travel
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -24,6 +24,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] SwiftUI and MetalKit compiler smoke test passed on Hooli.
 - [x] M1 native globe proof accepted after direct Hooli visual and interaction review.
 - [x] M2 application foundation and local World state accepted after Screen Sharing review.
+- [x] M3 world-now clock experience accepted after native panel and standard-window review.
 
 ## Milestone definition of done
 
@@ -80,17 +81,19 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 ## M3 — The world now
 
+**Status:** Accepted on Hooli after Screen Sharing review.
+
 **Purpose:** Deliver the first genuinely useful daily clock before adding time travel or weather.
 
 **User stories covered:** US-01–US-04, US-06
 
-- [ ] Design the world-panel hierarchy around home/reference place and saved-place rows.
-- [ ] Show local time, date, Today/Tomorrow/Yesterday, and relative-to-home offset for every place.
-- [ ] Add the persistent relative-offset versus UTC presentation toggle.
-- [ ] Build accurate sunrise-to-sunset daylight lanes with sun or moon markers.
-- [ ] Reflect lunar phase when the marker is in nighttime, if it remains visually quiet.
-- [ ] Support personal labels such as “Mum” or “Tokyo office.”
-- [ ] Ensure the panel opens immediately and reads clearly at its default size.
+- [x] Design the world-panel hierarchy around home/reference place and saved-place rows.
+- [x] Show local time, date, Today/Tomorrow/Yesterday, and relative-to-home offset for every place.
+- [x] Add the persistent relative-offset versus UTC presentation toggle.
+- [x] Build accurate sunrise-to-sunset daylight lanes with sun or moon markers.
+- [x] Reflect lunar phase when the marker is in nighttime, if it remains visually quiet.
+- [x] Support personal labels such as “Mum” or “Tokyo office.”
+- [x] Ensure the panel opens immediately and reads clearly at its default size.
 
 **Acceptance gate:** In three seconds, a user can understand the time, date relationship, offset, and light state of five saved places without doing timezone arithmetic.
 
@@ -233,7 +236,7 @@ Every implementation milestone must satisfy all of these before it is marked com
 These open decisions should be resolved only when their milestone gives us real evidence:
 
 - [x] **Before M2 polish:** Retain macOS 15 compatibility; the M2 APIs compile cleanly with the macOS 15 deployment target.
-- [ ] **Before M3 completion:** Choose default view and first-run home-city strategy.
+- [x] **Before M3 completion:** Use the menu-bar panel as the default surface; infer a suggested home city from the system timezone without location permission, then require confirmation before saving it.
 - [ ] **Before M7 completion:** Choose menu-bar icon versus local or remote time label.
 - [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
 - [ ] **Before M9 completion:** Finalize the portable World document extension and decide how a repeated import handles replacement versus duplication.
@@ -246,4 +249,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M3 — The world now. Orient to both Git checkouts and preserve the accepted M1 globe proof and M2 application foundation. Build the smallest useful daily clock hierarchy around the home/reference place and five saved-place rows, including accurate local time, civil date relationship, relative-to-home offset, the persistent offset-mode toggle, and restrained daylight lanes. Use the existing shared selected instant and Foundation timezone/calendar APIs. Do not begin time scrubbing, globe integration, place editing, weather, Worlds management, sharing, ambient mode, signing, or release work. Verify on Hooli as `clockdev` with reduced-priority builds, then stop at the M3 acceptance gate for review.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, and `docs/development-runbook.md`. Begin only M4 — Shared time travel. Orient to both Git checkouts and preserve the accepted M1 Metal globe proof, M2 application foundation, M3 world-now experience, shared `ApplicationState`, persistence model, default menu-bar surface, expanded standard window, and first-run home-city decision. Add direct scrubbing from the daylight lanes so every place remains synchronized to one selected instant; make the distance from now and live-versus-exploring state unmistakable; provide an obvious Now action and keyboard shortcut; and drive civil dates, relationships, offsets, daylight, celestial markers, and any existing globe proof state from that instant without drift. Add focused boundary, daylight-saving, rapid-scrub, and return-to-now tests. Do not begin place search or editing, weather, final globe integration or textures, Worlds management, sharing, ambient mode, global shortcuts, signing, release work, or first-run onboarding. Verify natively on Hooli as `clockdev` with reduced-priority tests and a clean Release build, inspect both surfaces through Screen Sharing, and stop at the M4 acceptance gate for review.

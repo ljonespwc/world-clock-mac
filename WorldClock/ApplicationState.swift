@@ -84,6 +84,20 @@ final class ApplicationState: ObservableObject {
   }
 
   @discardableResult
+  func setOffsetMode(_ mode: OffsetMode) -> Bool {
+    guard
+      let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
+      worlds[worldIndex].viewPreferences.offsetMode != mode
+    else {
+      return worlds.first(where: { $0.id == activeWorldID })?.viewPreferences.offsetMode == mode
+    }
+
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].viewPreferences.offsetMode = mode
+    return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
   func persist() -> Bool {
     persistence.save(
       PersistedApplicationData(

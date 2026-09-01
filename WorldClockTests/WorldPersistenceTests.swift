@@ -101,6 +101,34 @@ final class WorldPersistenceTests: XCTestCase {
     XCTAssertEqual(state.selectedInstantMode, .live)
     XCTAssertEqual(state.selectedDate, selected)
   }
+
+  @MainActor
+  func testOffsetModePreferencePersistsThroughApplicationState() {
+    let store = MemoryWorldDataStore()
+    let persistence = WorldPersistence(store: store)
+    let state = ApplicationState(
+      persistence: persistence,
+      startsLiveClock: false
+    )
+
+    XCTAssertEqual(state.activeWorld.viewPreferences.offsetMode, .relativeToHome)
+    XCTAssertTrue(state.setOffsetMode(.utc))
+    XCTAssertEqual(state.activeWorld.viewPreferences.offsetMode, .utc)
+
+    let restored = ApplicationState(
+      persistence: persistence,
+      startsLiveClock: false
+    )
+    XCTAssertEqual(restored.activeWorld.viewPreferences.offsetMode, .utc)
+  }
+
+  func testPersonalLabelRemainsPrimaryWhileCityStaysAvailable() {
+    var london = PersistedApplicationData.seed.worlds[0].entries[2]
+    london.personLabel = "Mum"
+
+    XCTAssertEqual(london.displayName, "Mum")
+    XCTAssertEqual(london.city, "London")
+  }
 }
 
 private final class MemoryWorldDataStore: WorldDataStore {

@@ -70,6 +70,26 @@ enum WorldTime {
     entryTimeZone.secondsFromGMT(for: date) - referenceTimeZone.secondsFromGMT(for: date)
   }
 
+  static func offsetLabel(
+    at date: Date,
+    entryTimeZone: TimeZone,
+    homeTimeZone: TimeZone,
+    mode: OffsetMode
+  ) -> String {
+    switch mode {
+    case .relativeToHome:
+      let seconds = offsetSeconds(
+        at: date,
+        entryTimeZone: entryTimeZone,
+        referenceTimeZone: homeTimeZone
+      )
+      return seconds == 0 ? "Home" : signedOffset(seconds, suffix: "h")
+    case .utc:
+      let seconds = entryTimeZone.secondsFromGMT(for: date)
+      return seconds == 0 ? "UTC" : "UTC\(signedOffset(seconds))"
+    }
+  }
+
   static func timeString(
     at date: Date,
     in timeZone: TimeZone,
@@ -103,11 +123,35 @@ enum WorldTime {
     return formatter.string(from: date)
   }
 
+  static func fullDateString(
+    at date: Date,
+    in timeZone: TimeZone,
+    locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = locale
+    formatter.timeZone = timeZone
+    formatter.setLocalizedDateFormatFromTemplate("EEEE MMMM d")
+    return formatter.string(from: date)
+  }
+
   static func instantString(_ date: Date) -> String {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = TimeZone(secondsFromGMT: 0)
     formatter.dateFormat = "yyyy-MM-dd HH:mm:ss 'UTC'"
     return formatter.string(from: date)
+  }
+
+
+  private static func signedOffset(_ seconds: Int, suffix: String = "") -> String {
+    let sign = seconds < 0 ? "−" : "+"
+    let absoluteMinutes = abs(seconds) / 60
+    let hours = absoluteMinutes / 60
+    let minutes = absoluteMinutes % 60
+    if minutes == 0 {
+      return "\(sign)\(hours)\(suffix)"
+    }
+    return String(format: "%@%d:%02d%@", sign, hours, minutes, suffix)
   }
 }

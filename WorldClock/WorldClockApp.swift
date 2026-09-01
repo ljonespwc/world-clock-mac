@@ -22,8 +22,8 @@ struct WorldClockApp: App {
       WorldSurfaceView(presentation: .window)
         .environmentObject(applicationState)
     }
-    .defaultSize(width: 620, height: 500)
-    .windowResizability(.contentSize)
+    .defaultSize(width: 1120, height: 760)
+    .windowResizability(.contentMinSize)
   }
 }
 

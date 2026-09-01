@@ -509,16 +509,16 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 
 ## Open product decisions
 
-1. Is the product’s default view the place list, the globe, or the last-used view?
-2. Should the menu-bar item show only an icon, local time, or one chosen remote time?
-3. Is manual home-city selection preferable to requesting location access on first run?
-4. How many visual systems should launch with 1.0: one adaptive system or several authored palettes?
-5. Should multilingual local greetings earn a place in 1.0, or follow once linguistic quality can be assured?
-6. What final extension, icon, and public type identifier should the portable World document use if the product name changes before release?
-7. Should a second import of the same World offer replacement, duplication, or an explicit merge—and can version 1.0 remain snapshot-only by supporting only the first two?
-8. Should sharing the selected instant separately from a World be a 1.0 feature or a small follow-up?
-9. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
-10. What is the final product name and icon concept?
+The default-surface and first-run home-city decisions are resolved in the decision log: Meridian opens from its menu-bar panel, while first run suggests a home city from the system timezone without location permission and requires confirmation before saving it.
+
+1. Should the menu-bar item show only an icon, local time, or one chosen remote time?
+2. How many visual systems should launch with 1.0: one adaptive system or several authored palettes?
+3. Should multilingual local greetings earn a place in 1.0, or follow once linguistic quality can be assured?
+4. What final extension, icon, and public type identifier should the portable World document use if the product name changes before release?
+5. Should a second import of the same World offer replacement, duplication, or an explicit merge—and can version 1.0 remain snapshot-only by supporting only the first two?
+6. Should sharing the selected instant separately from a World be a 1.0 feature or a small follow-up?
+7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
+8. What is the final product name and icon concept?
 
 ## Reference sources
 

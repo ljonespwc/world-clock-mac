@@ -4,7 +4,7 @@ Private product and engineering repository for a native macOS world clock with p
 
 ## Current status
 
-Product definition, the two-machine development environment, and M1 through M7.1 are accepted and complete: the Metal globe proof, application foundation, world-now clock experience, shared time travel, personal place management and search, the integrated living globe, the local-foundation architecture review, place-level WeatherKit, native Mac interaction, and the final globe marker and deep ink background treatment. M8 ambient day and night is next and has not begun; see `CHECKLIST.md`, `docs/m7-review.md`, and `docs/m7-1-review.md`.
+Product definition, the two-machine development environment, and M1 through M8 are accepted and complete: the Metal globe proof, application foundation, world-now clock experience, shared time travel, personal place management and search, the integrated living globe, the local-foundation architecture review, place-level WeatherKit, native Mac interaction, the final globe marker and deep ink background treatment, and the adaptive Ambient Display. M9 Worlds and sharing-led distribution is next; see `CHECKLIST.md` and `docs/m8-review.md`.
 
 ## Start here
 

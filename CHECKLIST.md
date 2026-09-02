@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M8 — Ambient day and night (not begun)
+**Current milestone:** M9 — Worlds and sharing-led distribution (not begun)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -31,6 +31,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M6 place-level weather accepted after signed live WeatherKit current/hourly validation, native current/forecast/attribution review, 74 passing tests, a clean Release build, and idle request/performance verification.
 - [x] M7 native Mac interaction accepted after complete hands-on review of the menu-bar panel, footer destinations, keyboard routes, search, window behaviour, weather recovery, and the six screenshot-led acceptance corrections.
 - [x] M7.1 globe marker and background study accepted after Lance selected deep ink blue-charcoal, accepted the corrected marker geometry and restrained home halo, and Hooli closeout verification passed.
+- [x] M8 Ambient Display accepted after Lance selected the cinematic Sun and Moon, approved the refined day placement, and Hooli closeout verification passed.
 
 ## Milestone definition of done
 
@@ -224,17 +225,19 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 ## M8 — Ambient day and night
 
+**Status:** Accepted and complete after Lance selected one adaptive visual system, chose the cinematic Sun and Moon, approved the refined day placement, and authorized closeout. See [`docs/m8-review.md`](docs/m8-review.md). M9 has not begun.
+
 **Purpose:** Create the emotionally distinctive surface that can carry the product’s marketing.
 
 **User stories covered:** US-22, US-23
 
-- [ ] Build a detachable, resizable, full-screen ambient window with minimal chrome.
-- [ ] Create one exceptional adaptive visual system with deliberately tuned day and night compositions.
-- [ ] Treat typography, numerals, colour, light, and motion as core product materials.
-- [ ] Make time, weather, daylight, and remote places readable from across a room.
-- [ ] Add restrained positional drift for long-running display protection.
-- [ ] Respect Reduce Motion and avoid continuous expensive rendering at rest.
-- [ ] Test window restoration and behaviour on a secondary display.
+- [x] Build a detachable, resizable, full-screen ambient window with minimal chrome.
+- [x] Create one exceptional adaptive visual system with deliberately tuned day and night compositions.
+- [x] Treat typography, numerals, colour, light, and motion as core product materials.
+- [x] Make time, weather, daylight, and remote places readable from across a room.
+- [x] Add restrained positional drift for long-running display protection.
+- [x] Respect Reduce Motion and avoid continuous expensive rendering at rest.
+- [x] Cover secondary-display selection, restoration, disconnection, and clamping deterministically; retain physical multi-display lifecycle verification for M10.
 
 **Acceptance gate:** The ambient view is useful at a distance, beautiful enough to anchor the App Store presentation, and safe to leave running for extended periods.
 
@@ -298,7 +301,7 @@ These open decisions should be resolved only when their milestone gives us real 
 - [x] **Before M3 completion:** Use the menu-bar panel as the default surface; infer a suggested home city from the system timezone without location permission, then require confirmation before saving it.
 - [x] **Before M7 completion:** Default to the quiet globe icon; retain local time and one named remote saved-place time as explicit Settings choices.
 - [x] **During M7.1:** Choose the interactive globe background and home-marker treatment from native coded comparisons while leaving the accepted atmosphere unchanged. Lance selected deep ink blue-charcoal and accepted the restrained home halo on 2026-09-02.
-- [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
+- [x] **Before M8 completion:** Use one adaptive day–twilight–night visual system for 1.0 rather than a theme picker.
 - [ ] **Before M9 completion:** Finalize the portable World document extension and decide how a repeated import handles replacement versus duplication.
 - [ ] **Before M10 completion:** Decide whether greetings and sharing the selected instant separately from a World earn 1.0 scope.
 - [ ] **Before M11:** Finalize the product name and icon concept.
@@ -309,4 +312,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m7-review.md`, and `docs/m7-1-review.md`. Confirm M7 and M7.1 are accepted, confirm the personal-Mac and Hooli checkouts match, and inspect live Git state before making changes. Begin only M8 — Ambient day and night after Lance explicitly authorizes it. Preserve the accepted M7.1 deep ink blue-charcoal globe background, exact marker geometry, and restrained home halo. Do not begin Worlds, sharing, App Store work, or another later milestone.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and `docs/m8-review.md`. Confirm M8 is accepted, confirm the personal-Mac and Hooli checkouts match, and inspect live Git state before making changes. Begin only M9 — Worlds and sharing-led distribution after Lance explicitly authorizes it. Preserve the single canonical `ApplicationState`, selected instant, active World, weather coordinator, accepted clock surfaces, living globe, and Ambient Display. Keep Worlds local and snapshot-based: no accounts, backend, sync, presence, team administration, hosted builder, or Slack API integration. Stop at M9's acceptance gate without committing, pushing, marking M9 accepted, or beginning M10.

@@ -14,6 +14,7 @@ struct WorldSurfaceView: View {
   let presentation: Presentation
   let onDismiss: () -> Void
   let onOpenExpanded: () -> Void
+  let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
 
@@ -24,6 +25,7 @@ struct WorldSurfaceView: View {
         CompactClockSurface(
           onDismiss: onDismiss,
           onOpenExpanded: onOpenExpanded,
+          onOpenAmbient: onOpenAmbient,
           onOpenSettings: onOpenSettings,
           onSearch: onSearch
         )
@@ -120,6 +122,11 @@ struct WorldSurfaceView: View {
       } label: {
         Label("My places", systemImage: "slider.horizontal.3")
       }
+
+      Button(action: onOpenAmbient) {
+        Label("Ambient", systemImage: "rectangle.inset.filled")
+      }
+      .help("Open the detachable Ambient Display")
     }
     .padding(.horizontal, 42)
     .padding(.vertical, 14)

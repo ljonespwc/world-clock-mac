@@ -11,6 +11,7 @@ struct CompactClockSurface: View {
 
   let onDismiss: () -> Void
   let onOpenExpanded: () -> Void
+  let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
 
@@ -103,6 +104,13 @@ struct CompactClockSurface: View {
         }
         .keyboardShortcut("f", modifiers: .command)
         .accessibilityHint("Opens place search in the standard Meridian window")
+
+        Button(action: onOpenAmbient) {
+          Label("Ambient", systemImage: "rectangle.inset.filled")
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
+            .contentShape(Rectangle())
+        }
+        .accessibilityHint("Opens the detachable full-screen-capable Ambient Display")
 
         Button(action: onOpenSettings) {
           Text("Settings…")

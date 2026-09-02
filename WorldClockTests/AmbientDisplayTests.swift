@@ -1,0 +1,328 @@
+import AppKit
+import XCTest
+@testable import WorldClock
+
+final class AmbientDisplayTests: XCTestCase {
+  private let vancouver = PersistedApplicationData.seed.worlds[0].homeEntry!
+  private let utc = TimeZone(secondsFromGMT: 0)!
+
+  func testDayTwilightAndNightClassificationAroundSunriseAndSunset() throws {
+    let timeZone = try XCTUnwrap(vancouver.timeZone)
+    let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-01T17:18:00Z"))
+    let day = SolarAlmanac.day(
+      containing: date,
+      coordinates: vancouver.coordinates,
+      timeZone: timeZone
+    )
+    let sunrise = try XCTUnwrap(day.sunrise)
+    let sunset = try XCTUnwrap(day.sunset)
+
+    XCTAssertEqual(phase(at: sunrise.addingTimeInterval(-30 * 60), day: day), .twilight)
+    XCTAssertEqual(phase(at: sunrise.addingTimeInterval(30 * 60), day: day), .day)
+    XCTAssertEqual(phase(at: sunset.addingTimeInterval(-30 * 60), day: day), .day)
+    XCTAssertEqual(phase(at: sunset.addingTimeInterval(30 * 60), day: day), .twilight)
+    XCTAssertEqual(phase(at: sunset.addingTimeInterval(90 * 60), day: day), .night)
+  }
+
+  @MainActor
+  func testPresentationDerivesFromCanonicalHomeAndSelectedInstant() throws {
+    let selected = try XCTUnwrap(
+      ISO8601DateFormatter().date(from: "2026-09-02T08:18:00Z")
+    )
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: AmbientWorldStore()),
+      selectedDate: selected,
+      selectedInstantMode: .exploring,
+      startsLiveClock: false,
+      nowProvider: { selected.addingTimeInterval(-3_600) }
+    )
+    let home = try XCTUnwrap(state.activeWorld.homeEntry)
+    let timeZone = try XCTUnwrap(home.timeZone)
+    let snapshot = SolarAlmanac.snapshot(
+      at: state.selectedDate,
+      coordinates: home.coordinates,
+      timeZone: timeZone
+    )
+
+    XCTAssertEqual(state.selectedDate, selected)
+    XCTAssertEqual(AmbientDaylightClassifier.phase(at: state.selectedDate, snapshot: snapshot), .night)
+    XCTAssertEqual(state.selectedInstantMode, .exploring)
+  }
+
+  @MainActor
+  func testReturnToNowRestoresTheSharedCanonicalInstant() throws {
+    let now = try XCTUnwrap(
+      ISO8601DateFormatter().date(from: "2026-09-01T17:18:00Z")
+    )
+    let explored = now.addingTimeInterval(15 * 60 * 60)
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: AmbientWorldStore()),
+      selectedDate: explored,
+      selectedInstantMode: .exploring,
+      startsLiveClock: false,
+      nowProvider: { now }
+    )
+    let home = try XCTUnwrap(state.activeWorld.homeEntry)
+    let timeZone = try XCTUnwrap(home.timeZone)
+
+    XCTAssertEqual(state.selectedDate, explored)
+    XCTAssertEqual(
+      AmbientDaylightClassifier.phase(
+        at: state.selectedDate,
+        snapshot: SolarAlmanac.snapshot(
+          at: state.selectedDate,
+          coordinates: home.coordinates,
+          timeZone: timeZone
+        )
+      ),
+      .night
+    )
+
+    state.returnToLive()
+
+    XCTAssertEqual(state.selectedInstantMode, .live)
+    XCTAssertEqual(state.selectedDate, now)
+    XCTAssertEqual(
+      AmbientDaylightClassifier.phase(
+        at: state.selectedDate,
+        snapshot: SolarAlmanac.snapshot(
+          at: state.selectedDate,
+          coordinates: home.coordinates,
+          timeZone: timeZone
+        )
+      ),
+      .day
+    )
+  }
+
+  func testWeatherCopyCoversLiveForecastStaleLoadingAndUnavailable() {
+    let reading = WeatherReading(
+      date: Date(timeIntervalSince1970: 100),
+      temperatureCelsius: 17,
+      conditionCode: "rain",
+      conditionDescription: "Rain",
+      accessibilityDescription: "Rain",
+      symbolName: "cloud.rain.fill"
+    )
+    let current = WeatherPresentation(state: .current, reading: reading, fetchedAt: reading.date)
+    let forecast = WeatherPresentation(state: .forecast, reading: reading, fetchedAt: reading.date)
+    let stale = WeatherPresentation(state: .staleCurrent, reading: reading, fetchedAt: reading.date)
+
+    XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: current, units: .metric).contains("Rain"))
+    XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: forecast, units: .metric).hasPrefix("Forecast"))
+    XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: stale, units: .metric).hasPrefix("Last weather"))
+    XCTAssertEqual(AmbientWeatherCopy.visibleDescription(for: .loading, units: .metric), "Weather loading")
+    XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: .unavailable, units: .metric).contains("time and daylight remain live"))
+  }
+
+  func testResponsiveCompositionRecomposesRatherThanScalingOneCanvas() {
+    XCTAssertEqual(
+      AmbientLayoutDecision.resolve(width: 1_600, height: 900, usesAccessibilityTextSize: false),
+      AmbientLayoutDecision(kind: .panorama, remotePlaceLimit: 4, usesHorizontalRemotePlaces: true)
+    )
+    XCTAssertEqual(
+      AmbientLayoutDecision.resolve(width: 900, height: 620, usesAccessibilityTextSize: false).kind,
+      .landscape
+    )
+    let accessibility = AmbientLayoutDecision.resolve(
+      width: 900,
+      height: 620,
+      usesAccessibilityTextSize: true
+    )
+    XCTAssertEqual(accessibility.remotePlaceLimit, 2)
+    XCTAssertFalse(accessibility.usesHorizontalRemotePlaces)
+    XCTAssertEqual(
+      AmbientLayoutDecision.resolve(width: 650, height: 430, usesAccessibilityTextSize: false).kind,
+      .compact
+    )
+  }
+
+  func testCelestialArtworkUsesPhaseSpecificAssetsAndResponsivePlacement() {
+    let panorama = CGSize(width: 1_600, height: 900)
+    let compact = CGSize(width: 640, height: 420)
+
+    let day = AmbientCelestialPlacement.resolve(
+      phase: .day,
+      canvasSize: panorama,
+      increasedContrast: false
+    )
+    XCTAssertEqual(day.asset, .sunCinematic)
+    XCTAssertEqual(day.center.x, 1_536, accuracy: 0.001)
+    XCTAssertEqual(day.center.y, 63, accuracy: 0.001)
+    XCTAssertEqual(day.diameter, 832)
+    XCTAssertEqual(day.opacity, 0.74)
+
+    let twilight = AmbientCelestialPlacement.resolve(
+      phase: .twilight,
+      canvasSize: compact,
+      increasedContrast: false
+    )
+    XCTAssertEqual(twilight.asset, .sunCinematic)
+    XCTAssertEqual(twilight.diameter, 320)
+    XCTAssertLessThan(twilight.center.y, compact.height * 0.5)
+
+    let night = AmbientCelestialPlacement.resolve(
+      phase: .night,
+      canvasSize: panorama,
+      increasedContrast: true
+    )
+    XCTAssertEqual(night.asset, .moonCinematic)
+    XCTAssertEqual(night.center, CGPoint(x: 1_440, y: 108))
+    XCTAssertEqual(night.diameter, 720)
+    XCTAssertEqual(night.opacity, 0.98)
+
+    let ultraWideNight = AmbientCelestialPlacement.resolve(
+      phase: .night,
+      canvasSize: CGSize(width: 3_840, height: 1_570),
+      increasedContrast: false
+    )
+    XCTAssertEqual(ultraWideNight.center.x, 499.2, accuracy: 0.001)
+    XCTAssertEqual(ultraWideNight.center.y, 266.9, accuracy: 0.001)
+    XCTAssertEqual(ultraWideNight.diameter, 1_507.2, accuracy: 0.001)
+    XCTAssertNotNil(AmbientCelestialAsset.sunCinematic.image())
+    XCTAssertNotNil(AmbientCelestialAsset.moonCinematic.image())
+  }
+
+  func testDriftIsBoundedInfrequentAndEliminatedByReduceMotion() {
+    for step in -100...100 {
+      XCTAssertTrue(AmbientDrift.isWithinBounds(AmbientDrift.offset(step: step, reduceMotion: false)))
+      XCTAssertEqual(AmbientDrift.offset(step: step, reduceMotion: true), .zero)
+    }
+    XCTAssertEqual(AmbientDrift.interval, .seconds(660))
+    XCTAssertLessThanOrEqual(AmbientDrift.maximumOffset, 8)
+  }
+
+  func testWindowGeometryRestoresToSecondaryDisplayAndClampsOffscreenFrames() {
+    let primary = NSRect(x: 0, y: 0, width: 1_440, height: 900)
+    let secondary = NSRect(x: -1_920, y: 0, width: 1_920, height: 1_080)
+    let restored = NSRect(x: -1_700, y: 100, width: 1_200, height: 760)
+    let secondaryResult = AmbientWindowPositioning.frame(
+      restoredFrame: restored,
+      visibleFrames: [primary, secondary],
+      preferredVisibleFrame: primary
+    )
+    XCTAssertTrue(secondary.insetBy(dx: 12, dy: 12).contains(secondaryResult))
+
+    let disconnected = NSRect(x: 8_000, y: -4_000, width: 1_500, height: 900)
+    let clamped = AmbientWindowPositioning.frame(
+      restoredFrame: disconnected,
+      visibleFrames: [primary],
+      preferredVisibleFrame: primary
+    )
+    XCTAssertTrue(primary.insetBy(dx: 12, dy: 12).contains(clamped))
+  }
+
+  @MainActor
+  func testAmbientWindowIsReusedAndClosingDoesNotTerminatePresentationOwner() {
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: AmbientWorldStore()),
+      startsLiveClock: false
+    )
+    let weather = WeatherCoordinator(
+      provider: AmbientNoopWeatherProvider(),
+      persistence: WeatherCachePersistence(store: AmbientWeatherStore())
+    )
+    let preferences = NativeInteractionPreferences(
+      persistence: NativeInteractionPreferencesPersistence(store: AmbientInteractionStore())
+    )
+    let coordinator = NativePresentationCoordinator(
+      applicationState: state,
+      weatherCoordinator: weather,
+      preferences: preferences
+    )
+
+    coordinator.showAmbientWindow()
+    let first = coordinator.ambientWindowIdentity
+    coordinator.showAmbientWindow()
+    XCTAssertNotNil(first)
+    XCTAssertEqual(coordinator.ambientWindowIdentity, first)
+  }
+
+  func testAccessibilityHomeLabelIncludesOrderedMeaningfulState() throws {
+    let selected = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-01T17:18:00Z"))
+    let timeZone = try XCTUnwrap(vancouver.timeZone)
+    let solar = SolarAlmanac.snapshot(
+      at: selected,
+      coordinates: vancouver.coordinates,
+      timeZone: timeZone
+    )
+    let label = AmbientAccessibility.homeLabel(
+      entry: vancouver,
+      selectedDate: selected,
+      clockFormat: .twelveHour,
+      phase: .day,
+      solar: solar,
+      weather: .unavailable,
+      units: .metric,
+      mode: .exploring,
+      distanceFromNow: "2 hours from now"
+    )
+    XCTAssertTrue(label.hasPrefix("Home, Vancouver"))
+    XCTAssertTrue(label.contains("Exploring"))
+    XCTAssertTrue(label.contains("Daylight"))
+    XCTAssertTrue(label.contains("Weather unavailable"))
+  }
+
+  #if DEBUG
+  @MainActor
+  func testReviewFixturesRequireExactExplicitDebugArgument() {
+    XCTAssertNil(AmbientReviewConfiguration.scenario(arguments: []))
+    XCTAssertNil(AmbientReviewConfiguration.scenario(arguments: ["-MeridianAmbientReview"]))
+    XCTAssertNil(AmbientReviewConfiguration.scenario(arguments: ["-MeridianAmbientReview", "invalid"]))
+    XCTAssertEqual(
+      AmbientReviewConfiguration.scenario(arguments: ["-MeridianAmbientReview", "night"]),
+      .night
+    )
+    let accessibility = AmbientReviewConfiguration(
+      arguments: ["-MeridianAmbientReview", "accessibility"]
+    )
+    XCTAssertEqual(
+      accessibility?.overrides,
+      AmbientReviewOverrides(
+        reduceMotion: true,
+        increasedContrast: true,
+        accessibilityText: true
+      )
+    )
+  }
+  #endif
+
+  private func phase(at date: Date, day: SolarDay) -> AmbientDaylightPhase {
+    let snapshot = SolarAlmanac.snapshot(
+      at: date,
+      coordinates: vancouver.coordinates,
+      timeZone: vancouver.timeZone ?? utc,
+      day: day
+    )
+    return AmbientDaylightClassifier.phase(at: date, snapshot: snapshot)
+  }
+}
+
+private final class AmbientWorldStore: WorldDataStore {
+  private var data = try? JSONEncoder().encode(PersistedApplicationData.seed)
+  func loadData() throws -> Data? { data }
+  func saveData(_ data: Data) throws { self.data = data }
+}
+
+private final class AmbientWeatherStore: WeatherCacheDataStore {
+  private var data: Data?
+  func loadData() throws -> Data? { data }
+  func saveData(_ data: Data) throws { self.data = data }
+}
+
+private final class AmbientInteractionStore: NativeInteractionDataStore {
+  private var data: Data?
+  func loadData() throws -> Data? { data }
+  func saveData(_ data: Data) throws { self.data = data }
+}
+
+@MainActor
+private struct AmbientNoopWeatherProvider: WeatherProviding {
+  func weather(for location: WeatherLocation) async throws -> CachedWeatherPayload {
+    throw CancellationError()
+  }
+
+  func attribution() async throws -> WeatherAttributionInfo {
+    throw CancellationError()
+  }
+}

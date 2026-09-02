@@ -18,6 +18,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private var compactHostingController: NSViewController?
   private var expandedWindow: NSWindow?
   private var expandedHostingController: NSViewController?
+  private var ambientWindow: NSWindow?
+  private var ambientHostingController: NSViewController?
   private var settingsWindow: NSWindow?
   private var settingsHostingController: NSViewController?
   private var keyMonitor: Any?
@@ -132,6 +134,29 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     window.makeKey()
   }
 
+  func showAmbientWindow(reviewOverrides: AmbientReviewOverrides? = nil) {
+    dismissCompactPanel()
+    let window = ambientWindow ?? makeAmbientWindow()
+    if ambientHostingController == nil {
+      let root = AmbientDisplayView(reviewOverrides: reviewOverrides)
+        .environmentObject(applicationState)
+        .environmentObject(weatherCoordinator)
+      let controller = NSHostingController(rootView: root)
+      ambientHostingController = controller
+      window.contentViewController = controller
+    }
+    repairAmbientWindowFrame(window)
+    activateApplication()
+    if window.isMiniaturized { window.deminiaturize(nil) }
+    window.makeKeyAndOrderFront(nil)
+    window.orderFrontRegardless()
+    window.makeKey()
+  }
+
+  var ambientWindowIdentity: ObjectIdentifier? {
+    ambientWindow.map(ObjectIdentifier.init)
+  }
+
   func showSearch() {
     showExpandedWindow()
     Task { @MainActor in
@@ -188,6 +213,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       presentation: .menuBar,
       onDismiss: { [weak self] in self?.dismissCompactPanel() },
       onOpenExpanded: { [weak self] in self?.showExpandedWindow() },
+      onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
       onSearch: { [weak self] in self?.showSearch() }
     )
@@ -245,6 +271,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       presentation: .window,
       onDismiss: {},
       onOpenExpanded: {},
+      onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
       onSearch: { [weak self] in self?.showSearch() }
     )
@@ -302,6 +329,40 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     return window
   }
 
+  private func makeAmbientWindow() -> NSWindow {
+    let window = NSWindow(
+      contentRect: NSRect(origin: .zero, size: AmbientWindowPositioning.idealSize),
+      styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+      backing: .buffered,
+      defer: false
+    )
+    window.title = "Meridian Ambient Display"
+    window.titleVisibility = .hidden
+    window.titlebarAppearsTransparent = true
+    window.titlebarSeparatorStyle = .none
+    window.isReleasedWhenClosed = false
+    window.tabbingMode = .disallowed
+    window.collectionBehavior = [.moveToActiveSpace, .fullScreenPrimary]
+    window.setFrameAutosaveName("MeridianAmbientWindow")
+    let restoredFrame = window.setFrameUsingName("MeridianAmbientWindow") ? window.frame : nil
+    let visibleFrames = NSScreen.screens.map(\.visibleFrame)
+    let preferredFrame = (NSApp.keyWindow?.screen ?? NSScreen.main)?.visibleFrame
+    window.minSize = AmbientWindowPositioning.minimumSize(
+      visibleFrame: preferredFrame ?? visibleFrames.first ?? NSRect(origin: .zero, size: AmbientWindowPositioning.idealSize)
+    )
+    window.setFrame(
+      AmbientWindowPositioning.frame(
+        restoredFrame: restoredFrame,
+        visibleFrames: visibleFrames,
+        preferredVisibleFrame: preferredFrame
+      ),
+      display: false
+    )
+    window.delegate = self
+    ambientWindow = window
+    return window
+  }
+
   private func repairExpandedWindowFrame(_ window: NSWindow) {
     guard let screen = window.screen ?? NSApp.keyWindow?.screen ?? NSScreen.main else { return }
     window.minSize = StandardWindowPositioning.minimumSize(visibleFrame: screen.visibleFrame)
@@ -324,6 +385,26 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       SettingsWindowPositioning.frame(
         restoredFrame: window.frame,
         visibleFrame: screen.visibleFrame
+      ),
+      display: false
+    )
+  }
+
+  private func repairAmbientWindowFrame(_ window: NSWindow) {
+    let visibleFrames = NSScreen.screens.map(\.visibleFrame)
+    let preferredFrame = (window.screen ?? NSApp.keyWindow?.screen ?? NSScreen.main)?.visibleFrame
+    guard !visibleFrames.isEmpty || preferredFrame != nil else { return }
+    let selectedFrame = AmbientWindowPositioning.screenForRestoredFrame(
+      window.frame,
+      visibleFrames: visibleFrames,
+      preferredVisibleFrame: preferredFrame
+    ) ?? preferredFrame!
+    window.minSize = AmbientWindowPositioning.minimumSize(visibleFrame: selectedFrame)
+    window.setFrame(
+      AmbientWindowPositioning.frame(
+        restoredFrame: window.frame,
+        visibleFrames: visibleFrames,
+        preferredVisibleFrame: preferredFrame
       ),
       display: false
     )
@@ -420,6 +501,9 @@ extension NativePresentationCoordinator: NSWindowDelegate {
       } else if self.settingsWindow === closingWindow {
         closingWindow.contentViewController = NSViewController()
         self.settingsHostingController = nil
+      } else if self.ambientWindow === closingWindow {
+        closingWindow.contentViewController = NSViewController()
+        self.ambientHostingController = nil
       }
     }
   }

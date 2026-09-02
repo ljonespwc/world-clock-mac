@@ -14,7 +14,12 @@ struct WeatherReviewConfiguration {
   let applicationState: ApplicationState
   let weatherCoordinator: WeatherCoordinator
 
-  init?(arguments: [String]) {
+  init?(
+    arguments: [String],
+    nowOverride: Date? = nil,
+    selectedDateOverride: Date? = nil,
+    selectedInstantModeOverride: SelectedInstantMode? = nil
+  ) {
     guard
       let flagIndex = arguments.firstIndex(of: "-MeridianWeatherReview"),
       arguments.indices.contains(flagIndex + 1),
@@ -23,7 +28,7 @@ struct WeatherReviewConfiguration {
       return nil
     }
 
-    let now = Self.referenceNow
+    let now = nowOverride ?? Self.referenceNow
     let selection: (Date, SelectedInstantMode)
     switch scenario {
     case .forecast:
@@ -38,8 +43,8 @@ struct WeatherReviewConfiguration {
       persistence: WorldPersistence(
         store: ReviewWorldDataStore(units: Self.reviewUnits(arguments: arguments))
       ),
-      selectedDate: selection.0,
-      selectedInstantMode: selection.1,
+      selectedDate: selectedDateOverride ?? selection.0,
+      selectedInstantMode: selectedInstantModeOverride ?? selection.1,
       startsLiveClock: false,
       nowProvider: { now }
     )

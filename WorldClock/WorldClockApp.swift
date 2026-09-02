@@ -14,7 +14,14 @@ struct WorldClockApp: App {
     let state: ApplicationState
     let weather: WeatherCoordinator
     #if DEBUG
-    if let review = WeatherReviewConfiguration(arguments: ProcessInfo.processInfo.arguments) {
+    let ambientReview: AmbientReviewConfiguration?
+    #endif
+    #if DEBUG
+    ambientReview = AmbientReviewConfiguration(arguments: ProcessInfo.processInfo.arguments)
+    if let ambientReview {
+      state = ambientReview.applicationState
+      weather = ambientReview.weatherCoordinator
+    } else if let review = WeatherReviewConfiguration(arguments: ProcessInfo.processInfo.arguments) {
       state = review.applicationState
       weather = review.weatherCoordinator
     } else {
@@ -37,6 +44,14 @@ struct WorldClockApp: App {
       invocation: { [weak presentation] in presentation?.toggleCompactPanel() }
     )
     presentation.attachShortcutController(shortcuts)
+    #if DEBUG
+    if let ambientReview {
+      Task { @MainActor in
+        await Task.yield()
+        presentation.showAmbientWindow(reviewOverrides: ambientReview.overrides)
+      }
+    }
+    #endif
 
     _applicationState = StateObject(wrappedValue: state)
     _weatherCoordinator = StateObject(wrappedValue: weather)
@@ -72,6 +87,11 @@ private struct MeridianCommands: Commands {
         presentationCoordinator.showExpandedWindow()
       }
       .keyboardShortcut("o", modifiers: .command)
+
+      Button("Open Ambient Display") {
+        presentationCoordinator.showAmbientWindow()
+      }
+      .keyboardShortcut("a", modifiers: [.command, .shift])
     }
 
     CommandGroup(replacing: .appSettings) {

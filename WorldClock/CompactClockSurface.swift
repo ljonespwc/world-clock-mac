@@ -14,6 +14,8 @@ struct CompactClockSurface: View {
   let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
+  let onManageWorlds: () -> Void
+  let onShareWorld: () -> Void
 
   private var world: World { applicationState.activeWorld }
   private var compactEntries: [WorldEntry] {
@@ -29,6 +31,39 @@ struct CompactClockSurface: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 10) {
+        Menu {
+          ForEach(applicationState.worlds) { candidate in
+            Button {
+              _ = applicationState.switchWorld(to: candidate.id)
+            } label: {
+              if candidate.id == applicationState.activeWorldID {
+                Label(candidate.name, systemImage: "checkmark")
+              } else {
+                Text(candidate.name)
+              }
+            }
+          }
+          Divider()
+          Button("Manage Worlds…", action: onManageWorlds)
+        } label: {
+          Label(world.name, systemImage: "square.stack.3d.up")
+            .font(.callout.weight(.medium))
+        }
+        .menuStyle(.borderlessButton)
+
+        Spacer()
+
+        Button(action: onShareWorld) {
+          Label("Share", systemImage: "square.and.arrow.up")
+        }
+        .buttonStyle(.plain)
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 10)
+
+      Divider().overlay(MeridianPalette.separator)
+
       if let homeEntry = world.homeEntry {
         HomeClockView(
           entry: homeEntry,

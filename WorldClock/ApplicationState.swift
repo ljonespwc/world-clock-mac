@@ -125,6 +125,116 @@ final class ApplicationState: ObservableObject {
   }
 
   @discardableResult
+  func createWorld(
+    named name: String,
+    id: UUID = UUID(),
+    homeEntryID: UUID = UUID()
+  ) -> UUID? {
+    let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard
+      !trimmedName.isEmpty,
+      trimmedName.count <= WorldDocumentLimits.maximumWorldNameLength,
+      !worlds.contains(where: { $0.id == id }),
+      let currentHome = activeWorld.homeEntry
+    else { return nil }
+
+    var home = currentHome
+    home.id = homeEntryID
+    home.order = 0
+    let world = World(
+      id: id,
+      name: WorldNaming.uniqueName(
+        requested: trimmedName,
+        existingNames: worlds.map(\.name)
+      ),
+      entries: [home],
+      homeEntryID: homeEntryID,
+      viewPreferences: activeWorld.viewPreferences
+    )
+    guard world.isValid else { return nil }
+    var updatedWorlds = worlds
+    updatedWorlds.append(world)
+    guard replaceWorlds(updatedWorlds, activeWorldID: id) else { return nil }
+    removableUndo = nil
+    focusedPlace = FocusedPlace(entry: home)
+    return id
+  }
+
+  @discardableResult
+  func renameWorld(id: UUID, name: String) -> Bool {
+    guard let index = worlds.firstIndex(where: { $0.id == id }) else { return false }
+    let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard
+      !trimmedName.isEmpty,
+      trimmedName.count <= WorldDocumentLimits.maximumWorldNameLength
+    else { return false }
+    var updatedWorlds = worlds
+    updatedWorlds[index].name = trimmedName
+    return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
+  func switchWorld(to id: UUID) -> Bool {
+    guard let world = worlds.first(where: { $0.id == id }) else { return false }
+    guard replaceWorlds(worlds, activeWorldID: id) else { return false }
+    removableUndo = nil
+    focusedPlace = world.homeEntry.map(FocusedPlace.init(entry:))
+    return true
+  }
+
+  @discardableResult
+  func reorderWorlds(ids: [UUID]) -> Bool {
+    guard Set(ids) == Set(worlds.map(\.id)), ids.count == worlds.count else { return false }
+    let byID = Dictionary(uniqueKeysWithValues: worlds.map { ($0.id, $0) })
+    let reordered = ids.compactMap { byID[$0] }
+    guard reordered.count == worlds.count else { return false }
+    return replaceWorlds(reordered, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
+  func deleteWorld(id: UUID) -> Bool {
+    guard
+      id != PersistedApplicationData.personalWorldID,
+      worlds.count > 1,
+      let removedIndex = worlds.firstIndex(where: { $0.id == id })
+    else { return false }
+
+    let wasActive = activeWorldID == id
+    var updatedWorlds = worlds
+    updatedWorlds.remove(at: removedIndex)
+    let nextActiveID: UUID
+    if wasActive {
+      nextActiveID = updatedWorlds[min(removedIndex, updatedWorlds.count - 1)].id
+    } else {
+      nextActiveID = activeWorldID
+    }
+    guard replaceWorlds(updatedWorlds, activeWorldID: nextActiveID) else { return false }
+    removableUndo = nil
+    if wasActive, let home = activeWorld.homeEntry {
+      focusedPlace = FocusedPlace(entry: home)
+    }
+    return true
+  }
+
+  @discardableResult
+  func importWorld(
+    _ source: World,
+    makeID: () -> UUID = UUID.init
+  ) -> UUID? {
+    guard let imported = WorldImportMaterializer.independentCopy(
+      of: source,
+      existingNames: worlds.map(\.name),
+      makeID: makeID
+    ) else { return nil }
+    var updatedWorlds = worlds
+    updatedWorlds.append(imported)
+    guard replaceWorlds(updatedWorlds, activeWorldID: imported.id) else { return nil }
+    removableUndo = nil
+    focusedPlace = imported.homeEntry.map(FocusedPlace.init(entry:))
+    return imported.id
+  }
+
+  @discardableResult
   func setOffsetMode(_ mode: OffsetMode) -> Bool {
     guard
       let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),

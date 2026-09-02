@@ -92,6 +92,13 @@ private struct MeridianCommands: Commands {
         presentationCoordinator.showAmbientWindow()
       }
       .keyboardShortcut("a", modifiers: [.command, .shift])
+
+      Divider()
+
+      Button("Import World…") {
+        presentationCoordinator.showImportPicker()
+      }
+      .keyboardShortcut("i", modifiers: [.command, .shift])
     }
 
     CommandGroup(replacing: .appSettings) {
@@ -129,11 +136,34 @@ private struct MeridianCommands: Commands {
       .keyboardShortcut("r", modifiers: .command)
       .disabled(applicationState.selectedInstantMode == .live)
     }
+
+    CommandMenu("World") {
+      Button("Manage Worlds…") {
+        presentationCoordinator.showWorldManagement()
+      }
+      .keyboardShortcut("w", modifiers: [.command, .shift])
+
+      Button("Share \(applicationState.activeWorld.name)…") {
+        presentationCoordinator.showWorldShare()
+      }
+      .keyboardShortcut("s", modifiers: [.command, .shift])
+    }
   }
 }
 
 private final class MeridianAppDelegate: NSObject, NSApplicationDelegate {
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     false
+  }
+
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard let url = urls.first(where: {
+      WorldDocumentOpenRoute.route(for: $0) == .importPreview
+    }) else { return }
+    NotificationCenter.default.post(
+      name: .meridianOpenWorldDocument,
+      object: nil,
+      userInfo: ["url": url]
+    )
   }
 }

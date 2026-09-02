@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current milestone:** M9 — Worlds and sharing-led distribution (not begun)
+**Current milestone:** M10 — Accessibility, offline behaviour, and quality (not begun)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -32,6 +32,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M7 native Mac interaction accepted after complete hands-on review of the menu-bar panel, footer destinations, keyboard routes, search, window behaviour, weather recovery, and the six screenshot-led acceptance corrections.
 - [x] M7.1 globe marker and background study accepted after Lance selected deep ink blue-charcoal, accepted the corrected marker geometry and restrained home halo, and Hooli closeout verification passed.
 - [x] M8 Ambient Display accepted after Lance selected the cinematic Sun and Moon, approved the refined day placement, and Hooli closeout verification passed.
+- [x] M9 Worlds and sharing-led distribution accepted after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification.
 
 ## Milestone definition of done
 
@@ -243,21 +244,23 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 ## M9 — Worlds and sharing-led distribution
 
+**Status:** Accepted and complete after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification. See [`docs/m9-review.md`](docs/m9-review.md). Clean App Store installation remains an M11 distribution check. M10 is next and has not begun.
+
 **Purpose:** Turn a personal clock into a meaningful, portable view of a family or team without adding collaboration infrastructure.
 
 **User stories covered:** US-25–US-30
 
-- [ ] Create, rename, switch, reorder, and delete multiple named Worlds while preserving one private personal World.
-- [ ] Add people and places to a World using a display name, city, IANA timezone, and coordinates without requiring email addresses or Slack identities.
-- [ ] Preserve each World’s entry order, home/reference place, and preferred view locally.
-- [ ] Define and register a versioned provisional `.meridianworld` document type containing only the World definition and required format metadata.
-- [ ] Treat imported files as untrusted: validate schema and size limits, present an exact preview, and never silently overwrite an existing World.
-- [ ] Import a shared World as an independent local copy with no account, backend, or continuing relationship to the sender.
-- [ ] Generate a polished World Card image from the same selected instant and World state shown in the app.
-- [ ] Make the World Card legible at ordinary Slack preview sizes and include a clear Meridian and Mac App Store invitation.
-- [ ] Share the card and portable file through the standard macOS share sheet without a Slack SDK or API integration.
-- [ ] Verify the complete acquisition loop using an ordinary Slack message: create, share, preview, install or open Meridian, and import.
-- [ ] Keep a hosted World builder, hosted preview page, live sync, shared editing, team administration, and direct Slack support out of version 1.0.
+- [x] Create, rename, switch, reorder, and delete multiple named Worlds while preserving one private personal World.
+- [x] Add people and places to a World using a display name, city, IANA timezone, and coordinates without requiring email addresses or Slack identities.
+- [x] Preserve each World’s entry order, home/reference place, and preferred view locally.
+- [x] Define and register a versioned provisional `.meridianworld` document type containing only the World definition and required format metadata.
+- [x] Treat imported files as untrusted: validate schema and size limits, present an exact preview, and never silently overwrite an existing World.
+- [x] Import a shared World as an independent local copy with no account, backend, or continuing relationship to the sender.
+- [x] Generate a polished World Card image from the same selected instant and World state shown in the app.
+- [x] Make the World Card legible at ordinary Slack preview sizes and include a clear Meridian and Mac App Store invitation.
+- [x] Share the card and portable file through the standard macOS share sheet without a Slack SDK or API integration.
+- [x] Verify the complete acquisition loop using an ordinary Slack message: create, share, preview, open Meridian, and import. Clean App Store installation remains an M11 distribution check.
+- [x] Keep a hosted World builder, hosted preview page, live sync, shared editing, team administration, and direct Slack support out of version 1.0.
 
 **Acceptance gate:** From a clean installation, a recipient can understand a shared World from its Slack preview, open the attached file in Meridian, inspect exactly what it contains, and reproduce the sender’s snapshot locally without creating an account or overwriting existing data.
 
@@ -302,7 +305,7 @@ These open decisions should be resolved only when their milestone gives us real 
 - [x] **Before M7 completion:** Default to the quiet globe icon; retain local time and one named remote saved-place time as explicit Settings choices.
 - [x] **During M7.1:** Choose the interactive globe background and home-marker treatment from native coded comparisons while leaving the accepted atmosphere unchanged. Lance selected deep ink blue-charcoal and accepted the restrained home halo on 2026-09-02.
 - [x] **Before M8 completion:** Use one adaptive day–twilight–night visual system for 1.0 rather than a theme picker.
-- [ ] **Before M9 completion:** Finalize the portable World document extension and decide how a repeated import handles replacement versus duplication.
+- [x] **Before M9 completion:** Use provisional `.meridianworld` snapshots for M9. Every import is an independent duplicate; collisions receive names such as `Toyo (2)`. Final public UTI and extension presentation remain an M11 release decision.
 - [ ] **Before M10 completion:** Decide whether greetings and sharing the selected instant separately from a World earn 1.0 scope.
 - [ ] **Before M11:** Finalize the product name and icon concept.
 
@@ -312,4 +315,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and `docs/m8-review.md`. Confirm M8 is accepted, confirm the personal-Mac and Hooli checkouts match, and inspect live Git state before making changes. Begin only M9 — Worlds and sharing-led distribution after Lance explicitly authorizes it. Preserve the single canonical `ApplicationState`, selected instant, active World, weather coordinator, accepted clock surfaces, living globe, and Ambient Display. Keep Worlds local and snapshot-based: no accounts, backend, sync, presence, team administration, hosted builder, or Slack API integration. Stop at M9's acceptance gate without committing, pushing, marking M9 accepted, or beginning M10.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m9-review.md`, and the accepted implementation before changing anything. Confirm M9 is accepted, committed, pushed, and synchronized across the personal-Mac and Hooli checkouts, then inspect live Git state. Begin only M10 — Accessibility, offline behaviour, and quality after Lance explicitly authorizes it. Preserve the single canonical `ApplicationState`, selected instant, active World, weather coordinator, accepted clock surfaces, living globe, Ambient Display, and local snapshot-sharing boundary. Work only through M10's listed accessibility, offline, performance, correctness, lifecycle, and unfinished-state checks. Stop at M10's acceptance gate without committing, pushing, marking M10 accepted, beginning M11, or changing App Store distribution state.

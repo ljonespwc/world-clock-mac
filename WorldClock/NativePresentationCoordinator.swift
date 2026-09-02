@@ -1,9 +1,13 @@
 import AppKit
 import Combine
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension Notification.Name {
   static let meridianOpenSearch = Notification.Name("MeridianOpenSearch")
+  static let meridianManageWorlds = Notification.Name("MeridianManageWorlds")
+  static let meridianShareWorld = Notification.Name("MeridianShareWorld")
+  static let meridianOpenWorldDocument = Notification.Name("MeridianOpenWorldDocument")
 }
 
 @MainActor
@@ -22,6 +26,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private var ambientHostingController: NSViewController?
   private var settingsWindow: NSWindow?
   private var settingsHostingController: NSViewController?
+  private var importWindow: NSWindow?
+  private var importHostingController: NSViewController?
   private var keyMonitor: Any?
   private var outsideClickMonitor: Any?
   private var cancellables: Set<AnyCancellable> = []
@@ -37,6 +43,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     super.init()
     configureStatusItem()
     observeMenuBarLabel()
+    observeWorldDocuments()
     installKeyboardMonitor()
   }
 
@@ -165,6 +172,56 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     }
   }
 
+  func showWorldManagement() {
+    showExpandedWindow()
+    Task { @MainActor in
+      await Task.yield()
+      NotificationCenter.default.post(name: .meridianManageWorlds, object: nil)
+    }
+  }
+
+  func showWorldShare() {
+    showExpandedWindow()
+    Task { @MainActor in
+      await Task.yield()
+      NotificationCenter.default.post(name: .meridianShareWorld, object: nil)
+    }
+  }
+
+  func showImportPicker() {
+    dismissCompactPanel()
+    let panel = NSOpenPanel()
+    panel.title = "Import Meridian World"
+    panel.prompt = "Preview"
+    panel.allowsMultipleSelection = false
+    panel.canChooseDirectories = false
+    panel.allowedContentTypes = [.meridianWorld]
+    activateApplication()
+    panel.begin { [weak self] response in
+      guard response == .OK, let url = panel.url else { return }
+      Task { @MainActor in self?.showWorldImport(url: url) }
+    }
+  }
+
+  func showWorldImport(url: URL) {
+    dismissCompactPanel()
+    let window = importWindow ?? makeImportWindow()
+    let root = WorldImportView(url: url) { [weak self] in self?.closeImportWindow() }
+      .environmentObject(applicationState)
+    let controller = NSHostingController(rootView: root)
+    importHostingController = controller
+    window.contentViewController = controller
+    activateApplication()
+    if window.isMiniaturized { window.deminiaturize(nil) }
+    window.center()
+    window.makeKeyAndOrderFront(nil)
+    window.orderFrontRegardless()
+  }
+
+  private func closeImportWindow() {
+    importWindow?.close()
+  }
+
   private func configureStatusItem() {
     guard let button = statusItem.button else { return }
     button.target = self
@@ -189,6 +246,14 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     .receive(on: RunLoop.main)
     .sink { [weak self] _, _, _, _ in self?.updateMenuBarLabel() }
     .store(in: &cancellables)
+  }
+
+  private func observeWorldDocuments() {
+    NotificationCenter.default.publisher(for: .meridianOpenWorldDocument)
+      .compactMap { $0.userInfo?["url"] as? URL }
+      .receive(on: RunLoop.main)
+      .sink { [weak self] url in self?.showWorldImport(url: url) }
+      .store(in: &cancellables)
   }
 
   private func updateMenuBarLabel() {
@@ -326,6 +391,23 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     repairSettingsWindowFrame(window)
     window.delegate = self
     settingsWindow = window
+    return window
+  }
+
+  private func makeImportWindow() -> NSWindow {
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 760, height: 640),
+      styleMask: [.titled, .closable, .miniaturizable, .resizable],
+      backing: .buffered,
+      defer: false
+    )
+    window.title = "Import Meridian World"
+    window.isReleasedWhenClosed = false
+    window.tabbingMode = .disallowed
+    window.collectionBehavior = [.moveToActiveSpace]
+    window.minSize = NSSize(width: 700, height: 580)
+    window.delegate = self
+    importWindow = window
     return window
   }
 
@@ -504,6 +586,9 @@ extension NativePresentationCoordinator: NSWindowDelegate {
       } else if self.ambientWindow === closingWindow {
         closingWindow.contentViewController = NSViewController()
         self.ambientHostingController = nil
+      } else if self.importWindow === closingWindow {
+        closingWindow.contentViewController = NSViewController()
+        self.importHostingController = nil
       }
     }
   }

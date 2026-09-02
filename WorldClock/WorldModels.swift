@@ -127,6 +127,7 @@ struct PersistedApplicationData: Codable, Equatable, Sendable {
     return version == Self.currentVersion
       && !worlds.isEmpty
       && worldIDs.count == worlds.count
+      && worldIDs.contains(Self.personalWorldID)
       && activeWorld != nil
       && worlds.allSatisfy(\.isValid)
   }

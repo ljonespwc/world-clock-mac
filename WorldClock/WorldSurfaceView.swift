@@ -10,6 +10,8 @@ struct WorldSurfaceView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isManagingPlaces = false
   @State private var isSearching = false
+  @State private var isManagingWorlds = false
+  @State private var isSharingWorld = false
 
   let presentation: Presentation
   let onDismiss: () -> Void
@@ -27,7 +29,9 @@ struct WorldSurfaceView: View {
           onOpenExpanded: onOpenExpanded,
           onOpenAmbient: onOpenAmbient,
           onOpenSettings: onOpenSettings,
-          onSearch: onSearch
+          onSearch: onSearch,
+          onManageWorlds: { isManagingWorlds = true },
+          onShareWorld: { isSharingWorld = true }
         )
       case .window:
         expandedSurface
@@ -41,6 +45,20 @@ struct WorldSurfaceView: View {
       if presentation == .window {
         isSearching = true
       }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: .meridianManageWorlds)) { _ in
+      if presentation == .window { isManagingWorlds = true }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: .meridianShareWorld)) { _ in
+      if presentation == .window { isSharingWorld = true }
+    }
+    .sheet(isPresented: $isManagingWorlds) {
+      WorldManagementView()
+        .environmentObject(applicationState)
+    }
+    .sheet(isPresented: $isSharingWorld) {
+      WorldShareView()
+        .environmentObject(applicationState)
     }
   }
 
@@ -84,8 +102,7 @@ struct WorldSurfaceView: View {
 
   private var expandedToolbar: some View {
     HStack(spacing: 18) {
-      Text(applicationState.activeWorld.name)
-        .font(.title3.weight(.medium))
+      worldMenu
 
       Spacer(minLength: 12)
 
@@ -123,6 +140,13 @@ struct WorldSurfaceView: View {
         Label("My places", systemImage: "slider.horizontal.3")
       }
 
+      Button {
+        isSharingWorld = true
+      } label: {
+        Label("Share", systemImage: "square.and.arrow.up")
+      }
+      .help("Share a World Card and independent .meridianworld snapshot")
+
       Button(action: onOpenAmbient) {
         Label("Ambient", systemImage: "rectangle.inset.filled")
       }
@@ -130,6 +154,35 @@ struct WorldSurfaceView: View {
     }
     .padding(.horizontal, 42)
     .padding(.vertical, 14)
+  }
+
+  private var worldMenu: some View {
+    Menu {
+      ForEach(applicationState.worlds) { world in
+        Button {
+          _ = applicationState.switchWorld(to: world.id)
+        } label: {
+          if world.id == applicationState.activeWorldID {
+            Label(world.name, systemImage: "checkmark")
+          } else {
+            Text(world.name)
+          }
+        }
+      }
+      Divider()
+      Button("Manage Worlds…") { isManagingWorlds = true }
+    } label: {
+      HStack(spacing: 6) {
+        Text(applicationState.activeWorld.name)
+          .font(.title3.weight(.medium))
+        Image(systemName: "chevron.down")
+          .font(.caption2.weight(.semibold))
+      }
+    }
+    .menuStyle(.borderlessButton)
+    .fixedSize()
+    .accessibilityLabel("Active World, \(applicationState.activeWorld.name)")
+    .accessibilityHint("Switch or manage Worlds")
   }
 
   private var selectedView: WorldView {

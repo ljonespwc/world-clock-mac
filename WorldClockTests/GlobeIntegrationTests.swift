@@ -61,12 +61,16 @@ final class GlobeIntegrationTests: XCTestCase {
       isSelected: false,
       isHome: false
     )
-    let visibility = GlobeMarkerLayout.visibility(
-      candidates: [home, remote, crowded, selected]
+    let placements = GlobeMarkerLayout.layout(
+      candidates: [home, remote, crowded, selected],
+      viewport: CGSize(width: 1_000, height: 800)
     )
 
-    XCTAssertEqual(visibility.dotIDs, ["selected", "home", "crowded", "remote"])
-    XCTAssertEqual(visibility.labelIDs, ["selected", "home", "remote"])
+    XCTAssertEqual(Set(placements.keys), ["selected", "home", "crowded", "remote"])
+    XCTAssertTrue(try! XCTUnwrap(placements["selected"]).showsLabelByDefault)
+    XCTAssertTrue(try! XCTUnwrap(placements["home"]).showsLabelByDefault)
+    XCTAssertFalse(try! XCTUnwrap(placements["crowded"]).showsLabelByDefault)
+    XCTAssertTrue(try! XCTUnwrap(placements["remote"]).showsLabelByDefault)
   }
 
   func testMarkerDotAnchorMatchesProjectedCoordinateAndLabelOffsetIsIndependent() {
@@ -77,16 +81,134 @@ final class GlobeIntegrationTests: XCTestCase {
 
     XCTAssertEqual(anchor.x, 280, accuracy: 0.001)
     XCTAssertEqual(anchor.y, 615, accuracy: 0.001)
-    XCTAssertNotEqual(GlobeMarkerLayout.labelEdgeOffset(for: .right), 0)
+    let rightLabel = GlobeMarkerLayout.labelFrame(
+      anchor: anchor,
+      labelSize: CGSize(width: 80, height: 26),
+      side: .right
+    )
+    let leftLabel = GlobeMarkerLayout.labelFrame(
+      anchor: anchor,
+      labelSize: CGSize(width: 80, height: 26),
+      side: .left
+    )
     XCTAssertEqual(
-      GlobeMarkerLayout.labelEdgeOffset(for: .left),
-      -GlobeMarkerLayout.labelEdgeOffset(for: .right)
+      rightLabel.minX - anchor.x,
+      GlobeMarkerLayout.dotDiameter / 2 + GlobeMarkerLayout.labelGap,
+      accuracy: 0.001
+    )
+    XCTAssertEqual(
+      anchor.x - leftLabel.maxX,
+      GlobeMarkerLayout.dotDiameter / 2 + GlobeMarkerLayout.labelGap,
+      accuracy: 0.001
     )
   }
 
-  func testMarkerLabelChoosesTheSideWithMoreViewportRoom() {
-    XCTAssertEqual(GlobeMarkerLayout.labelSide(anchorX: 80, viewportWidth: 1_120), .right)
-    XCTAssertEqual(GlobeMarkerLayout.labelSide(anchorX: 1_040, viewportWidth: 1_120), .left)
+  func testMarkerLabelFlipsAwayFromViewportEdge() throws {
+    let leftEdge = GlobeLabelCandidate(
+      id: "left",
+      unitPoint: CGPoint(x: 0.04, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: true,
+      isHome: false
+    )
+    let rightEdge = GlobeLabelCandidate(
+      id: "right",
+      unitPoint: CGPoint(x: 0.96, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: false,
+      isHome: true
+    )
+
+    let placements = GlobeMarkerLayout.layout(
+      candidates: [leftEdge, rightEdge],
+      viewport: CGSize(width: 1_000, height: 800)
+    )
+
+    XCTAssertEqual(try XCTUnwrap(placements["left"]).labelSide, .right)
+    XCTAssertEqual(try XCTUnwrap(placements["right"]).labelSide, .left)
+  }
+
+  func testMarkerLabelFlipsToAvoidAnAcceptedLabel() throws {
+    let selected = GlobeLabelCandidate(
+      id: "selected",
+      unitPoint: CGPoint(x: 0.50, y: 0.50),
+      labelSize: CGSize(width: 110, height: 26),
+      isSelected: true,
+      isHome: false
+    )
+    let home = GlobeLabelCandidate(
+      id: "home",
+      unitPoint: CGPoint(x: 0.57, y: 0.50),
+      labelSize: CGSize(width: 90, height: 26),
+      isSelected: false,
+      isHome: true
+    )
+
+    let placements = GlobeMarkerLayout.layout(
+      candidates: [home, selected],
+      viewport: CGSize(width: 1_000, height: 800)
+    )
+
+    XCTAssertEqual(try XCTUnwrap(placements["selected"]).labelSide, .left)
+    XCTAssertEqual(try XCTUnwrap(placements["home"]).labelSide, .right)
+  }
+
+  func testCombinedMarkerTargetContainsDotAndAdjacentLabel() throws {
+    let candidate = GlobeLabelCandidate(
+      id: "vancouver",
+      unitPoint: CGPoint(x: 0.42, y: 0.38),
+      labelSize: CGSize(width: 104, height: 26),
+      isSelected: true,
+      isHome: true
+    )
+    let placement = try XCTUnwrap(
+      GlobeMarkerLayout.layout(
+        candidates: [candidate],
+        viewport: CGSize(width: 1_120, height: 820)
+      )[candidate.id]
+    )
+
+    XCTAssertTrue(placement.combinedTargetFrame.contains(placement.anchor))
+    XCTAssertTrue(placement.combinedTargetFrame.contains(placement.labelFrame.origin))
+    XCTAssertTrue(
+      placement.combinedTargetFrame.contains(
+        CGPoint(x: placement.labelFrame.maxX - 0.5, y: placement.labelFrame.maxY - 0.5)
+      )
+    )
+    let dotVisualFrame = CGRect(
+      x: placement.anchor.x - GlobeMarkerLayout.dotDiameter / 2,
+      y: placement.anchor.y - GlobeMarkerLayout.dotDiameter / 2,
+      width: GlobeMarkerLayout.dotDiameter,
+      height: GlobeMarkerLayout.dotDiameter
+    )
+    XCTAssertFalse(dotVisualFrame.intersects(placement.labelFrame))
+  }
+
+  func testHomeHaloStateStopsWhenHiddenAndBecomesStaticForReduceMotion() {
+    XCTAssertEqual(
+      GlobeHomeHalo.mode(isHome: true, globeIsVisible: true, reduceMotion: false),
+      .breathing
+    )
+    XCTAssertEqual(
+      GlobeHomeHalo.mode(isHome: true, globeIsVisible: true, reduceMotion: true),
+      .quietStatic
+    )
+    XCTAssertEqual(
+      GlobeHomeHalo.mode(isHome: true, globeIsVisible: false, reduceMotion: false),
+      .hidden
+    )
+    XCTAssertEqual(
+      GlobeHomeHalo.mode(isHome: false, globeIsVisible: true, reduceMotion: false),
+      .hidden
+    )
+  }
+
+  func testHomeHaloUsesAQuietFourSecondCycle() {
+    XCTAssertEqual(GlobeHomeHalo.duration, 4)
+    XCTAssertEqual(GlobeHomeHalo.minimumOpacity, 0.13)
+    XCTAssertEqual(GlobeHomeHalo.maximumOpacity, 0.26)
+    XCTAssertEqual(GlobeHomeHalo.minimumScale, 1)
+    XCTAssertEqual(GlobeHomeHalo.maximumScale, 1.14)
   }
 
   @MainActor

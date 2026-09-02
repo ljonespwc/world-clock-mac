@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M7.1 — Globe marker and background study
+**Next milestone:** M8 — Ambient day and night (not begun)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -30,6 +30,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M5R core code and architecture review accepted after final audit corrections, 54 passing Hooli tests, a clean Release build, and synchronized checkout verification.
 - [x] M6 place-level weather accepted after signed live WeatherKit current/hourly validation, native current/forecast/attribution review, 74 passing tests, a clean Release build, and idle request/performance verification.
 - [x] M7 native Mac interaction accepted after complete hands-on review of the menu-bar panel, footer destinations, keyboard routes, search, window behaviour, weather recovery, and the six screenshot-led acceptance corrections.
+- [x] M7.1 globe marker and background study accepted after Lance selected deep ink blue-charcoal, accepted the corrected marker geometry and restrained home halo, and Hooli closeout verification passed.
 
 ## Milestone definition of done
 
@@ -187,7 +188,7 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Purpose:** Make the product feel immediate and inevitable on macOS.
 
-**Status:** Accepted and complete after Lance's hands-on QA and final Hooli closeout verification. See [`docs/m7-review.md`](docs/m7-review.md). M7.1 is the single next milestone and has not begun.
+**Status:** Accepted and complete after Lance's hands-on QA and final Hooli closeout verification. See [`docs/m7-review.md`](docs/m7-review.md). M7.1 is also accepted and complete; M8 is next and has not begun.
 
 **User stories covered:** US-01, US-10, US-12, US-19, US-21
 
@@ -206,18 +207,18 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 **Purpose:** Improve marker clarity, establish a quiet home identity, and choose the interactive globe's final background through native coded comparisons before ambient-mode work begins.
 
-**Status:** Planned and ready to begin. M7 is accepted, committed, pushed, and synchronized. This is a contained visual experiment, not permission to begin M8.
+**Status:** Accepted and complete after Lance selected the deep ink blue-charcoal background and accepted the marker and home treatment. The selector and rejected variants are removed, and closeout verification passes on Hooli. See [`docs/m7-1-review.md`](docs/m7-1-review.md). M8 has not begun.
 
-- [ ] Freeze the accepted atmosphere completely. Do not change its colour, density, illuminated limb, rim, haze, or outward falloff, and do not add stars.
-- [ ] Fix marker geometry before judging backgrounds: keep each dot precisely over its geographic coordinate, place the city name beside it with a deliberate gap, and flip the label left or right when needed to avoid collisions and globe edges.
-- [ ] Keep each dot and adjacent label as one generous semantic and clickable target. Clicking either must focus the city and rotate it into view.
-- [ ] Add a restrained home treatment whose central dot remains stable while only an outer halo follows a slow breathing cycle of approximately four seconds. Keep selected-place highlighting visually distinct from home.
-- [ ] Stop the breathing animation whenever the globe is not visible. Under Reduce Motion, show the same home halo at a quiet static opacity.
-- [ ] Add one temporary, developer-only background selector so each candidate can be shown individually by changing one line; do not add a user-facing preference or permanent product state.
-- [ ] Compare exactly three backgrounds with the same globe position, scale, selected instant, lighting, atmosphere, markers, and display conditions: the existing gray-blue baseline; a deep ink blue-charcoal gradient that is slightly lighter behind the globe and darker toward the edges; and a warm off-white matching the surrounding Meridian surface.
-- [ ] Review the three native backgrounds on Hooli at matching geometry, choose one direction, and record the visual decision.
-- [ ] Remove the temporary selector and all rejected variants. Keep only the chosen production values and components, with no experiment scaffolding or dormant branches in the app.
-- [ ] Re-run focused globe tests, the complete suite, `git diff --check`, a clean reduced-priority Release build, and idle performance verification before closeout.
+- [x] Freeze the accepted atmosphere completely. Do not change its colour, density, illuminated limb, rim, haze, or outward falloff, and do not add stars.
+- [x] Fix marker geometry before judging backgrounds: keep each dot precisely over its geographic coordinate, place the city name beside it with a deliberate gap, and flip the label left or right when needed to avoid collisions and globe edges.
+- [x] Keep each dot and adjacent label as one generous semantic and clickable target. Clicking either must focus the city and rotate it into view.
+- [x] Add a restrained home treatment whose central dot remains stable while only an outer halo follows a slow breathing cycle of approximately four seconds. Keep selected-place highlighting visually distinct from home.
+- [x] Stop the breathing animation whenever the globe is not visible. Under Reduce Motion, show the same home halo at a quiet static opacity.
+- [x] Add one temporary, developer-only background selector so each candidate can be shown individually by changing one line; do not add a user-facing preference or permanent product state.
+- [x] Compare exactly three backgrounds with the same globe position, scale, selected instant, lighting, atmosphere, markers, and display conditions: the existing gray-blue baseline; a deep ink blue-charcoal gradient that is slightly lighter behind the globe and darker toward the edges; and a warm off-white matching the surrounding Meridian surface.
+- [x] Review the three native backgrounds on Hooli at matching geometry, choose one direction, and record the visual decision.
+- [x] Remove the temporary selector and all rejected variants. Keep only the chosen production values and components, with no experiment scaffolding or dormant branches in the app.
+- [x] Re-run focused globe tests, the complete suite, `git diff --check`, a clean reduced-priority Release build, and idle performance verification before closeout.
 
 **Acceptance gate:** City dots remain geographically exact and easy to select through either dot or label; the home marker communicates “home” without distraction or Reduce Motion regressions; one background is chosen from matched native evidence without altering the accepted atmosphere; and production code contains only the selected treatment with no measurable idle regression.
 
@@ -296,7 +297,7 @@ These open decisions should be resolved only when their milestone gives us real 
 - [x] **Before M2 polish:** Retain macOS 15 compatibility; the M2 APIs compile cleanly with the macOS 15 deployment target.
 - [x] **Before M3 completion:** Use the menu-bar panel as the default surface; infer a suggested home city from the system timezone without location permission, then require confirmation before saving it.
 - [x] **Before M7 completion:** Default to the quiet globe icon; retain local time and one named remote saved-place time as explicit Settings choices.
-- [ ] **During M7.1:** Choose the interactive globe background and home-marker treatment from native coded comparisons while leaving the accepted atmosphere unchanged.
+- [x] **During M7.1:** Choose the interactive globe background and home-marker treatment from native coded comparisons while leaving the accepted atmosphere unchanged. Lance selected deep ink blue-charcoal and accepted the restrained home halo on 2026-09-02.
 - [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
 - [ ] **Before M9 completion:** Finalize the portable World document extension and decide how a repeated import handles replacement versus duplication.
 - [ ] **Before M10 completion:** Decide whether greetings and sharing the selected instant separately from a World earn 1.0 scope.
@@ -308,4 +309,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and `docs/m7-review.md`. Confirm M7 is accepted and both checkouts are clean and synchronized. Begin only M7.1 — Globe marker and background study. Freeze the accepted atmosphere and do not add stars. First correct dot-and-label geometry and preserve one combined clickable target, then add the restrained home halo with a static Reduce Motion treatment, and only then compare the existing gray-blue, deep ink blue-charcoal gradient, and warm off-white backgrounds under identical native conditions. Use one temporary developer-only background selector, preserve render-on-demand behaviour, remove every rejected variant and all experiment scaffolding before closeout, and stop at Lance's acceptance gate with M7.1 unaccepted and uncommitted. Do not begin M8, ambient mode, Worlds, sharing, App Store work, or another later milestone.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m7-review.md`, and `docs/m7-1-review.md`. Confirm M7 and M7.1 are accepted, confirm the personal-Mac and Hooli checkouts match, and inspect live Git state before making changes. Begin only M8 — Ambient day and night after Lance explicitly authorizes it. Preserve the accepted M7.1 deep ink blue-charcoal globe background, exact marker geometry, and restrained home halo. Do not begin Worlds, sharing, App Store work, or another later milestone.

@@ -145,4 +145,4 @@ Repository signing remains manual/ad hoc (`CODE_SIGN_IDENTITY = "-"`) with no de
 
 ## Acceptance and repository boundary
 
-Lance accepted M7 after validating every screenshot-led correction and repeatedly exercising the compact-panel Settings, Search, and Open Meridian routes on Hooli's physical desktop. Final closeout retained the two traced root-cause fixes and their regression tests while removing all temporary tracing. M7.1 remains a planned, contained globe-treatment study whose exact plan must be reviewed with Lance before implementation. M8 ambient mode, Worlds, sharing, App Store work, and later milestones remain untouched.
+Lance accepted M7 after validating every screenshot-led correction and repeatedly exercising the compact-panel Settings, Search, and Open Meridian routes on Hooli's physical desktop. Final closeout retained the two traced root-cause fixes and their regression tests while removing all temporary tracing. At this M7 closeout gate, M7.1 had not begun; it was later accepted separately in [`m7-1-review.md`](m7-1-review.md). M8 ambient mode, Worlds, sharing, App Store work, and later milestones remained untouched by M7.

@@ -69,8 +69,6 @@ struct IntegratedGlobeView: View {
 
   private var globe: some View {
     ZStack {
-      Color(red: 0.035, green: 0.047, blue: 0.058)
-
       MetalGlobeView(model: model)
         .accessibilityLabel("Interactive globe at the shared selected instant")
         .accessibilityHint(
@@ -79,29 +77,25 @@ struct IntegratedGlobeView: View {
 
       GeometryReader { geometry in
         let candidates = visibleMarkerCandidates
-        let visibility = GlobeMarkerLayout.visibility(candidates: candidates)
+        let placements = GlobeMarkerLayout.layout(
+          candidates: candidates,
+          viewport: geometry.size
+        )
         ForEach(model.places) { place in
           if
             let projection = model.projections[place.id],
             projection.isVisible,
-            visibility.dotIDs.contains(place.id)
+            let placement = placements[place.id]
           {
-            let anchor = GlobeMarkerLayout.anchor(
-              unitPoint: projection.unitPoint,
-              viewport: geometry.size
-            )
             GlobePlaceMarker(
               place: place,
+              placement: placement,
               isSelected: focusedPlace?.id == place.id,
               isDaylight: projection.isDaylight,
-              showsLabelByDefault: visibility.labelIDs.contains(place.id),
-              labelSide: GlobeMarkerLayout.labelSide(
-                anchorX: anchor.x,
-                viewportWidth: geometry.size.width
-              ),
+              globeIsVisible: isVisible,
+              reduceMotion: reduceMotion,
               onSelect: { select(place) }
             )
-            .position(anchor)
           }
         }
       }
@@ -253,6 +247,10 @@ struct IntegratedGlobeView: View {
       return GlobeLabelCandidate(
         id: place.id,
         unitPoint: projection.unitPoint,
+        labelSize: GlobeMarkerMetrics.labelSize(
+          for: place.name,
+          isSelected: focusedPlace?.id == place.id
+        ),
         isSelected: focusedPlace?.id == place.id,
         isHome: place.isHome
       )
@@ -346,59 +344,5 @@ struct IntegratedGlobeView: View {
       longitude,
       coordinates.longitude >= 0 ? "E" : "W"
     )
-  }
-}
-
-private struct GlobePlaceMarker: View {
-  @State private var isHovered = false
-  @FocusState private var isKeyboardFocused: Bool
-
-  let place: GlobePlace
-  let isSelected: Bool
-  let isDaylight: Bool
-  let showsLabelByDefault: Bool
-  let labelSide: GlobeMarkerLayout.LabelSide
-  let onSelect: () -> Void
-
-  var body: some View {
-    Button(action: onSelect) {
-      ZStack {
-        Circle()
-          .fill(isDaylight ? MeridianPalette.solar : .white)
-          .frame(width: isSelected ? 11 : 8, height: isSelected ? 11 : 8)
-        if isSelected {
-          Circle()
-            .stroke(MeridianPalette.solar.opacity(0.7), lineWidth: 2)
-            .frame(width: 22, height: 22)
-        } else if isKeyboardFocused {
-          Circle()
-            .stroke(.white.opacity(0.9), lineWidth: 2)
-            .frame(width: 22, height: 22)
-        }
-
-        if showsLabelByDefault || isHovered || isKeyboardFocused {
-          Text(place.name)
-            .font(.system(size: 13, weight: isSelected ? .bold : .semibold))
-            .foregroundStyle(.white)
-            .fixedSize()
-            .padding(.horizontal, 9)
-            .padding(.vertical, 6)
-            .background(.black.opacity(isSelected ? 0.62 : 0.42), in: Capsule())
-            .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
-            .offset(x: GlobeMarkerLayout.labelEdgeOffset(for: labelSide))
-            .transition(.opacity)
-        }
-      }
-      .frame(minWidth: GlobeMarkerLayout.targetSize, minHeight: GlobeMarkerLayout.targetSize)
-      .padding(.horizontal, abs(GlobeMarkerLayout.labelEdgeOffset(for: labelSide)))
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .focused($isKeyboardFocused)
-    .onHover { isHovered = $0 }
-    .accessibilityLabel(
-      "\(place.name), \(place.city), \(isDaylight ? "in daylight" : "in darkness")\(place.isHome ? ", home" : "")"
-    )
-    .accessibilityHint("Select to focus the globe and local details")
   }
 }

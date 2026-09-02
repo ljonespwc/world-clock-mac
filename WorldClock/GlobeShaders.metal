@@ -68,10 +68,12 @@ fragment float4 globeFragment(
     float c = dot(rayOrigin, rayOrigin) - 1.0;
     float discriminant = b * b - c;
 
-    float3 backgroundTop = float3(0.070, 0.093, 0.116);
-    float3 backgroundBottom = float3(0.036, 0.047, 0.058);
-    float3 background = mix(backgroundBottom, backgroundTop, smoothstep(0.0, 1.0, in.uv.y));
-    background += 0.012 * valueNoise(pixel / 260.0);
+    float radialDistance = length(centered);
+    float centerLift = 1.0 - smoothstep(0.06, 0.74, radialDistance);
+    float3 outerInk = float3(0.010, 0.015, 0.022);
+    float3 innerInk = float3(0.040, 0.054, 0.068);
+    float3 background = mix(outerInk, innerInk, centerLift);
+    background += 0.005 * valueNoise(pixel / 300.0);
 
     if (discriminant < 0.0) {
         float aura = smoothstep(-0.11, 0.0, discriminant) * 0.08;

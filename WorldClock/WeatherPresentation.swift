@@ -201,30 +201,49 @@ struct WeatherModeSummary: View {
 struct WeatherSurfaceFooter: View {
   let presentations: [WeatherPresentation]
   let hasFailedRefresh: Bool
+  let retryState: WeatherRetryState
   let attribution: WeatherAttributionInfo?
   let now: Date
   let onRetry: () -> Void
 
   var body: some View {
-    HStack(spacing: 14) {
-      if let message {
-        Label(message, systemImage: "cloud")
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 14) {
+        statusAndRetry
+        Spacer(minLength: 8)
+        attributionView
+      }
+
+      VStack(alignment: .leading, spacing: 8) {
+        statusAndRetry
+        attributionView
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var statusAndRetry: some View {
+    if let message {
+      HStack(spacing: 10) {
+        Label(message, systemImage: retryState == .refreshing ? "arrow.triangle.2.circlepath" : "cloud")
           .font(.caption)
           .foregroundStyle(MeridianPalette.muted)
-          .lineLimit(2)
+          .fixedSize(horizontal: false, vertical: true)
 
-        Button("Try weather again", action: onRetry)
+        Button(retryState == .refreshing ? "Updating…" : "Try weather again", action: onRetry)
           .buttonStyle(.plain)
           .font(.caption.weight(.medium))
           .foregroundStyle(MeridianPalette.storm)
+          .disabled(retryState == .refreshing)
           .help("Retry current and hourly weather for visible places")
       }
+    }
+  }
 
-      Spacer(minLength: 8)
-
-      if let attribution {
-        WeatherAttributionLink(attribution: attribution)
-      }
+  @ViewBuilder
+  private var attributionView: some View {
+    if let attribution {
+      WeatherAttributionLink(attribution: attribution)
     }
   }
 
@@ -232,10 +251,16 @@ struct WeatherSurfaceFooter: View {
     let staleDates = presentations.compactMap { presentation -> Date? in
       presentation.state.isStale ? presentation.fetchedAt : nil
     }
+    if retryState == .refreshing {
+      return "Updating weather for visible places. Times remain accurate."
+    }
+    if let oldest = staleDates.min(), hasFailedRefresh || retryState == .failed {
+      return "Weather refresh failed. Showing the last update from \(WeatherCopy.ageDescription(fetchedAt: oldest, now: now)). Times remain accurate."
+    }
     if let oldest = staleDates.min() {
       return "Weather last updated \(WeatherCopy.ageDescription(fetchedAt: oldest, now: now)). Times remain accurate."
     }
-    if hasFailedRefresh {
+    if hasFailedRefresh || retryState == .failed {
       return "Weather is unavailable. Times remain accurate."
     }
     return nil

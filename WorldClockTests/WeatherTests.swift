@@ -287,6 +287,11 @@ final class WeatherCoordinatorTests: XCTestCase {
 
     coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
     await eventually { provider.requestCount == 1 }
+    XCTAssertEqual(coordinator.retryState, .idle)
+
+    coordinator.retryActive()
+    XCTAssertEqual(coordinator.retryState, .refreshing)
+    await eventually { provider.requestCount == 2 && coordinator.retryState == .failed }
 
     let result = coordinator.presentation(
       for: testCoordinates,
@@ -297,6 +302,37 @@ final class WeatherCoordinatorTests: XCTestCase {
     XCTAssertEqual(result.state, .staleCurrent)
     XCTAssertNotNil(result.reading)
     XCTAssertTrue(coordinator.hasFailedRefresh(for: testCoordinates))
+  }
+
+  func testRetryShowsProgressImmediatelyAndSuppressesDuplicates() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let provider = ControlledWeatherProvider(
+      result: .success(weatherPayload(now: now)),
+      delay: .seconds(60)
+    )
+    let coordinator = coordinatorWithCache(
+      payload: weatherPayload(now: now, isStale: true),
+      provider: provider,
+      now: now
+    )
+    let location = WeatherLocation(coordinates: testCoordinates)
+
+    coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
+    await eventually { provider.requestCount == 1 }
+    coordinator.retryActive()
+    coordinator.retryActive()
+
+    XCTAssertEqual(coordinator.retryState, .refreshing)
+    XCTAssertEqual(provider.requestCount, 1)
+    XCTAssertEqual(
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: .live,
+        selectedDate: now,
+        now: now
+      ).state,
+      .staleCurrent
+    )
   }
 
   func testMissingCacheAndFailedFetchBecomeUnavailable() async {
@@ -323,20 +359,22 @@ final class WeatherCoordinatorTests: XCTestCase {
     )
   }
 
-  func testRetryReplacesAnUnavailableFailureWithSuccessfulWeather() async {
+  func testRetryReplacesStaleFailureWithFreshWeather() async {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let provider = ControlledWeatherProvider(result: .failure(TestWeatherError.offline))
-    let coordinator = WeatherCoordinator(
+    let coordinator = coordinatorWithCache(
+      payload: weatherPayload(now: now, isStale: true),
       provider: provider,
-      persistence: WeatherCachePersistence(store: MemoryWeatherCacheStore()),
-      nowProvider: { now }
+      now: now
     )
     let location = WeatherLocation(coordinates: testCoordinates)
 
     coordinator.activate(consumer: UUID(), locations: [location], mode: .live)
     await eventually { coordinator.hasFailedRefresh(for: testCoordinates) }
-    provider.result = .success(weatherPayload(now: now))
+    let freshPayload = weatherPayload(now: now)
+    provider.result = .success(freshPayload)
     coordinator.retryActive()
+    XCTAssertEqual(coordinator.retryState, .refreshing)
     await eventually {
       coordinator.presentation(
         for: testCoordinates,
@@ -348,6 +386,16 @@ final class WeatherCoordinatorTests: XCTestCase {
 
     XCTAssertEqual(provider.requestCount, 2)
     XCTAssertFalse(coordinator.hasFailedRefresh(for: testCoordinates))
+    XCTAssertEqual(coordinator.retryState, .idle)
+    XCTAssertEqual(
+      coordinator.presentation(
+        for: testCoordinates,
+        mode: .live,
+        selectedDate: now,
+        now: now
+      ).fetchedAt,
+      freshPayload.fetchedAt
+    )
   }
 
   func testChangingConsumerLocationsCancelsObsoleteWork() async {

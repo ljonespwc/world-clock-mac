@@ -37,13 +37,15 @@ struct PlaceManagementView: View {
               .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-              HStack(spacing: 7) {
+              HStack(alignment: .center, spacing: 7) {
                 Text(entry.displayName)
                   .font(.system(size: 22, design: .serif))
                 if entry.id == world.homeEntryID {
-                  Label("Home", systemImage: "house.fill")
-                    .font(.caption)
+                  Image(systemName: "house.fill")
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(MeridianPalette.solar)
+                    .frame(width: 14, height: 14)
+                    .accessibilityHidden(true)
                 }
               }
               Text(entry.displayName == entry.city ? entry.timeZoneIdentifier : entry.city)
@@ -117,17 +119,13 @@ struct PlaceManagementView: View {
         .keyboardShortcut("f", modifiers: [.command, .shift])
 
         Spacer()
-
-        Text("Drag to reorder · Rename a label · Remove with undo")
-          .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
       }
       .padding(20)
     }
     .frame(minWidth: 720, minHeight: 560)
     .background(MeridianPalette.paper)
     .sheet(isPresented: $isSearching) {
-      PlaceSearchView()
+      PlaceSearchView(onComplete: {})
         .environmentObject(applicationState)
     }
     .sheet(item: $entryToRename) { entry in

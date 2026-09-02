@@ -12,10 +12,15 @@ struct PlaceSearchView: View {
   @FocusState private var searchFieldFocused: Bool
 
   private let provider: any PlaceSearchProviding
+  private let onComplete: () -> Void
 
   @MainActor
-  init(provider: any PlaceSearchProviding = ApplePlaceSearchProvider()) {
+  init(
+    provider: any PlaceSearchProviding = ApplePlaceSearchProvider(),
+    onComplete: @escaping () -> Void = {}
+  ) {
     self.provider = provider
+    self.onComplete = onComplete
   }
 
   var body: some View {
@@ -38,7 +43,16 @@ struct PlaceSearchView: View {
           .textFieldStyle(.plain)
           .font(.title3)
           .focused($searchFieldFocused)
-          .onSubmit { Task { await search() } }
+          .onSubmit { activateSelectedResult() }
+          .onKeyPress(keys: [.upArrow, .downArrow, .escape]) { keyPress in
+            switch keyPress.key {
+            case .upArrow: moveSelection(-1)
+            case .downArrow: moveSelection(1)
+            case .escape: dismiss()
+            default: break
+            }
+            return .handled
+          }
         if isSearching {
           ProgressView()
             .controlSize(.small)
@@ -80,6 +94,7 @@ struct PlaceSearchView: View {
           .listStyle(.inset)
         }
       }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
       .frame(minHeight: 300)
 
       Divider()
@@ -91,11 +106,16 @@ struct PlaceSearchView: View {
           .foregroundStyle(MeridianPalette.muted)
         Spacer()
         Button("Focus on globe") {
-          guard let result = selectedResult else { return }
-          focus(result)
+          activateSelectedResult()
         }
         .disabled(selectedResult == nil)
         .keyboardShortcut(.return, modifiers: [])
+
+        Button("Add and focus") {
+          addSelectedResult()
+        }
+        .disabled(selectedResult == nil || selectedResult.map(isSaved) == true)
+        .keyboardShortcut(.return, modifiers: .command)
       }
       .padding(18)
     }
@@ -147,7 +167,7 @@ struct PlaceSearchView: View {
       }
 
       Button {
-        _ = applicationState.addPlace(result)
+        add(result)
       } label: {
         Label(isSaved(result) ? "Saved" : "Add", systemImage: isSaved(result) ? "checkmark" : "plus")
       }
@@ -181,6 +201,35 @@ struct PlaceSearchView: View {
     applicationState.focusSearchResult(result)
     _ = applicationState.setWorldView(.globe)
     dismiss()
+    onComplete()
+  }
+
+  private func add(_ result: PlaceSearchResult) {
+    guard applicationState.addPlace(result) != nil else { return }
+    _ = applicationState.setWorldView(.globe)
+    dismiss()
+    onComplete()
+  }
+
+  private func activateSelectedResult() {
+    guard let result = selectedResult else {
+      Task { await search() }
+      return
+    }
+    focus(result)
+  }
+
+  private func addSelectedResult() {
+    guard let result = selectedResult, !isSaved(result) else { return }
+    add(result)
+  }
+
+  private func moveSelection(_ direction: Int) {
+    selectedResultID = SearchResultSelection.adjacentID(
+      in: results.map(\.id),
+      from: selectedResultID,
+      direction: direction
+    )
   }
 
   @MainActor

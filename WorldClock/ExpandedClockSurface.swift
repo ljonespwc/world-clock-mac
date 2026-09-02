@@ -3,10 +3,10 @@ import SwiftUI
 struct ExpandedClockSurface: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
-  @Environment(\.scenePhase) private var scenePhase
   @StateObject private var solarAlmanac = SolarAlmanacCache()
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
+  @FocusState private var focusedEntryID: UUID?
 
   private var world: World { applicationState.activeWorld }
   private var homeTimeZone: TimeZone {
@@ -21,7 +21,8 @@ struct ExpandedClockSurface: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    ScrollView(.vertical) {
+      VStack(alignment: .leading, spacing: 0) {
       if let homeEntry = world.homeEntry {
         HomeClockView(
           entry: homeEntry,
@@ -67,6 +68,7 @@ struct ExpandedClockSurface: View {
         hasFailedRefresh: weatherLocations.contains {
           weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
         },
+        retryState: weatherCoordinator.retryState,
         attribution: weatherCoordinator.attribution,
         now: applicationState.currentDate,
         onRetry: weatherCoordinator.retryActive
@@ -74,25 +76,28 @@ struct ExpandedClockSurface: View {
       .padding(.horizontal, 42)
       .padding(.bottom, 10)
 
-      Spacer(minLength: 12)
+        Spacer(minLength: 12)
+      }
+      .frame(maxWidth: .infinity, alignment: .topLeading)
     }
     .onAppear {
       isVisible = true
       synchronizeWeatherActivity()
+      focusCanonicalPlace()
     }
     .onDisappear {
       isVisible = false
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
     }
-    .onChange(of: scenePhase) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: applicationState.selectedInstantMode) { _, _ in
       synchronizeWeatherActivity()
     }
     .onChange(of: applicationState.selectedDate) { _, _ in
-      guard isVisible, scenePhase == .active else { return }
+      guard isVisible else { return }
       weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
     }
+    .onChange(of: applicationState.focusedPlace) { _, _ in focusCanonicalPlace() }
   }
 
   private var offsetModeBinding: Binding<OffsetMode> {
@@ -115,7 +120,9 @@ struct ExpandedClockSurface: View {
       weather: weather(for: entry),
       units: world.viewPreferences.units,
       isSelected: applicationState.focusedPlace?.source == .saved(entry.id),
+      focusBinding: $focusedEntryID,
       onSelect: { applicationState.focusSavedPlace(id: entry.id) },
+      onMoveFocus: { direction in moveFocus(from: entry.id, direction: direction) },
       onScrub: { fraction, anchor in
         applicationState.explore(
           TimeTravel.instant(
@@ -154,7 +161,7 @@ struct ExpandedClockSurface: View {
   }
 
   private func synchronizeWeatherActivity() {
-    guard isVisible, scenePhase == .active else {
+    guard isVisible else {
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
       return
     }
@@ -167,5 +174,25 @@ struct ExpandedClockSurface: View {
 
   private func incrementSelectedInstant(_ direction: Int, _ amount: TimeTravelIncrement) {
     applicationState.incrementExploredInstant(direction: direction, amount: amount)
+  }
+
+  private func focusCanonicalPlace() {
+    if
+      case .saved(let id) = applicationState.focusedPlace?.source,
+      world.entries.contains(where: { $0.id == id })
+    {
+      focusedEntryID = id
+    } else if focusedEntryID == nil {
+      focusedEntryID = world.orderedEntries.first?.id
+    }
+  }
+
+  private func moveFocus(from id: UUID, direction: Int) {
+    let ids = world.orderedEntries.map(\.id)
+    guard let next = KeyboardPlaceNavigation.adjacentID(in: ids, from: id, direction: direction) else {
+      return
+    }
+    focusedEntryID = next
+    applicationState.focusSavedPlace(id: next)
   }
 }

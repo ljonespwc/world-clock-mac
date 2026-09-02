@@ -4,7 +4,6 @@ struct IntegratedGlobeView: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.scenePhase) private var scenePhase
   @StateObject private var model = GlobeViewModel()
   @State private var lastFocusedPlaceID: String?
   @State private var weatherConsumerID = UUID()
@@ -47,13 +46,12 @@ struct IntegratedGlobeView: View {
       isVisible = false
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
     }
-    .onChange(of: scenePhase) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: applicationState.selectedInstantMode) { _, _ in
       synchronizeWeatherActivity()
     }
     .onChange(of: applicationState.selectedDate) { _, _ in
       synchronizeModel()
-      guard isVisible, scenePhase == .active else { return }
+      guard isVisible else { return }
       weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
     }
     .onChange(of: applicationState.activeWorld) { _, _ in
@@ -230,6 +228,7 @@ struct IntegratedGlobeView: View {
         hasFailedRefresh: focusedPlace.map {
           weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
         } ?? false,
+        retryState: weatherCoordinator.retryState,
         attribution: weatherCoordinator.attribution,
         now: applicationState.currentDate,
         onRetry: weatherCoordinator.retryActive
@@ -291,7 +290,7 @@ struct IntegratedGlobeView: View {
   }
 
   private func synchronizeWeatherActivity() {
-    guard isVisible, scenePhase == .active else {
+    guard isVisible else {
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
       return
     }
@@ -364,8 +363,6 @@ private struct GlobePlaceMarker: View {
   var body: some View {
     Button(action: onSelect) {
       ZStack {
-        Color.clear
-          .contentShape(Circle())
         Circle()
           .fill(isDaylight ? MeridianPalette.solar : .white)
           .frame(width: isSelected ? 11 : 8, height: isSelected ? 11 : 8)
@@ -378,29 +375,27 @@ private struct GlobePlaceMarker: View {
             .stroke(.white.opacity(0.9), lineWidth: 2)
             .frame(width: 22, height: 22)
         }
+
+        if showsLabelByDefault || isHovered || isKeyboardFocused {
+          Text(place.name)
+            .font(.system(size: 13, weight: isSelected ? .bold : .semibold))
+            .foregroundStyle(.white)
+            .fixedSize()
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(.black.opacity(isSelected ? 0.62 : 0.42), in: Capsule())
+            .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
+            .offset(x: GlobeMarkerLayout.labelEdgeOffset(for: labelSide))
+            .transition(.opacity)
+        }
       }
-      .frame(width: GlobeMarkerLayout.targetSize, height: GlobeMarkerLayout.targetSize)
+      .frame(minWidth: GlobeMarkerLayout.targetSize, minHeight: GlobeMarkerLayout.targetSize)
+      .padding(.horizontal, abs(GlobeMarkerLayout.labelEdgeOffset(for: labelSide)))
+      .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .focused($isKeyboardFocused)
     .onHover { isHovered = $0 }
-    .overlay(
-      alignment: labelSide == .right ? .leading : .trailing
-    ) {
-      if showsLabelByDefault || isHovered || isKeyboardFocused {
-        Text(place.name)
-          .font(.system(size: 13, weight: isSelected ? .bold : .semibold))
-          .foregroundStyle(.white)
-          .fixedSize()
-          .padding(.horizontal, 9)
-          .padding(.vertical, 6)
-          .background(.black.opacity(isSelected ? 0.62 : 0.42), in: Capsule())
-          .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
-          .offset(x: GlobeMarkerLayout.labelEdgeOffset(for: labelSide))
-          .allowsHitTesting(false)
-          .transition(.opacity)
-      }
-    }
     .accessibilityLabel(
       "\(place.name), \(place.city), \(isDaylight ? "in daylight" : "in darkness")\(place.isHome ? ", home" : "")"
     )

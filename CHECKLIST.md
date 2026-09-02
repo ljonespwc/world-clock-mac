@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Next milestone:** M7 — Native Mac interaction
+**Next milestone:** M7.1 — Globe visual treatment study (scope review before implementation)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -29,6 +29,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M5 personal places and integrated globe accepted after native review, full search and place-management verification, and final Hooli test and Release-build validation.
 - [x] M5R core code and architecture review accepted after final audit corrections, 54 passing Hooli tests, a clean Release build, and synchronized checkout verification.
 - [x] M6 place-level weather accepted after signed live WeatherKit current/hourly validation, native current/forecast/attribution review, 74 passing tests, a clean Release build, and idle request/performance verification.
+- [x] M7 native Mac interaction accepted after complete hands-on review of the menu-bar panel, footer destinations, keyboard routes, search, window behaviour, weather recovery, and the six screenshot-led acceptance corrections.
 
 ## Milestone definition of done
 
@@ -167,7 +168,7 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Entry gate:** M5R — Core code and architecture review is accepted. Do not add WeatherKit, caching, attribution, or weather-state complexity before that gate is complete.
 
-**Status:** Accepted and complete after signed live WeatherKit validation and final Hooli closeout verification. See [`docs/m6-review.md`](docs/m6-review.md). M7 is the single next milestone and has not begun.
+**Status:** Accepted and complete after signed live WeatherKit validation and final Hooli closeout verification. See [`docs/m6-review.md`](docs/m6-review.md).
 
 **User stories covered:** US-05, US-09, US-11, US-24
 
@@ -186,18 +187,37 @@ Every implementation milestone must satisfy all of these before it is marked com
 
 **Purpose:** Make the product feel immediate and inevitable on macOS.
 
-**Status:** Single next milestone; not begun.
+**Status:** Accepted and complete after Lance's hands-on QA and final Hooli closeout verification. See [`docs/m7-review.md`](docs/m7-review.md). M7.1 is the single next milestone and has not begun.
 
 **User stories covered:** US-01, US-10, US-12, US-19, US-21
 
-- [ ] Finalize the menu-bar icon and label behaviour.
-- [ ] Add a configurable global shortcut to open or dismiss the clock.
-- [ ] Add complete keyboard navigation for places, search, add, view switching, scrubbing, and Now.
-- [ ] Refine panel positioning, focus, hover, and dismissal using minimal AppKit bridging only where needed.
-- [ ] Verify multiple-display, Space, full-screen-app, and menu-bar-placement behaviour.
-- [ ] Keep panel-closed CPU and network activity negligible.
+- [x] Finalize the menu-bar icon and label behaviour.
+- [x] Add a configurable global shortcut to open or dismiss the clock.
+- [x] Add complete keyboard navigation for places, search, add, view switching, scrubbing, and Now.
+- [x] Refine panel positioning, focus, hover, and dismissal using minimal AppKit bridging only where needed.
+- [x] Verify multiple-display, Space, full-screen-app, and menu-bar-placement behaviour.
+- [x] Keep panel-closed CPU and network activity negligible.
+
+Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-review.md). The Hooli Screen Sharing host exposed one physical display, so secondary-display arrangements are covered by deterministic negative- and lower-origin geometry tests while the native single-display, active-Space, menu-bar-placement, and standard-window paths were inspected directly. Lance completed the remaining hands-on checks on Hooli, including every screenshot-led correction and repeated physical use of Settings, Search, and Open Meridian from the compact panel.
 
 **Acceptance gate:** Every primary action works naturally from the keyboard, the panel behaves correctly across ordinary Mac display configurations, and the app is quiet while closed.
+
+## M7.1 — Globe visual treatment study
+
+**Purpose:** Choose the interactive globe’s final background, atmospheric edge, and home-marker treatment through native coded comparisons before ambient-mode work begins.
+
+**Status:** Planned. Begin only after M7 is accepted, committed, pushed, and synchronized. This is a contained visual experiment, not permission to begin M8.
+
+- [ ] Add one temporary, developer-only `GlobeTreatment` selector so each treatment can be shown individually by changing one line; do not add a user-facing preference or permanent product state.
+- [ ] Compare three grouped Metal treatments using the same globe position, scale, selected instant, and display conditions: deep ink with atmosphere and no stars; deep ink with atmosphere and extremely sparse stars; near-black with a stronger cinematic rim.
+- [ ] Keep the atmosphere restrained: a narrow illuminated limb and a broader haze that fades outward, without a thick neon halo or dense space imagery.
+- [ ] Separately test a slow breathing halo for the home-city marker while keeping the marker core stable and the selected-place treatment visually distinct.
+- [ ] Respect Reduce Motion by substituting a static home halo, and keep the Metal globe render-on-demand with negligible work while it is not changing.
+- [ ] Review the three native treatments on Hooli at matching geometry, choose one direction, and record the visual decision.
+- [ ] Remove the temporary selector and all rejected variants. Keep only the chosen production values and components, with no experiment scaffolding or dormant branches in the app.
+- [ ] Re-run focused globe tests, the complete suite, `git diff --check`, a clean reduced-priority Release build, and idle performance verification before closeout.
+
+**Acceptance gate:** One restrained globe treatment is chosen from native evidence, the home marker communicates “home” without distraction, and the production code contains only the selected treatment with no measurable idle regression.
 
 ## M8 — Ambient day and night
 
@@ -273,7 +293,8 @@ These open decisions should be resolved only when their milestone gives us real 
 
 - [x] **Before M2 polish:** Retain macOS 15 compatibility; the M2 APIs compile cleanly with the macOS 15 deployment target.
 - [x] **Before M3 completion:** Use the menu-bar panel as the default surface; infer a suggested home city from the system timezone without location permission, then require confirmation before saving it.
-- [ ] **Before M7 completion:** Choose menu-bar icon versus local or remote time label.
+- [x] **Before M7 completion:** Default to the quiet globe icon; retain local time and one named remote saved-place time as explicit Settings choices.
+- [ ] **During M7.1:** Choose the interactive globe background, atmospheric edge, star density, and home-marker treatment from native coded comparisons.
 - [ ] **Before M8 completion:** Decide whether one adaptive visual system is sufficient for 1.0.
 - [ ] **Before M9 completion:** Finalize the portable World document extension and decide how a repeated import handles replacement versus duplication.
 - [ ] **Before M10 completion:** Decide whether greetings and sharing the selected instant separately from a World earn 1.0 scope.
@@ -285,4 +306,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and `docs/m6-review.md`. Begin only M7 — Native Mac interaction. Orient to the clean, synchronized personal-Mac and Hooli checkouts and confirm M6 is accepted before changing state. Preserve the one canonical `ApplicationState`, selected instant, accepted clock and daylight hierarchy, place-level weather architecture, search, persistence, and integrated globe. Finalize the menu-bar icon and label behaviour, add the scoped global shortcut, complete keyboard navigation, refine panel focus/positioning/dismissal with minimal AppKit bridging, and verify ordinary multiple-display, Space, full-screen-app, and menu-bar-placement behaviour. Keep panel-closed CPU and network activity negligible. Verify on Hooli as `clockdev` with focused tests, the complete test suite, `git diff --check`, a clean reduced-priority Release build, and native Screen Sharing inspection. Do not begin M8, ambient mode, Worlds, sharing, App Store work, or another later milestone. Stop at the M7 acceptance gate with the work unaccepted, uncommitted, and unpushed.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and `docs/m7-review.md`. Confirm M7 is accepted and both checkouts are clean and synchronized. M7.1 — Globe visual treatment study is next but its plan is awaiting Lance's final tweaks. Do not implement M7.1 from this handoff alone: first review the contained experiment with Lance and update the checklist only with his approved changes. Preserve the native-coded comparison approach, one temporary developer selector, matching globe geometry and instant, render-on-demand behaviour, Reduce Motion, and removal of every rejected variant before closeout. Do not begin M8, ambient mode, Worlds, sharing, App Store work, or another later milestone.

@@ -12,12 +12,21 @@ struct WorldSurfaceView: View {
   @State private var isSearching = false
 
   let presentation: Presentation
+  let onDismiss: () -> Void
+  let onOpenExpanded: () -> Void
+  let onOpenSettings: () -> Void
+  let onSearch: () -> Void
 
   var body: some View {
     Group {
       switch presentation {
       case .menuBar:
-        CompactClockSurface()
+        CompactClockSurface(
+          onDismiss: onDismiss,
+          onOpenExpanded: onOpenExpanded,
+          onOpenSettings: onOpenSettings,
+          onSearch: onSearch
+        )
       case .window:
         expandedSurface
       }
@@ -26,6 +35,11 @@ struct WorldSurfaceView: View {
     .foregroundStyle(MeridianPalette.ink)
     .tint(MeridianPalette.solar)
     .preferredColorScheme(.light)
+    .onReceive(NotificationCenter.default.publisher(for: .meridianOpenSearch)) { _ in
+      if presentation == .window {
+        isSearching = true
+      }
+    }
   }
 
   private var expandedSurface: some View {
@@ -50,9 +64,9 @@ struct WorldSurfaceView: View {
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.38), value: selectedView)
     }
     .frame(
-      minWidth: 1_000,
+      minWidth: 900,
       idealWidth: 1_120,
-      minHeight: 780,
+      minHeight: 600,
       idealHeight: 820,
       alignment: .top
     )
@@ -61,7 +75,7 @@ struct WorldSurfaceView: View {
         .environmentObject(applicationState)
     }
     .sheet(isPresented: $isSearching) {
-      PlaceSearchView()
+      PlaceSearchView(onComplete: {})
         .environmentObject(applicationState)
     }
   }
@@ -81,6 +95,17 @@ struct WorldSurfaceView: View {
       .labelsHidden()
       .frame(width: 210)
       .accessibilityLabel("Meridian view")
+      .background {
+        HStack(spacing: 0) {
+          Button("Places") { _ = applicationState.setWorldView(.list) }
+            .keyboardShortcut("1", modifiers: .command)
+          Button("Globe") { _ = applicationState.setWorldView(.globe) }
+            .keyboardShortcut("2", modifiers: .command)
+        }
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+      }
 
       Button {
         isSearching = true

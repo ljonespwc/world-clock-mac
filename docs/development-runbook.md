@@ -104,6 +104,18 @@ ssh hooli-clockdev '
 
 Replace `...` with the project, scheme, configuration, destination, and action required by the current milestone. Do not install mobile simulators unless the product scope changes.
 
+## Canonical Hooli review app
+
+Lance should never have to choose among Xcode or milestone build products in Finder. Before handing a native milestone to Lance for Screen Sharing review:
+
+- Quit every running `WorldClock` process and verify its executable path rather than assuming the visible menu-bar icon belongs to the newest build.
+- Copy the exact verified review bundle to `/Users/clockdev/Applications/Meridian Review.app`, replacing the previous review copy only after the new bundle has passed its required build, signature, entitlement, and source-version checks.
+- Launch that explicit Applications-path bundle and confirm it is the only running `WorldClock` process and the only World Clock or Meridian bundle returned by Spotlight outside the Trash.
+- Keep ordinary Derived Data and `.build` products internal. Do not ask Lance to launch an app from a random Derived Data path or leave milestone-named Derived Data products indexed as public-looking apps.
+- State whether the installed review app is signed or unsigned and which live services are expected to work. Signing certificates, team identifiers, provisioning profiles, and account state remain private to Hooli and must not be copied or committed.
+
+The canonical review bundle is disposable operational state, not a repository artifact. Never commit or synchronize it to the personal Mac.
+
 ## Git synchronization
 
 The personal-Mac origin uses authenticated HTTPS. The Hooli origin uses its repository-scoped SSH deploy key. Both point to the same private GitHub repository.
@@ -157,4 +169,4 @@ Never log out, restart, or shut down the `lanceclone` session as part of World C
 
 ## Current implementation handoff
 
-Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current milestone, acceptance gate, and next-task prompt. M1 through M6 are accepted. **M7 — Native Mac interaction** is the single next milestone and has not begun. The M6 signed and unsigned evidence is recorded in [`m6-review.md`](m6-review.md); keep WeatherKit data place-level, preserve the local clock when weather is unavailable, and do not add a backend or weather layer to the globe. Verify the checklist and Git history at the start of every task rather than inferring that this handoff remains current.
+Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current milestone, acceptance gate, and next-task prompt. M1 through M7 are accepted. **M7.1 — Globe visual treatment study** is the single next milestone, but its plan awaits Lance's final tweaks and implementation has not begun. The M7 evidence is recorded in [`m7-review.md`](m7-review.md). Preserve M7's native interaction fixes and do not begin M7.1 until its contained experiment has been reviewed with Lance. Verify the checklist and Git history at the start of every task rather than inferring that this handoff remains current.

@@ -4,11 +4,15 @@ import SwiftUI
 struct CompactClockSurface: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
-  @Environment(\.openWindow) private var openWindow
-  @Environment(\.scenePhase) private var scenePhase
   @StateObject private var solarAlmanac = SolarAlmanacCache()
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
+  @FocusState private var focusedEntryID: UUID?
+
+  let onDismiss: () -> Void
+  let onOpenExpanded: () -> Void
+  let onOpenSettings: () -> Void
+  let onSearch: () -> Void
 
   private var world: World { applicationState.activeWorld }
   private var compactEntries: [WorldEntry] {
@@ -73,6 +77,7 @@ struct CompactClockSurface: View {
         hasFailedRefresh: weatherLocations.contains {
           weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
         },
+        retryState: weatherCoordinator.retryState,
         attribution: weatherCoordinator.attribution,
         now: applicationState.currentDate,
         onRetry: weatherCoordinator.retryActive
@@ -82,37 +87,53 @@ struct CompactClockSurface: View {
 
       Divider().overlay(MeridianPalette.separator)
 
-      HStack(spacing: 18) {
-        Button(action: openExpandedWindow) {
+      HStack(spacing: 0) {
+        Button(action: onOpenExpanded) {
           Label("Open Meridian", systemImage: "macwindow")
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .keyboardShortcut("o", modifiers: .command)
-        Spacer(minLength: 8)
-        Button(isExploring ? "Continue exploring…" : "Travel through time…", action: openExpandedWindow)
+        .accessibilityHint("Opens the spacious standard window with this same World and instant")
+
+        Button(action: onSearch) {
+          Label("Search", systemImage: "magnifyingglass")
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
+            .contentShape(Rectangle())
+        }
+        .keyboardShortcut("f", modifiers: .command)
+        .accessibilityHint("Opens place search in the standard Meridian window")
+
+        Button(action: onOpenSettings) {
+          Text("Settings…")
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .accessibilityHint("Opens Meridian settings")
       }
       .buttonStyle(.plain)
       .padding(.horizontal, 16)
-      .padding(.vertical, 12)
-      .accessibilityHint("Opens the spacious standard window with this same World and instant")
+      .padding(.vertical, 4)
     }
     .frame(width: 460)
     .onAppear {
       isVisible = true
       synchronizeWeatherActivity()
+      focusCanonicalPlace()
     }
     .onDisappear {
       isVisible = false
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
     }
-    .onChange(of: scenePhase) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: applicationState.selectedInstantMode) { _, _ in
       synchronizeWeatherActivity()
     }
     .onChange(of: applicationState.selectedDate) { _, _ in
-      guard isVisible, scenePhase == .active else { return }
+      guard isVisible else { return }
       weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
     }
+    .onChange(of: applicationState.focusedPlace) { _, _ in focusCanonicalPlace() }
   }
 
   private var offsetModeBinding: Binding<OffsetMode> {
@@ -135,7 +156,9 @@ struct CompactClockSurface: View {
       weather: weather(for: entry),
       units: world.viewPreferences.units,
       isSelected: applicationState.focusedPlace?.source == .saved(entry.id),
+      focusBinding: $focusedEntryID,
       onSelect: { applicationState.focusSavedPlace(id: entry.id) },
+      onMoveFocus: { direction in moveFocus(from: entry.id, direction: direction) },
       onScrub: { _, _ in },
       onIncrement: { _, _ in }
     )
@@ -167,7 +190,7 @@ struct CompactClockSurface: View {
   }
 
   private func synchronizeWeatherActivity() {
-    guard isVisible, scenePhase == .active else {
+    guard isVisible else {
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
       return
     }
@@ -178,8 +201,23 @@ struct CompactClockSurface: View {
     )
   }
 
-  private func openExpandedWindow() {
-    NSApplication.shared.activate(ignoringOtherApps: true)
-    openWindow(id: "world")
+  private func focusCanonicalPlace() {
+    if
+      case .saved(let id) = applicationState.focusedPlace?.source,
+      compactEntries.contains(where: { $0.id == id })
+    {
+      focusedEntryID = id
+    } else if focusedEntryID == nil {
+      focusedEntryID = compactEntries.first?.id
+    }
+  }
+
+  private func moveFocus(from id: UUID, direction: Int) {
+    let ids = compactEntries.map(\.id)
+    guard let next = KeyboardPlaceNavigation.adjacentID(in: ids, from: id, direction: direction) else {
+      return
+    }
+    focusedEntryID = next
+    applicationState.focusSavedPlace(id: next)
   }
 }

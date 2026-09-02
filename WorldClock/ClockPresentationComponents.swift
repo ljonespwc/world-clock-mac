@@ -219,7 +219,9 @@ struct WorldEntryRow: View {
   let weather: WeatherPresentation
   let units: MeasurementUnits
   let isSelected: Bool
+  let focusBinding: FocusState<UUID?>.Binding
   let onSelect: () -> Void
+  let onMoveFocus: (Int) -> Void
   let onScrub: (Double, Date) -> Void
   let onIncrement: (Int, TimeTravelIncrement) -> Void
 
@@ -260,7 +262,7 @@ struct WorldEntryRow: View {
   private var expandedBody: some View {
     HStack(alignment: .center, spacing: 18) {
       placeColumn(expanded: true)
-        .frame(width: 145, alignment: .leading)
+        .frame(width: 180, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 2) {
         ClockTimeText(value: time, primarySize: 34, periodSize: 18)
@@ -305,8 +307,13 @@ struct WorldEntryRow: View {
     .contentShape(Rectangle())
     .onTapGesture(perform: onSelect)
     .focusable()
-    .onKeyPress(keys: [.return, .space]) { _ in
-      onSelect()
+    .focused(focusBinding, equals: entry.id)
+    .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { keyPress in
+      switch keyPress.key {
+      case .upArrow: onMoveFocus(-1)
+      case .downArrow: onMoveFocus(1)
+      default: onSelect()
+      }
       return .handled
     }
     .accessibilityElement(children: .contain)
@@ -352,11 +359,29 @@ struct WorldEntryRow: View {
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 11)
+    .background {
+      if isSelected {
+        MeridianPalette.solar.opacity(0.13)
+      }
+    }
+    .overlay(alignment: .leading) {
+      if isSelected {
+        Rectangle()
+          .fill(MeridianPalette.solar)
+          .frame(width: 3)
+          .accessibilityHidden(true)
+      }
+    }
     .contentShape(Rectangle())
     .onTapGesture(perform: onSelect)
     .focusable()
-    .onKeyPress(keys: [.return, .space]) { _ in
-      onSelect()
+    .focused(focusBinding, equals: entry.id)
+    .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { keyPress in
+      switch keyPress.key {
+      case .upArrow: onMoveFocus(-1)
+      case .downArrow: onMoveFocus(1)
+      default: onSelect()
+      }
       return .handled
     }
     .accessibilityElement(children: .ignore)
@@ -367,7 +392,7 @@ struct WorldEntryRow: View {
 
   private func placeColumn(expanded: Bool) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      HStack(spacing: 6) {
+      HStack(alignment: .center, spacing: 6) {
         Text(entry.displayName)
           .font(
             .system(
@@ -376,11 +401,14 @@ struct WorldEntryRow: View {
               design: .serif
             )
           )
+          .lineLimit(1)
+          .truncationMode(.tail)
 
         if entry.id == homeEntryID {
           Image(systemName: "house.fill")
-            .font(.system(size: expanded ? 10 : 8))
+            .font(.system(size: expanded ? 11 : 9, weight: .medium))
             .foregroundStyle(MeridianPalette.solar)
+            .frame(width: expanded ? 14 : 12, height: expanded ? 14 : 12)
             .accessibilityHidden(true)
         }
       }
@@ -389,6 +417,8 @@ struct WorldEntryRow: View {
         Text(entry.city)
           .font(expanded ? .caption : .footnote)
           .foregroundStyle(MeridianPalette.muted)
+          .lineLimit(1)
+          .truncationMode(.tail)
       }
     }
   }

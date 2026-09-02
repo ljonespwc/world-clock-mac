@@ -1,6 +1,12 @@
 import Combine
 import Foundation
 
+enum WeatherRetryState: Equatable {
+  case idle
+  case refreshing
+  case failed
+}
+
 @MainActor
 final class WeatherCoordinator: ObservableObject {
   private struct ConsumerRegistration {
@@ -10,6 +16,7 @@ final class WeatherCoordinator: ObservableObject {
 
   @Published private(set) var revision = 0
   @Published private(set) var attribution: WeatherAttributionInfo?
+  @Published private(set) var retryState: WeatherRetryState = .idle
 
   private let provider: any WeatherProviding
   private let persistence: WeatherCachePersistence
@@ -19,6 +26,8 @@ final class WeatherCoordinator: ObservableObject {
   private var consumers: [UUID: ConsumerRegistration] = [:]
   private var requests: [WeatherLocationKey: Task<Void, Never>] = [:]
   private var attributionTask: Task<Void, Never>?
+  private var retryKeys: Set<WeatherLocationKey> = []
+  private var retryHadFailure = false
 
   init(
     provider: any WeatherProviding = LiveWeatherProvider(),
@@ -69,8 +78,15 @@ final class WeatherCoordinator: ObservableObject {
   }
 
   func retryActive() {
+    guard retryState != .refreshing else { return }
+    let keys = activeKeys
+    guard !keys.isEmpty else { return }
+
+    retryState = .refreshing
+    retryKeys = keys
+    retryHadFailure = false
     ensureAttribution(force: true)
-    for key in activeKeys {
+    for key in keys {
       startRequest(for: WeatherLocation(coordinates: key.coordinates), force: true)
     }
   }
@@ -146,16 +162,32 @@ final class WeatherCoordinator: ObservableObject {
     failedAt: Date? = nil
   ) {
     requests[key] = nil
-    guard activeKeys.contains(key) else { return }
+    guard activeKeys.contains(key) else {
+      settleRetry(for: key, failed: false)
+      return
+    }
 
+    let requestFailed = failedAt != nil || (payload != nil && payload?.isValid != true)
     if let payload, payload.isValid {
       payloads[key] = payload
       failures[key] = nil
+      if retryState == .failed, activeKeys.allSatisfy({ failures[$0] == nil }) {
+        retryState = .idle
+      }
       persistCache()
-    } else if let failedAt {
-      failures[key] = failedAt
+    } else if requestFailed {
+      failures[key] = failedAt ?? nowProvider()
     }
+    settleRetry(for: key, failed: requestFailed)
     revision &+= 1
+  }
+
+  private func settleRetry(for key: WeatherLocationKey, failed: Bool) {
+    guard retryKeys.remove(key) != nil else { return }
+    retryHadFailure = retryHadFailure || failed
+    guard retryKeys.isEmpty else { return }
+    retryState = retryHadFailure ? .failed : .idle
+    retryHadFailure = false
   }
 
   private func ensureAttribution(force: Bool = false) {
@@ -184,6 +216,10 @@ final class WeatherCoordinator: ObservableObject {
     for (key, request) in requests where !active.contains(key) {
       request.cancel()
       requests[key] = nil
+      settleRetry(for: key, failed: false)
+    }
+    for key in Array(retryKeys) where !active.contains(key) && requests[key] == nil {
+      settleRetry(for: key, failed: false)
     }
   }
 

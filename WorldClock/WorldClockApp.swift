@@ -6,39 +6,109 @@ struct WorldClockApp: App {
   @NSApplicationDelegateAdaptor(MeridianAppDelegate.self) private var appDelegate
   @StateObject private var applicationState: ApplicationState
   @StateObject private var weatherCoordinator: WeatherCoordinator
-  @State private var isMenuBarExtraInserted = true
+  @StateObject private var interactionPreferences: NativeInteractionPreferences
+  @StateObject private var presentationCoordinator: NativePresentationCoordinator
+  @StateObject private var shortcutController: GlobalShortcutController
 
   init() {
+    let state: ApplicationState
+    let weather: WeatherCoordinator
     #if DEBUG
     if let review = WeatherReviewConfiguration(arguments: ProcessInfo.processInfo.arguments) {
-      _applicationState = StateObject(wrappedValue: review.applicationState)
-      _weatherCoordinator = StateObject(wrappedValue: review.weatherCoordinator)
-      return
+      state = review.applicationState
+      weather = review.weatherCoordinator
+    } else {
+      state = ApplicationState()
+      weather = WeatherCoordinator()
     }
+    #else
+    state = ApplicationState()
+    weather = WeatherCoordinator()
     #endif
-    _applicationState = StateObject(wrappedValue: ApplicationState())
-    _weatherCoordinator = StateObject(wrappedValue: WeatherCoordinator())
+
+    let preferences = NativeInteractionPreferences()
+    let presentation = NativePresentationCoordinator(
+      applicationState: state,
+      weatherCoordinator: weather,
+      preferences: preferences
+    )
+    let shortcuts = GlobalShortcutController(
+      preferences: preferences,
+      invocation: { [weak presentation] in presentation?.toggleCompactPanel() }
+    )
+    presentation.attachShortcutController(shortcuts)
+
+    _applicationState = StateObject(wrappedValue: state)
+    _weatherCoordinator = StateObject(wrappedValue: weather)
+    _interactionPreferences = StateObject(wrappedValue: preferences)
+    _presentationCoordinator = StateObject(wrappedValue: presentation)
+    _shortcutController = StateObject(wrappedValue: shortcuts)
   }
 
   var body: some Scene {
-    MenuBarExtra(
-      "Meridian",
-      systemImage: "globe.americas.fill",
-      isInserted: $isMenuBarExtraInserted
-    ) {
-      WorldSurfaceView(presentation: .menuBar)
+    Settings {
+      NativeInteractionSettingsView()
         .environmentObject(applicationState)
-        .environmentObject(weatherCoordinator)
+        .environmentObject(interactionPreferences)
+        .environmentObject(shortcutController)
+        .environmentObject(presentationCoordinator)
     }
-    .menuBarExtraStyle(.window)
+    .commands {
+      MeridianCommands(
+        applicationState: applicationState,
+        presentationCoordinator: presentationCoordinator
+      )
+    }
+  }
+}
 
-    Window("Meridian", id: "world") {
-      WorldSurfaceView(presentation: .window)
-        .environmentObject(applicationState)
-        .environmentObject(weatherCoordinator)
+private struct MeridianCommands: Commands {
+  @ObservedObject var applicationState: ApplicationState
+  let presentationCoordinator: NativePresentationCoordinator
+
+  var body: some Commands {
+    CommandGroup(after: .newItem) {
+      Button("Open Meridian") {
+        presentationCoordinator.showExpandedWindow()
+      }
+      .keyboardShortcut("o", modifiers: .command)
     }
-    .defaultSize(width: 1120, height: 820)
-    .windowResizability(.contentMinSize)
+
+    CommandGroup(replacing: .appSettings) {
+      Button("Settings…") {
+        presentationCoordinator.showSettings()
+      }
+      .keyboardShortcut(",", modifiers: .command)
+    }
+
+    CommandMenu("Navigate") {
+      Button("Search") {
+        presentationCoordinator.showSearch()
+      }
+      .keyboardShortcut("f", modifiers: .command)
+
+      Divider()
+
+      Button("Places") {
+        _ = applicationState.setWorldView(.list)
+        presentationCoordinator.showExpandedWindow()
+      }
+      .keyboardShortcut("1", modifiers: .command)
+
+      Button("Globe") {
+        _ = applicationState.setWorldView(.globe)
+        presentationCoordinator.showExpandedWindow()
+      }
+      .keyboardShortcut("2", modifiers: .command)
+
+      Divider()
+
+      Button("Return to Now") {
+        applicationState.returnToLive()
+      }
+      .keyboardShortcut("r", modifiers: .command)
+      .disabled(applicationState.selectedInstantMode == .live)
+    }
   }
 }
 

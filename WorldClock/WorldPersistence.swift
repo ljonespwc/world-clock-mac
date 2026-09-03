@@ -32,14 +32,12 @@ struct WorldPersistence {
 
   func restore() -> PersistedApplicationData {
     do {
-      guard
-        let data = try store.loadData(),
-        let restored = try? decoder.decode(PersistedApplicationData.self, from: data),
-        restored.isValid
-      else {
+      guard let data = try store.loadData() else { return repairWithSeed() }
+      guard let restored = try? decoder.decode(PersistedApplicationData.self, from: data) else {
         return repairWithSeed()
       }
-      return restored
+      if restored.isValid { return restored }
+      return repair(restored)
     } catch {
       return repairWithSeed()
     }
@@ -59,5 +57,32 @@ struct WorldPersistence {
   private func repairWithSeed() -> PersistedApplicationData {
     _ = save(.seed)
     return .seed
+  }
+
+  private func repair(_ snapshot: PersistedApplicationData) -> PersistedApplicationData {
+    guard snapshot.version == PersistedApplicationData.currentVersion else {
+      return repairWithSeed()
+    }
+
+    var seenIDs: Set<UUID> = []
+    var validWorlds = snapshot.worlds.filter { world in
+      world.isValid && seenIDs.insert(world.id).inserted
+    }
+    if !validWorlds.contains(where: { $0.id == PersistedApplicationData.personalWorldID }) {
+      validWorlds.insert(PersistedApplicationData.seed.worlds[0], at: 0)
+    }
+
+    let validIDs = Set(validWorlds.map(\.id))
+    let activeWorldID = validIDs.contains(snapshot.activeWorldID)
+      ? snapshot.activeWorldID
+      : PersistedApplicationData.personalWorldID
+    let repaired = PersistedApplicationData(
+      version: PersistedApplicationData.currentVersion,
+      worlds: validWorlds,
+      activeWorldID: activeWorldID
+    )
+    guard repaired.isValid else { return repairWithSeed() }
+    _ = save(repaired)
+    return repaired
   }
 }

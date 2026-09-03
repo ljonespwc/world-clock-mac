@@ -4,6 +4,7 @@ import SwiftUI
 struct CompactClockSurface: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @StateObject private var solarAlmanac = SolarAlmanacCache()
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
@@ -30,6 +31,35 @@ struct CompactClockSurface: View {
   }
 
   var body: some View {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        ScrollView(.vertical) { surfaceContent }
+      } else {
+        surfaceContent
+      }
+    }
+    .frame(width: 460)
+    .onAppear {
+      isVisible = true
+      synchronizeWeatherActivity()
+      focusCanonicalPlace()
+    }
+    .onDisappear {
+      isVisible = false
+      weatherCoordinator.deactivate(consumer: weatherConsumerID)
+    }
+    .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
+    .onChange(of: applicationState.selectedInstantMode) { _, _ in
+      synchronizeWeatherActivity()
+    }
+    .onChange(of: applicationState.selectedDate) { _, _ in
+      guard isVisible else { return }
+      weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
+    }
+    .onChange(of: applicationState.focusedPlace) { _, _ in focusCanonicalPlace() }
+  }
+
+  private var surfaceContent: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 10) {
         Menu {
@@ -128,6 +158,7 @@ struct CompactClockSurface: View {
           Label("Open Meridian", systemImage: "macwindow")
             .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
             .contentShape(Rectangle())
+            .fixedSize(horizontal: false, vertical: true)
         }
         .keyboardShortcut("o", modifiers: .command)
         .accessibilityHint("Opens the spacious standard window with this same World and instant")
@@ -136,6 +167,7 @@ struct CompactClockSurface: View {
           Label("Search", systemImage: "magnifyingglass")
             .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
             .contentShape(Rectangle())
+            .fixedSize(horizontal: false, vertical: true)
         }
         .keyboardShortcut("f", modifiers: .command)
         .accessibilityHint("Opens place search in the standard Meridian window")
@@ -144,6 +176,7 @@ struct CompactClockSurface: View {
           Label("Ambient", systemImage: "rectangle.inset.filled")
             .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
             .contentShape(Rectangle())
+            .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityHint("Opens the detachable full-screen-capable Ambient Display")
 
@@ -151,6 +184,7 @@ struct CompactClockSurface: View {
           Text("Settings…")
             .frame(maxWidth: .infinity, minHeight: 36, alignment: .trailing)
             .contentShape(Rectangle())
+            .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityHint("Opens Meridian settings")
       }
@@ -158,25 +192,6 @@ struct CompactClockSurface: View {
       .padding(.horizontal, 16)
       .padding(.vertical, 4)
     }
-    .frame(width: 460)
-    .onAppear {
-      isVisible = true
-      synchronizeWeatherActivity()
-      focusCanonicalPlace()
-    }
-    .onDisappear {
-      isVisible = false
-      weatherCoordinator.deactivate(consumer: weatherConsumerID)
-    }
-    .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
-    .onChange(of: applicationState.selectedInstantMode) { _, _ in
-      synchronizeWeatherActivity()
-    }
-    .onChange(of: applicationState.selectedDate) { _, _ in
-      guard isVisible else { return }
-      weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
-    }
-    .onChange(of: applicationState.focusedPlace) { _, _ in focusCanonicalPlace() }
   }
 
   private var offsetModeBinding: Binding<OffsetMode> {

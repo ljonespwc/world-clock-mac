@@ -19,6 +19,19 @@ struct WorldCardContent: Equatable, Sendable {
   var entries: [Entry]
   var hiddenEntryCount: Int
 
+  var accessibilitySummary: String {
+    var parts = ["World Card for \(worldName)", instant]
+    parts.append(contentsOf: entries.map { entry in
+      let city = entry.displayName == entry.city ? "" : ", \(entry.city)"
+      let home = entry.isHome ? ", home" : ""
+      return "\(entry.displayName)\(city)\(home), \(entry.time), \(entry.relativeDay), \(entry.daylightPhase.spokenName)"
+    })
+    if hiddenEntryCount > 0 {
+      parts.append("\(hiddenEntryCount) more \(hiddenEntryCount == 1 ? "place" : "places")")
+    }
+    return parts.joined(separator: ". ")
+  }
+
   init(world: World, selectedDate: Date) {
     worldName = world.name
     let homeTimeZone = world.homeEntry?.timeZone ?? TimeZone(secondsFromGMT: 0)!

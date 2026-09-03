@@ -13,31 +13,42 @@ struct WorldClockApp: App {
   init() {
     let state: ApplicationState
     let weather: WeatherCoordinator
+    let clockSurfaceReviewOverrides: ClockSurfaceReviewOverrides?
     #if DEBUG
     let ambientReview: AmbientReviewConfiguration?
     #endif
     #if DEBUG
     ambientReview = AmbientReviewConfiguration(arguments: ProcessInfo.processInfo.arguments)
+    let m10Review = M10ReviewConfiguration(arguments: ProcessInfo.processInfo.arguments)
     if let ambientReview {
       state = ambientReview.applicationState
       weather = ambientReview.weatherCoordinator
+      clockSurfaceReviewOverrides = nil
+    } else if let m10Review {
+      state = m10Review.applicationState
+      weather = m10Review.weatherCoordinator
+      clockSurfaceReviewOverrides = m10Review.clockSurfaceOverrides
     } else if let review = WeatherReviewConfiguration(arguments: ProcessInfo.processInfo.arguments) {
       state = review.applicationState
       weather = review.weatherCoordinator
+      clockSurfaceReviewOverrides = nil
     } else {
       state = ApplicationState()
       weather = WeatherCoordinator()
+      clockSurfaceReviewOverrides = nil
     }
     #else
     state = ApplicationState()
     weather = WeatherCoordinator()
+    clockSurfaceReviewOverrides = nil
     #endif
 
     let preferences = NativeInteractionPreferences()
     let presentation = NativePresentationCoordinator(
       applicationState: state,
       weatherCoordinator: weather,
-      preferences: preferences
+      preferences: preferences,
+      clockSurfaceReviewOverrides: clockSurfaceReviewOverrides
     )
     let shortcuts = GlobalShortcutController(
       preferences: preferences,

@@ -105,14 +105,11 @@ struct IntegratedGlobeView: View {
         HStack {
           Label("Drag to turn · Scroll to zoom", systemImage: "hand.draw")
           Spacer()
-          Label(
-            model.isInteracting || model.isAnimating ? "Rendering movement" : "Idle at rest",
-            systemImage: model.isInteracting || model.isAnimating ? "waveform.path" : "leaf"
-          )
         }
         .font(.caption.weight(.medium))
         .foregroundStyle(.white.opacity(0.72))
         .padding(16)
+        .accessibilityHidden(true)
       }
       .allowsHitTesting(false)
     }
@@ -178,6 +175,7 @@ struct IntegratedGlobeView: View {
           Circle()
             .fill(isFocusedPlaceInDaylight ? MeridianPalette.solar : MeridianPalette.dusk)
             .frame(width: 9, height: 9)
+            .accessibilityHidden(true)
           Text(isFocusedPlaceInDaylight ? "In daylight" : "Across the night")
           Text("·")
           Text(timeZone.abbreviation(for: applicationState.selectedDate) ?? focusedPlace.timeZoneIdentifier)

@@ -10,6 +10,32 @@ enum WeatherReviewScenario: String {
 }
 
 @MainActor
+struct M10ReviewConfiguration {
+  let applicationState: ApplicationState
+  let weatherCoordinator: WeatherCoordinator
+  let clockSurfaceOverrides: ClockSurfaceReviewOverrides
+
+  init?(arguments: [String]) {
+    guard
+      let index = arguments.firstIndex(of: "-MeridianM10Review"),
+      arguments.indices.contains(index + 1),
+      arguments[index + 1] == "accessibility"
+    else { return nil }
+
+    var weatherArguments = arguments
+    weatherArguments.append(contentsOf: ["-MeridianWeatherReview", "staleOffline"])
+    guard let weather = WeatherReviewConfiguration(arguments: weatherArguments) else { return nil }
+    applicationState = weather.applicationState
+    weatherCoordinator = weather.weatherCoordinator
+    clockSurfaceOverrides = ClockSurfaceReviewOverrides(
+      reduceMotion: true,
+      increasedContrast: true,
+      accessibilityText: true
+    )
+  }
+}
+
+@MainActor
 struct WeatherReviewConfiguration {
   let applicationState: ApplicationState
   let weatherCoordinator: WeatherCoordinator

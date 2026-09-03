@@ -62,6 +62,48 @@ final class WorldPersistenceTests: XCTestCase {
     XCTAssertEqual(WorldPersistence(store: store).restore(), .seed)
   }
 
+  func testPartiallyDamagedStorePreservesValidWorldsAndRepairsActiveWorld() throws {
+    let store = MemoryWorldDataStore()
+    var work = PersistedApplicationData.seed.worlds[0]
+    work.id = UUID(uuidString: "B2000000-0000-4000-8000-000000000001")!
+    work.name = "Work"
+    var damaged = work
+    damaged.id = UUID(uuidString: "B2000000-0000-4000-8000-000000000002")!
+    damaged.name = "Damaged"
+    damaged.entries[0].timeZoneIdentifier = "Mars/Olympus_Mons"
+    let snapshot = PersistedApplicationData(
+      version: PersistedApplicationData.currentVersion,
+      worlds: [PersistedApplicationData.seed.worlds[0], work, damaged],
+      activeWorldID: damaged.id
+    )
+    store.data = try JSONEncoder().encode(snapshot)
+
+    let restored = WorldPersistence(store: store).restore()
+
+    XCTAssertEqual(restored.worlds.map(\.name), ["My World", "Work"])
+    XCTAssertEqual(restored.activeWorldID, PersistedApplicationData.personalWorldID)
+    XCTAssertEqual(try JSONDecoder().decode(PersistedApplicationData.self, from: XCTUnwrap(store.data)), restored)
+  }
+
+  func testMissingPersonalWorldIsRecreatedWithoutDiscardingAValidWorld() throws {
+    let store = MemoryWorldDataStore()
+    var work = PersistedApplicationData.seed.worlds[0]
+    work.id = UUID(uuidString: "B2000000-0000-4000-8000-000000000003")!
+    work.name = "Work"
+    let snapshot = PersistedApplicationData(
+      version: PersistedApplicationData.currentVersion,
+      worlds: [work],
+      activeWorldID: work.id
+    )
+    store.data = try JSONEncoder().encode(snapshot)
+
+    let restored = WorldPersistence(store: store).restore()
+
+    XCTAssertEqual(restored.worlds.map(\.name), ["My World", "Work"])
+    XCTAssertEqual(restored.activeWorldID, work.id)
+    XCTAssertTrue(restored.isValid)
+  }
+
   @MainActor
   func testApplicationStateOwnsLiveClockUpdates() async throws {
     let selected = Date(timeIntervalSince1970: 0)

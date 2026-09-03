@@ -201,6 +201,48 @@ final class WeatherCacheTests: XCTestCase {
       WeatherCacheEnvelope.currentVersion
     )
   }
+
+  func testPartiallyInvalidCachePreservesValidRecordsAndRepairsStoredData() throws {
+    let store = MemoryWeatherCacheStore()
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let validRecord = WeatherCacheRecord(
+      location: WeatherLocation(coordinates: testCoordinates).key,
+      payload: weatherPayload(now: now)
+    )
+    let validPayload = weatherPayload(now: now)
+    let invalidRecord = WeatherCacheRecord(
+      location: WeatherLocation(coordinates: testCoordinates).key,
+      payload: CachedWeatherPayload(
+        current: WeatherReading(
+          date: now,
+          temperatureCelsius: 17,
+          conditionCode: "cloudy",
+          conditionDescription: "",
+          accessibilityDescription: "Cloudy",
+          symbolName: "cloud.fill"
+        ),
+        currentExpiresAt: validPayload.currentExpiresAt,
+        hourly: validPayload.hourly,
+        hourlyExpiresAt: validPayload.hourlyExpiresAt,
+        fetchedAt: validPayload.fetchedAt
+      )
+    )
+    store.data = try JSONEncoder().encode(
+      WeatherCacheEnvelope(
+        version: WeatherCacheEnvelope.currentVersion,
+        records: [invalidRecord, validRecord],
+        attribution: nil
+      )
+    )
+
+    let restored = WeatherCachePersistence(store: store).restore()
+
+    XCTAssertEqual(restored.records, [validRecord])
+    XCTAssertEqual(
+      try JSONDecoder().decode(WeatherCacheEnvelope.self, from: XCTUnwrap(store.data)),
+      restored
+    )
+  }
 }
 
 @MainActor

@@ -1,5 +1,22 @@
 import SwiftUI
 
+struct ClockSurfaceReviewOverrides: Equatable, Sendable {
+  var reduceMotion = false
+  var increasedContrast = false
+  var accessibilityText = false
+}
+
+private struct ClockSurfaceForcedIncreasedContrastKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  var clockSurfaceForcedIncreasedContrast: Bool {
+    get { self[ClockSurfaceForcedIncreasedContrastKey.self] }
+    set { self[ClockSurfaceForcedIncreasedContrastKey.self] = newValue }
+  }
+}
+
 struct WorldSurfaceView: View {
   enum Presentation {
     case menuBar
@@ -8,6 +25,7 @@ struct WorldSurfaceView: View {
 
   @EnvironmentObject private var applicationState: ApplicationState
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isManagingPlaces = false
   @State private var isSearching = false
   @State private var isManagingWorlds = false
@@ -19,6 +37,17 @@ struct WorldSurfaceView: View {
   let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
+  var reviewOverrides: ClockSurfaceReviewOverrides? = nil
+
+  private var effectiveReduceMotion: Bool {
+    reduceMotion || reviewOverrides?.reduceMotion == true
+  }
+  private var effectiveDynamicTypeSize: DynamicTypeSize {
+    reviewOverrides?.accessibilityText == true ? .accessibility2 : dynamicTypeSize
+  }
+  private var usesAccessibilityText: Bool {
+    effectiveDynamicTypeSize.isAccessibilitySize
+  }
 
   var body: some View {
     Group {
@@ -41,6 +70,11 @@ struct WorldSurfaceView: View {
     .foregroundStyle(MeridianPalette.ink)
     .tint(MeridianPalette.solar)
     .preferredColorScheme(.light)
+    .environment(
+      \.clockSurfaceForcedIncreasedContrast,
+      reviewOverrides?.increasedContrast == true
+    )
+    .environment(\.dynamicTypeSize, effectiveDynamicTypeSize)
     .onReceive(NotificationCenter.default.publisher(for: .meridianOpenSearch)) { _ in
       if presentation == .window {
         isSearching = true
@@ -81,7 +115,7 @@ struct WorldSurfaceView: View {
             .transition(surfaceTransition(insertingFrom: .leading, removingTo: .trailing))
         }
       }
-      .animation(reduceMotion ? nil : .easeInOut(duration: 0.38), value: selectedView)
+      .animation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.38), value: selectedView)
     }
     .frame(
       minWidth: 900,
@@ -101,31 +135,31 @@ struct WorldSurfaceView: View {
   }
 
   private var expandedToolbar: some View {
-    HStack(spacing: 18) {
-      worldMenu
-
-      Spacer(minLength: 12)
-
-      Picker("View", selection: viewBinding) {
-        Label("Places", systemImage: "list.bullet").tag(WorldView.list)
-        Label("Globe", systemImage: "globe.americas.fill").tag(WorldView.globe)
-      }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      .frame(width: 210)
-      .accessibilityLabel("Meridian view")
-      .background {
-        HStack(spacing: 0) {
-          Button("Places") { _ = applicationState.setWorldView(.list) }
-            .keyboardShortcut("1", modifiers: .command)
-          Button("Globe") { _ = applicationState.setWorldView(.globe) }
-            .keyboardShortcut("2", modifiers: .command)
+    Group {
+      if usesAccessibilityText {
+        VStack(spacing: 12) {
+          HStack(spacing: 18) {
+            worldMenu
+            Spacer(minLength: 12)
+            viewPicker
+          }
+          toolbarActions
         }
-        .frame(width: 0, height: 0)
-        .opacity(0)
-        .accessibilityHidden(true)
+      } else {
+        HStack(spacing: 18) {
+          worldMenu
+          Spacer(minLength: 12)
+          viewPicker
+          toolbarActions
+        }
       }
+    }
+    .padding(.horizontal, 42)
+    .padding(.vertical, 14)
+  }
 
+  private var toolbarActions: some View {
+    HStack(spacing: 18) {
       Button {
         isSearching = true
       } label: {
@@ -152,8 +186,28 @@ struct WorldSurfaceView: View {
       }
       .help("Open the detachable Ambient Display")
     }
-    .padding(.horizontal, 42)
-    .padding(.vertical, 14)
+  }
+
+  private var viewPicker: some View {
+    Picker("View", selection: viewBinding) {
+      Label("Places", systemImage: "list.bullet").tag(WorldView.list)
+      Label("Globe", systemImage: "globe.americas.fill").tag(WorldView.globe)
+    }
+    .pickerStyle(.segmented)
+    .labelsHidden()
+    .frame(width: 210)
+    .accessibilityLabel("Meridian view")
+    .background {
+      HStack(spacing: 0) {
+        Button("Places") { _ = applicationState.setWorldView(.list) }
+          .keyboardShortcut("1", modifiers: .command)
+        Button("Globe") { _ = applicationState.setWorldView(.globe) }
+          .keyboardShortcut("2", modifiers: .command)
+      }
+      .frame(width: 0, height: 0)
+      .opacity(0)
+      .accessibilityHidden(true)
+    }
   }
 
   private var worldMenu: some View {
@@ -193,7 +247,7 @@ struct WorldSurfaceView: View {
     Binding(
       get: { selectedView },
       set: { newValue in
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.38)) {
+        withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.38)) {
           _ = applicationState.setWorldView(newValue)
         }
       }
@@ -203,7 +257,7 @@ struct WorldSurfaceView: View {
   private func surfaceTransition(insertingFrom insertion: Edge, removingTo removal: Edge)
     -> AnyTransition
   {
-    guard !reduceMotion else { return .opacity }
+    guard !effectiveReduceMotion else { return .opacity }
     return .asymmetric(
       insertion: .move(edge: insertion).combined(with: .opacity),
       removal: .move(edge: removal).combined(with: .opacity)

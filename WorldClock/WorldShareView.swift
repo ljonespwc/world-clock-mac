@@ -38,6 +38,7 @@ struct WorldShareView: View {
             .aspectRatio(contentMode: .fit)
             .shadow(color: .black.opacity(0.14), radius: 18, y: 7)
             .padding(30)
+            .accessibilityLabel(cardContent.accessibilitySummary)
         } else if let errorMessage {
           ContentUnavailableView(
             "Couldn’t prepare this World",

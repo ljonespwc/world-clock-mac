@@ -282,6 +282,7 @@ struct GlobePlaceMarker: View {
       "\(place.name), \(place.city), \(isDaylight ? "in daylight" : "in darkness")\(place.isHome ? ", home" : "")"
     )
     .accessibilityHint("Select to focus the globe and local details")
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 
   private var markerDot: some View {

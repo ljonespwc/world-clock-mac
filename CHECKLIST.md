@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current milestone:** M10 — Accessibility, offline behaviour, and quality (not begun)
+**Current milestone:** M11 — App Store release candidate (next; not begun)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -33,6 +33,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M7.1 globe marker and background study accepted after Lance selected deep ink blue-charcoal, accepted the corrected marker geometry and restrained home halo, and Hooli closeout verification passed.
 - [x] M8 Ambient Display accepted after Lance selected the cinematic Sun and Moon, approved the refined day placement, and Hooli closeout verification passed.
 - [x] M9 Worlds and sharing-led distribution accepted after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification.
+- [x] M10 accessibility, offline behaviour, and quality accepted after automated and native verification plus Lance's physical-keyboard, practical VoiceOver, and sleep/wake review.
 
 ## Milestone definition of done
 
@@ -244,7 +245,7 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 ## M9 — Worlds and sharing-led distribution
 
-**Status:** Accepted and complete after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification. See [`docs/m9-review.md`](docs/m9-review.md). Clean App Store installation remains an M11 distribution check. M10 is next and has not begun.
+**Status:** Accepted and complete after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification. See [`docs/m9-review.md`](docs/m9-review.md). Clean App Store installation remains an M11 distribution check. M10 is also accepted and complete; M11 is next and has not begun.
 
 **Purpose:** Turn a personal clock into a meaningful, portable view of a family or team without adding collaboration infrastructure.
 
@@ -266,17 +267,19 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 ## M10 — Accessibility, offline behaviour, and quality
 
+**Status:** Accepted and complete after focused and complete automated verification, native Screen Sharing inspection, and Lance's hands-on physical-keyboard, practical VoiceOver, and sleep/wake review. See [`docs/m10-review.md`](docs/m10-review.md). M11 is next and has not begun.
+
 **Purpose:** Meet the version 1.0 quality bar under real constraints.
 
 **User stories covered:** US-21, US-23, US-24
 
-- [ ] Complete VoiceOver names, values, actions, rotor order, and focus behaviour.
-- [ ] Verify larger text, higher contrast, Reduce Motion, locale, temperature units, and 12/24-hour settings.
-- [ ] Verify saved time, date, daylight, persistence, and globe interaction with the network disabled.
-- [ ] Profile panel-open, panel-closed, globe-manipulation, and ambient idle CPU, GPU, memory, energy, and network use.
-- [ ] Verify time correctness through representative daylight-saving transitions and date boundaries.
-- [ ] Test first run, relaunch, sleep/wake, display changes, timezone changes, and damaged or missing cached weather.
-- [ ] Remove generic placeholder UI, accidental debug affordances, and unfinished states.
+- [x] Complete VoiceOver names, values, actions, rotor order, and focus behaviour.
+- [x] Verify larger text, higher contrast, Reduce Motion, locale, temperature units, and 12/24-hour settings.
+- [x] Verify saved time, date, daylight, persistence, and globe interaction with the network disabled.
+- [x] Profile panel-open, panel-closed, globe-manipulation, and ambient idle CPU, GPU, memory, energy, and network use.
+- [x] Verify time correctness through representative daylight-saving transitions and date boundaries.
+- [x] Test first run, relaunch, sleep/wake, display changes, timezone changes, and damaged or missing cached weather.
+- [x] Remove generic placeholder UI, accidental debug affordances, and unfinished states.
 
 **Acceptance gate:** The complete app remains understandable, attractive, correct, and responsive across accessibility settings, offline use, and ordinary Mac lifecycle changes.
 
@@ -306,7 +309,8 @@ These open decisions should be resolved only when their milestone gives us real 
 - [x] **During M7.1:** Choose the interactive globe background and home-marker treatment from native coded comparisons while leaving the accepted atmosphere unchanged. Lance selected deep ink blue-charcoal and accepted the restrained home halo on 2026-09-02.
 - [x] **Before M8 completion:** Use one adaptive day–twilight–night visual system for 1.0 rather than a theme picker.
 - [x] **Before M9 completion:** Use provisional `.meridianworld` snapshots for M9. Every import is an independent duplicate; collisions receive names such as `Toyo (2)`. Final public UTI and extension presentation remain an M11 release decision.
-- [ ] **Before M10 completion:** Decide whether greetings and sharing the selected instant separately from a World earn 1.0 scope.
+- [x] **Before M10 completion:** Multilingual or local greetings do not earn version 1.0 scope. Reconsider them after launch only if there is evidence that they materially improve the product.
+- [x] **Before M10 completion:** Sharing the selected instant separately from a World does not earn version 1.0 scope. Version 1.0 sharing remains the World Card plus the independent `.meridianworld` snapshot.
 - [ ] **Before M11:** Finalize the product name and icon concept.
 
 ## Explicit non-goals for version 1.0
@@ -315,4 +319,4 @@ Do not add calendar access, events, meetings, availability scoring, AI features,
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m9-review.md`, and the accepted implementation before changing anything. Confirm M9 is accepted, committed, pushed, and synchronized across the personal-Mac and Hooli checkouts, then inspect live Git state. Begin only M10 — Accessibility, offline behaviour, and quality after Lance explicitly authorizes it. Preserve the single canonical `ApplicationState`, selected instant, active World, weather coordinator, accepted clock surfaces, living globe, Ambient Display, and local snapshot-sharing boundary. Work only through M10's listed accessibility, offline, performance, correctness, lifecycle, and unfinished-state checks. Stop at M10's acceptance gate without committing, pushing, marking M10 accepted, beginning M11, or changing App Store distribution state.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m9-review.md`, `docs/m10-review.md`, and the accepted implementation before changing anything. M1 through M10 are accepted and complete. M11 — App Store release candidate — is the single next milestone and has not begun. Preserve the single canonical `ApplicationState`, selected instant, active World, weather coordinator, accepted clock surfaces, living globe, Ambient Display, local snapshot-sharing boundary, and M10 accessibility/offline corrections. Do not begin M11, change product identity or signing/distribution state, commit, or push without Lance's separate authorization.

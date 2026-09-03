@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HomeClockView: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let entry: WorldEntry
   let selectedDate: Date
   let clockFormat: ClockFormat
@@ -33,8 +34,31 @@ struct HomeClockView: View {
   }
 
   private var expandedBody: some View {
-    HStack(alignment: .bottom, spacing: 48) {
-      VStack(alignment: .leading, spacing: 4) {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 24) {
+          homeIdentity
+          homeSupportingDetails
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+      } else {
+        HStack(alignment: .bottom, spacing: 48) {
+          homeIdentity
+          Spacer(minLength: 20)
+          homeSupportingDetails
+        }
+      }
+    }
+    .padding(.horizontal, 42)
+    .padding(.vertical, 24)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
+    )
+  }
+
+  private var homeIdentity: some View {
+    VStack(alignment: .leading, spacing: 4) {
         Text(
           instantMode == .live ? "Now in \(entry.displayName)" : "Forecast at a shared moment"
         )
@@ -52,7 +76,11 @@ struct HomeClockView: View {
             .foregroundStyle(MeridianPalette.muted)
         }
 
-        ClockTimeText(value: time, primarySize: 84, periodSize: 42)
+        ClockTimeText(
+          value: time,
+          primarySize: dynamicTypeSize.isAccessibilitySize ? 96 : 84,
+          periodSize: dynamicTypeSize.isAccessibilitySize ? 48 : 42
+        )
 
         if instantMode == .live {
           Text(fullDate)
@@ -69,11 +97,11 @@ struct HomeClockView: View {
               .foregroundStyle(MeridianPalette.dusk)
           }
         }
-      }
+    }
+  }
 
-      Spacer(minLength: 20)
-
-      VStack(alignment: .trailing, spacing: 18) {
+  private var homeSupportingDetails: some View {
+    VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 18) {
         if instantMode == .exploring {
           Button("Return to Now", action: onReturnToNow)
             .buttonStyle(.borderedProminent)
@@ -89,15 +117,8 @@ struct HomeClockView: View {
 
         HomeSolarSummary(snapshot: solarSnapshot, timeZone: timeZone)
           .frame(minWidth: 190, alignment: .leading)
-      }
-      .padding(.bottom, 8)
     }
-    .padding(.horizontal, 42)
-    .padding(.vertical, 24)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
-    )
+    .padding(.bottom, 8)
   }
 
   private var compactBody: some View {
@@ -118,7 +139,11 @@ struct HomeClockView: View {
           .foregroundStyle(MeridianPalette.dusk)
       }
 
-      ClockTimeText(value: time, primarySize: 58, periodSize: 29)
+      ClockTimeText(
+        value: time,
+        primarySize: dynamicTypeSize.isAccessibilitySize ? 68 : 58,
+        periodSize: dynamicTypeSize.isAccessibilitySize ? 34 : 29
+      )
 
       HStack(spacing: 5) {
         Text(entry.displayName)
@@ -208,6 +233,9 @@ struct HomeSolarSummary: View {
 }
 
 struct WorldEntryRow: View {
+  @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.clockSurfaceForcedIncreasedContrast) private var forcedIncreasedContrast
   let entry: WorldEntry
   let homeEntryID: UUID
   let selectedDate: Date
@@ -224,6 +252,10 @@ struct WorldEntryRow: View {
   let onMoveFocus: (Int) -> Void
   let onScrub: (Double, Date) -> Void
   let onIncrement: (Int, TimeTravelIncrement) -> Void
+
+  private var usesIncreasedContrast: Bool {
+    colorSchemeContrast == .increased || forcedIncreasedContrast
+  }
 
   private var timeZone: TimeZone {
     entry.timeZone ?? TimeZone(secondsFromGMT: 0)!
@@ -260,6 +292,70 @@ struct WorldEntryRow: View {
   }
 
   private var expandedBody: some View {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 14) {
+          HStack(alignment: .firstTextBaseline, spacing: 16) {
+            placeColumn(expanded: true)
+            Spacer(minLength: 12)
+            ClockTimeText(value: time, primarySize: 40, periodSize: 21)
+          }
+          Text("\(date) · \(relativeDay.label) · \(offset)")
+            .font(.title3.weight(.medium))
+          WeatherReadout(presentation: weather, units: units, style: .expanded)
+          DaylightLane(
+            snapshot: solarSnapshot,
+            selectedDate: selectedDate,
+            timeZone: timeZone,
+            clockFormat: clockFormat,
+            style: .expanded,
+            onScrub: onScrub,
+            onIncrement: onIncrement
+          )
+        }
+      } else {
+        standardExpandedBody
+      }
+    }
+    .padding(.horizontal, 42)
+    .padding(.vertical, 13)
+    .background {
+      ZStack {
+        WeatherAtmosphericWash(presentation: weather)
+        if isSelected {
+          MeridianPalette.solar.opacity(usesIncreasedContrast ? 0.18 : 0.09)
+        }
+      }
+    }
+    .overlay {
+      if isSelected {
+        Rectangle()
+          .stroke(
+            MeridianPalette.ink.opacity(usesIncreasedContrast ? 0.72 : 0.22),
+            lineWidth: usesIncreasedContrast ? 2 : 1
+          )
+          .allowsHitTesting(false)
+      }
+    }
+    .contentShape(Rectangle())
+    .onTapGesture(perform: onSelect)
+    .focusable()
+    .focused(focusBinding, equals: entry.id)
+    .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { keyPress in
+      switch keyPress.key {
+      case .upArrow: onMoveFocus(-1)
+      case .downArrow: onMoveFocus(1)
+      default: onSelect()
+      }
+      return .handled
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(accessibilityLabel)
+    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    .accessibilityAction { onSelect() }
+  }
+
+  private var standardExpandedBody: some View {
     HStack(alignment: .center, spacing: 18) {
       placeColumn(expanded: true)
         .frame(width: 180, alignment: .leading)
@@ -296,12 +392,29 @@ struct WorldEntryRow: View {
       )
       .frame(maxWidth: .infinity)
     }
-    .padding(.horizontal, 42)
-    .padding(.vertical, 13)
-    .background { WeatherAtmosphericWash(presentation: weather) }
-    .overlay {
+  }
+
+  private var compactBody: some View {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        accessibilityCompactBody
+      } else {
+        standardCompactBody
+      }
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 11)
+    .background {
       if isSelected {
-        MeridianPalette.solar.opacity(0.09).allowsHitTesting(false)
+        MeridianPalette.solar.opacity(usesIncreasedContrast ? 0.24 : 0.13)
+      }
+    }
+    .overlay(alignment: .leading) {
+      if isSelected {
+        Rectangle()
+          .fill(usesIncreasedContrast ? MeridianPalette.ink : MeridianPalette.solar)
+          .frame(width: usesIncreasedContrast ? 5 : 3)
+          .accessibilityHidden(true)
       }
     }
     .contentShape(Rectangle())
@@ -316,13 +429,13 @@ struct WorldEntryRow: View {
       }
       return .handled
     }
-    .accessibilityElement(children: .contain)
+    .accessibilityElement(children: .ignore)
     .accessibilityLabel(accessibilityLabel)
-    .accessibilityAddTraits(.isButton)
+    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     .accessibilityAction { onSelect() }
   }
 
-  private var compactBody: some View {
+  private var standardCompactBody: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: 9) {
         placeColumn(expanded: false)
@@ -357,37 +470,26 @@ struct WorldEntryRow: View {
         style: .compact
       )
     }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 11)
-    .background {
-      if isSelected {
-        MeridianPalette.solar.opacity(0.13)
+  }
+
+  private var accessibilityCompactBody: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .firstTextBaseline, spacing: 12) {
+        placeColumn(expanded: false)
+        Spacer(minLength: 8)
+        ClockTimeText(value: time, primarySize: 30, periodSize: 16)
       }
+      Text("\(relativeDay.label) · \(offset) · \(date)")
+        .font(.headline.weight(.medium))
+      WeatherReadout(presentation: weather, units: units, style: .compact)
+      DaylightLane(
+        snapshot: solarSnapshot,
+        selectedDate: selectedDate,
+        timeZone: timeZone,
+        clockFormat: clockFormat,
+        style: .compact
+      )
     }
-    .overlay(alignment: .leading) {
-      if isSelected {
-        Rectangle()
-          .fill(MeridianPalette.solar)
-          .frame(width: 3)
-          .accessibilityHidden(true)
-      }
-    }
-    .contentShape(Rectangle())
-    .onTapGesture(perform: onSelect)
-    .focusable()
-    .focused(focusBinding, equals: entry.id)
-    .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { keyPress in
-      switch keyPress.key {
-      case .upArrow: onMoveFocus(-1)
-      case .downArrow: onMoveFocus(1)
-      default: onSelect()
-      }
-      return .handled
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(accessibilityLabel)
-    .accessibilityAddTraits(.isButton)
-    .accessibilityAction { onSelect() }
   }
 
   private func placeColumn(expanded: Bool) -> some View {
@@ -440,10 +542,16 @@ struct ClockTimeText: View {
   let periodSize: CGFloat
 
   private var pieces: (clock: String, period: String?) {
-    let parts = value.split(separator: " ")
+    Self.pieces(for: value)
+  }
+
+  nonisolated static func pieces(for value: String) -> (clock: String, period: String?) {
+    let parts = value.split(whereSeparator: { $0.isWhitespace })
     guard let last = parts.last else { return (value, nil) }
-    let period = String(last).uppercased()
-    guard period == "AM" || period == "PM" else { return (value, nil) }
+    let period = String(last)
+    guard parts.count > 1,
+      !period.unicodeScalars.contains(where: CharacterSet.decimalDigits.contains)
+    else { return (value, nil) }
     return (parts.dropLast().joined(separator: " "), period)
   }
 

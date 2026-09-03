@@ -223,6 +223,20 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(first.entries[3].relativeDay, "Tomorrow")
   }
 
+  func testWorldCardAccessibilitySummaryNamesMeaningfulPreviewContent() throws {
+    var world = PersistedApplicationData.seed.worlds[0]
+    world.entries[2].personLabel = "Mum"
+    let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-02T07:30:00Z"))
+
+    let summary = WorldCardContent(world: world, selectedDate: instant).accessibilitySummary
+
+    XCTAssertTrue(summary.contains("World Card for My World"))
+    XCTAssertTrue(summary.contains("Vancouver, home"))
+    XCTAssertTrue(summary.contains("Mum, London"))
+    XCTAssertTrue(summary.contains("Today") || summary.contains("Tomorrow") || summary.contains("Yesterday"))
+    XCTAssertTrue(summary.contains("Daylight") || summary.contains("Night") || summary.contains("Civil twilight"))
+  }
+
   @MainActor
   func testWorldCardRendersAtNativePixelSize() throws {
     let content = WorldCardContent(

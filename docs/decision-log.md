@@ -184,3 +184,17 @@ Durable decisions for the product and its development environment. The product b
 - Lance accepted M9 after an ordinary Slack message showed the World Card correctly, both attachments arrived, the downloaded `.meridianworld` document opened in Meridian, the exact preview was understood, and import created a collision-safe numbered independent copy without overwriting the original. Clean installation through the finished Mac App Store listing remains an M11 distribution check.
 - The import confirmation button uses the direct action label **Import World**. The surrounding preview explains that the result is an independent local copy; that implementation detail does not belong in the button label.
 - M9 closes with 12 focused tests, 120 complete tests, a clean unsigned universal warnings-as-errors Release build, and byte-identical personal-Mac and Hooli source. M10 is next and has not begun.
+
+## 2026-09-02 — M10 version 1.0 scope decisions
+
+- Multilingual or local greetings do not earn version 1.0 scope. Reconsider them after launch only if there is evidence that they materially improve the product.
+- Sharing the selected instant separately from a World does not earn version 1.0 scope. Version 1.0 sharing remains the World Card plus the independent `.meridianworld` snapshot.
+
+## 2026-09-02 — M10 accessibility, offline behaviour, and quality closeout
+
+- Partially damaged current-version persistence is repaired in place so valid Worlds survive; malformed or unsupported envelopes still fall back safely.
+- Selected rows and globe markers expose selected accessibility state, core clock layouts reflow at accessibility sizes, increased contrast does not rely on colour alone, World Card previews have a meaningful summary, and locale-safe time parsing remains a pure nonisolated helper.
+- M10 closes with 38 focused and 127 complete passing tests, a clean unsigned universal warnings-as-errors Release build for `x86_64 arm64`, and settled resource checks across the compact panel, Places, Globe, Ambient, and weather-cache reuse states.
+- Lance's physical-keyboard review passed after macOS Keyboard Navigation was enabled; Tab and Shift-Tab then reached all compact-panel controls, and row arrows and shortcuts worked. Practical VoiceOver and physical sleep/wake checks also passed.
+- A physical secondary-display check was unavailable and explicitly accepted on deterministic negative-origin selection, restoration, disconnection, and clamping coverage. A forced network outage, temporary timezone mutation, and repeat signed WeatherKit proof were not required for M10 acceptance because their deterministic coverage and earlier signed-service evidence remain intact.
+- M10 is accepted and complete. M11 App Store release-candidate work is next and has not begun.

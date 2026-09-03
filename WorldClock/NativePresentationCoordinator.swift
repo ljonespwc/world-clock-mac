@@ -15,6 +15,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private let applicationState: ApplicationState
   private let weatherCoordinator: WeatherCoordinator
   private let preferences: NativeInteractionPreferences
+  private let clockSurfaceReviewOverrides: ClockSurfaceReviewOverrides?
   private weak var shortcutController: GlobalShortcutController?
 
   private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -35,11 +36,13 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   init(
     applicationState: ApplicationState,
     weatherCoordinator: WeatherCoordinator,
-    preferences: NativeInteractionPreferences
+    preferences: NativeInteractionPreferences,
+    clockSurfaceReviewOverrides: ClockSurfaceReviewOverrides? = nil
   ) {
     self.applicationState = applicationState
     self.weatherCoordinator = weatherCoordinator
     self.preferences = preferences
+    self.clockSurfaceReviewOverrides = clockSurfaceReviewOverrides
     super.init()
     configureStatusItem()
     observeMenuBarLabel()
@@ -280,7 +283,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       onOpenExpanded: { [weak self] in self?.showExpandedWindow() },
       onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
-      onSearch: { [weak self] in self?.showSearch() }
+      onSearch: { [weak self] in self?.showSearch() },
+      reviewOverrides: clockSurfaceReviewOverrides
     )
     .environmentObject(applicationState)
     .environmentObject(weatherCoordinator)
@@ -338,7 +342,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       onOpenExpanded: {},
       onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
-      onSearch: { [weak self] in self?.showSearch() }
+      onSearch: { [weak self] in self?.showSearch() },
+      reviewOverrides: clockSurfaceReviewOverrides
     )
     .environmentObject(applicationState)
     .environmentObject(weatherCoordinator)

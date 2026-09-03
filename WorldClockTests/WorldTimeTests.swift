@@ -137,6 +137,70 @@ final class WorldTimeTests: XCTestCase {
     )
   }
 
+  func testExplicitTwelveAndTwentyFourHourFormats() throws {
+    let instant = try date("2026-09-02T13:05:00Z")
+    let utc = try XCTUnwrap(TimeZone(identifier: "UTC"))
+    let locale = Locale(identifier: "en_US")
+
+    let twelve = WorldTime.timeString(
+      at: instant,
+      in: utc,
+      clockFormat: .twelveHour,
+      locale: locale
+    )
+    let twentyFour = WorldTime.timeString(
+      at: instant,
+      in: utc,
+      clockFormat: .twentyFourHour,
+      locale: locale
+    )
+
+    XCTAssertEqual(twelve, "1:05 PM")
+    XCTAssertEqual(twentyFour, "13:05")
+  }
+
+  func testArabicLocaleUsesLocalizedStructureAndPeriodSplitting() throws {
+    let instant = try date("2026-09-02T13:05:00Z")
+    let utc = try XCTUnwrap(TimeZone(identifier: "UTC"))
+    let arabic = Locale(identifier: "ar_EG")
+
+    let localizedTime = WorldTime.timeString(
+      at: instant,
+      in: utc,
+      clockFormat: .system,
+      locale: arabic
+    )
+    let localizedDate = WorldTime.fullDateString(at: instant, in: utc, locale: arabic)
+    let pieces = ClockTimeText.pieces(for: "١:٠٥ م")
+
+    XCTAssertFalse(localizedTime.isEmpty)
+    XCTAssertFalse(localizedDate.isEmpty)
+    XCTAssertNotEqual(localizedDate, WorldTime.fullDateString(
+      at: instant,
+      in: utc,
+      locale: Locale(identifier: "en_CA")
+    ))
+    XCTAssertEqual(pieces.clock, "١:٠٥")
+    XCTAssertEqual(pieces.period, "م")
+    XCTAssertEqual(ClockTimeText.pieces(for: "١:٠٥\u{202F}م").period, "م")
+    XCTAssertNil(ClockTimeText.pieces(for: "13:05").period)
+  }
+
+  func testSydneySpringForwardAndTokyoNonDSTOffsets() throws {
+    let sydney = try XCTUnwrap(TimeZone(identifier: "Australia/Sydney"))
+    let tokyo = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
+    let before = try date("2026-10-03T15:59:00Z")
+    let after = try date("2026-10-03T16:00:00Z")
+
+    XCTAssertEqual(WorldTime.localComponents(at: before, in: sydney).hour, 1)
+    XCTAssertEqual(WorldTime.localComponents(at: after, in: sydney).hour, 3)
+    XCTAssertEqual(sydney.secondsFromGMT(for: before), 10 * 3_600)
+    XCTAssertEqual(sydney.secondsFromGMT(for: after), 11 * 3_600)
+
+    XCTAssertEqual(tokyo.secondsFromGMT(for: try date("2026-01-15T12:00:00Z")), 9 * 3_600)
+    XCTAssertEqual(tokyo.secondsFromGMT(for: try date("2026-07-15T12:00:00Z")), 9 * 3_600)
+  }
+
   private func date(_ value: String) throws -> Date {
     try XCTUnwrap(ISO8601DateFormatter().date(from: value))
   }

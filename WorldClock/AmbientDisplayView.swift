@@ -168,8 +168,8 @@ struct AmbientDisplayView: View {
       }
 
     case .compact:
-      ScrollView {
-        compactStack(
+      if layout.usesHorizontalRemotePlaces {
+        wideCompactStack(
           home: home,
           solar: solar,
           phase: phase,
@@ -177,6 +177,57 @@ struct AmbientDisplayView: View {
           layout: layout,
           remoteEntries: remoteEntries
         )
+      } else {
+        ScrollView {
+          compactStack(
+            home: home,
+            solar: solar,
+            phase: phase,
+            palette: palette,
+            layout: layout,
+            remoteEntries: remoteEntries
+          )
+        }
+      }
+    }
+  }
+
+  private func wideCompactStack(
+    home: WorldEntry,
+    solar: SolarAlmanacSnapshot,
+    phase: AmbientDaylightPhase,
+    palette: AmbientPalette,
+    layout: AmbientLayoutDecision,
+    remoteEntries: [WorldEntry]
+  ) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .center, spacing: 30) {
+        homeReading(home, solar: solar, phase: phase, palette: palette, layout: layout)
+          .frame(minWidth: 340, maxWidth: 510, alignment: .leading)
+
+        Divider()
+          .overlay(palette.faint)
+
+        ForEach(remoteEntries) { entry in
+          remoteReading(entry, palette: palette, compact: true)
+            .frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+        }
+      }
+      .frame(maxWidth: .infinity)
+
+      ScrollView(.horizontal) {
+        HStack(alignment: .center, spacing: 34) {
+          homeReading(home, solar: solar, phase: phase, palette: palette, layout: layout)
+            .frame(width: 440, alignment: .leading)
+
+          Divider()
+            .overlay(palette.faint)
+
+          ForEach(remoteEntries) { entry in
+            remoteReading(entry, palette: palette, compact: true)
+              .frame(width: 220, alignment: .leading)
+          }
+        }
       }
     }
   }
@@ -206,10 +257,19 @@ struct AmbientDisplayView: View {
     layout: AmbientLayoutDecision
   ) -> some View {
     let weather = weather(for: entry)
+    let identity = AmbientHomeIdentity.resolve(
+      entry: entry,
+      date: WorldTime.fullDateString(at: selectedDate, in: homeTimeZone)
+    )
     let timeSize: CGFloat = switch layout.kind {
     case .panorama: usesAccessibilityText ? 220 : 280
     case .landscape: usesAccessibilityText ? 200 : 164
     case .compact: usesAccessibilityText ? 140 : 122
+    }
+    let periodSize: CGFloat = switch layout.kind {
+    case .panorama: usesAccessibilityText ? 74 : 88
+    case .landscape: usesAccessibilityText ? 68 : 54
+    case .compact: usesAccessibilityText ? 48 : 42
     }
     let distance = TimeTravel.distanceDescription(
       from: applicationState.currentDate,
@@ -219,31 +279,44 @@ struct AmbientDisplayView: View {
     return VStack(alignment: .leading, spacing: layout.kind == .compact ? 10 : 14) {
       if applicationState.selectedInstantMode == .exploring {
         Label("Exploring · \(distance)", systemImage: "clock.arrow.2.circlepath")
-          .font(.headline.weight(.semibold))
+          .font(.system(size: 15, weight: .medium))
+          .textCase(.uppercase)
+          .tracking(1.2)
           .foregroundStyle(palette.accent)
       }
 
-      Text(WorldTime.timeString(
-        at: selectedDate,
-        in: homeTimeZone,
-        clockFormat: world.viewPreferences.clockFormat
-      ))
-      .font(.system(size: timeSize, weight: .ultraLight, design: .serif))
-      .monospacedDigit()
-      .tracking(-3)
-      .lineLimit(1)
-      .minimumScaleFactor(0.56)
-      .accessibilityHidden(true)
+      ClockTimeText(
+        value: WorldTime.timeString(
+          at: selectedDate,
+          in: homeTimeZone,
+          clockFormat: world.viewPreferences.clockFormat
+        ),
+        primarySize: timeSize,
+        periodSize: periodSize,
+        customFontName: MeridianVisualStyle.clockFontName,
+        periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+        design: .default,
+        weight: .light
+      )
+        .tracking(-1.2)
+        .lineLimit(1)
+        .minimumScaleFactor(0.56)
+        .accessibilityHidden(true)
 
-      Text(entry.displayName.uppercased())
-        .font(.system(size: layout.kind == .panorama ? 52 : 32, weight: .regular, design: .serif))
-        .tracking(layout.kind == .panorama ? 9 : 5)
+      Text(identity.primary.uppercased())
+        .font(.system(size: layout.kind == .panorama ? 38 : 28, weight: .medium))
+        .tracking(layout.kind == .panorama ? 4.6 : 3.2)
         .lineLimit(1)
         .minimumScaleFactor(0.65)
         .accessibilityHidden(true)
 
-      Text(WorldTime.fullDateString(at: selectedDate, in: homeTimeZone))
-        .font(usesAccessibilityText ? .largeTitle : (layout.kind == .panorama ? .title : .title2))
+      Text(identity.secondary.uppercased())
+        .font(
+          .system(
+            size: usesAccessibilityText ? 28 : (layout.kind == .panorama ? 22 : 18),
+            weight: .regular
+          )
+        )
         .foregroundStyle(palette.secondary)
         .accessibilityHidden(true)
 
@@ -261,7 +334,8 @@ struct AmbientDisplayView: View {
             AmbientSolarCopy.visibleDescription(
               phase: phase,
               snapshot: solar,
-              timeZone: homeTimeZone
+              timeZone: homeTimeZone,
+              clockFormat: world.viewPreferences.clockFormat
             ),
             symbol: phase == .day ? "sun.max" : (phase == .twilight ? "sun.horizon" : "moon.stars"),
             palette: palette
@@ -281,7 +355,8 @@ struct AmbientDisplayView: View {
             AmbientSolarCopy.visibleDescription(
               phase: phase,
               snapshot: solar,
-              timeZone: homeTimeZone
+              timeZone: homeTimeZone,
+              clockFormat: world.viewPreferences.clockFormat
             ),
             symbol: phase == .day ? "sun.max" : (phase == .twilight ? "sun.horizon" : "moon.stars"),
             palette: palette
@@ -324,37 +399,105 @@ struct AmbientDisplayView: View {
     ).label
     let solar = snapshot(for: entry)
     let phase = AmbientDaylightClassifier.phase(at: selectedDate, snapshot: solar)
+    let weather = weather(for: entry)
+    let periodSize: CGFloat = compact ? (usesAccessibilityText ? 22 : 18) : 25
 
     return VStack(alignment: .leading, spacing: compact ? 5 : 8) {
       HStack(spacing: 8) {
         Image(systemName: phase == .day ? "sun.max.fill" : (phase == .twilight ? "sun.horizon.fill" : "moon.fill"))
           .foregroundStyle(phase == .day ? palette.accent : palette.celestial)
           .accessibilityHidden(true)
-        Text(entry.displayName.uppercased())
-          .font((compact ? Font.headline : Font.title3).weight(.medium))
-          .tracking(2.2)
-          .lineLimit(1)
+
+        VStack(alignment: .leading, spacing: 1) {
+          Text(entry.displayName.uppercased())
+            .font(.system(size: compact ? 15 : 17, weight: .semibold))
+            .tracking(1.5)
+            .lineLimit(1)
+
+          if entry.displayName != entry.city {
+            Text(entry.city.uppercased())
+              .font(.system(size: compact ? 10 : 11, weight: .medium))
+              .tracking(1.0)
+              .foregroundStyle(palette.secondary)
+              .lineLimit(1)
+          }
+        }
       }
 
-      Text(time)
-        .font(
-          .system(
-            size: compact ? (usesAccessibilityText ? 64 : 52) : 76,
-            weight: .light,
-            design: .serif
-          )
-        )
+      ClockTimeText(
+        value: time,
+        primarySize: compact ? (usesAccessibilityText ? 64 : 54) : 80,
+        periodSize: periodSize,
+        customFontName: MeridianVisualStyle.clockFontName,
+        periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+        design: .default,
+        weight: .light
+      )
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.7)
 
-      Text(relativeDay)
-        .font((compact ? Font.subheadline : Font.body).weight(.medium))
-        .foregroundStyle(palette.secondary)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) {
+          remoteDayLabel(relativeDay, palette: palette, compact: compact)
+          remoteWeatherLine(weather, palette: palette, compact: compact)
+        }
+
+        VStack(alignment: .leading, spacing: 5) {
+          remoteDayLabel(relativeDay, palette: palette, compact: compact)
+          remoteWeatherLine(weather, palette: palette, compact: compact)
+        }
+      }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(entry.displayName), \(time), \(relativeDay), \(phase.spokenName)")
+    .accessibilityLabel(
+      AmbientAccessibility.remoteLabel(
+        entry: entry,
+        time: time,
+        relativeDay: relativeDay,
+        phase: phase,
+        weather: weather,
+        units: world.viewPreferences.units
+      )
+    )
     .accessibilitySortPriority(50 - Double(entry.order))
+  }
+
+  private func remoteDayLabel(
+    _ relativeDay: String,
+    palette: AmbientPalette,
+    compact: Bool
+  ) -> some View {
+    Text(relativeDay.uppercased())
+      .font(.system(size: compact ? 12 : 14, weight: .medium))
+      .tracking(1.0)
+      .foregroundStyle(palette.secondary)
+      .lineLimit(1)
+  }
+
+  private func remoteWeatherLine(
+    _ weather: WeatherPresentation,
+    palette: AmbientPalette,
+    compact: Bool
+  ) -> some View {
+    HStack(spacing: compact ? 5 : 6) {
+      Image(systemName: weather.reading?.symbolName ?? "wifi.slash")
+        .symbolVariant(.fill)
+        .symbolRenderingMode(.multicolor)
+        .font(.system(size: compact ? 14 : 16, weight: .regular))
+        .accessibilityHidden(true)
+
+      Text(
+        AmbientWeatherCopy.remoteDescription(
+          for: weather,
+          units: world.viewPreferences.units
+        )
+      )
+      .font(.system(size: compact ? 12 : 14, weight: .regular))
+      .foregroundStyle(palette.secondary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.72)
+    }
   }
 
   private func supportingLine(
@@ -363,9 +506,9 @@ struct AmbientDisplayView: View {
     palette: AmbientPalette
   ) -> some View {
     Label(text, systemImage: symbol)
-      .font(usesAccessibilityText ? .title2 : .title3)
-      .foregroundStyle(palette.secondary)
-      .symbolRenderingMode(.hierarchical)
+      .font(.system(size: usesAccessibilityText ? 28 : 22, weight: .regular))
+      .symbolRenderingMode(.palette)
+      .foregroundStyle(palette.accent, palette.secondary)
       .lineLimit(usesAccessibilityText ? 3 : 2)
   }
 
@@ -377,8 +520,7 @@ struct AmbientDisplayView: View {
         if applicationState.selectedInstantMode == .exploring {
           Button("Return to Now") { applicationState.returnToLive() }
             .keyboardShortcut("r", modifiers: .command)
-            .buttonStyle(.borderedProminent)
-            .tint(palette.accent)
+            .buttonStyle(AmbientControlButtonStyle(palette: palette))
             .focused($controlsFocused)
         }
       }

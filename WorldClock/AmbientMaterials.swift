@@ -128,3 +128,25 @@ struct AmbientDriftModifier: ViewModifier {
       }
   }
 }
+
+struct AmbientControlButtonStyle: ButtonStyle {
+  let palette: AmbientPalette
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(.system(size: 14, weight: .medium))
+      .foregroundStyle(palette.primary)
+      .padding(.horizontal, 14)
+      .frame(minHeight: MeridianNavigationStyle.height)
+      .background {
+        RoundedRectangle(cornerRadius: MeridianNavigationStyle.cornerRadius, style: .continuous)
+          .fill(palette.accent.opacity(configuration.isPressed ? 0.24 : 0.12))
+      }
+      .overlay {
+        RoundedRectangle(cornerRadius: MeridianNavigationStyle.cornerRadius, style: .continuous)
+          .stroke(palette.accent.opacity(0.44), lineWidth: 1)
+      }
+      .scaleEffect(configuration.isPressed ? 0.985 : 1)
+      .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+  }
+}

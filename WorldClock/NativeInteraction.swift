@@ -359,7 +359,7 @@ enum PanelPositioning {
 }
 
 enum StandardWindowPositioning {
-  static let idealSize = NSSize(width: 1_120, height: 820)
+  static let idealSize = NSSize(width: 1_120, height: 920)
   static let preferredMinimumSize = NSSize(width: 900, height: 600)
 
   static func minimumSize(visibleFrame: NSRect, margin: CGFloat = 16) -> NSSize {
@@ -375,12 +375,24 @@ enum StandardWindowPositioning {
     margin: CGFloat = 16
   ) -> NSRect {
     let available = visibleFrame.insetBy(dx: margin, dy: margin)
-    let candidate = restoredFrame ?? NSRect(
-      x: available.midX - idealSize.width / 2,
-      y: available.midY - idealSize.height / 2,
-      width: idealSize.width,
-      height: idealSize.height
-    )
+    let candidate: NSRect
+    if let restoredFrame {
+      let openingWidth = max(restoredFrame.width, idealSize.width)
+      let openingHeight = max(restoredFrame.height, idealSize.height)
+      candidate = NSRect(
+        x: restoredFrame.minX,
+        y: restoredFrame.maxY - openingHeight,
+        width: openingWidth,
+        height: openingHeight
+      )
+    } else {
+      candidate = NSRect(
+        x: available.midX - idealSize.width / 2,
+        y: available.midY - idealSize.height / 2,
+        width: idealSize.width,
+        height: idealSize.height
+      )
+    }
     let minimum = minimumSize(visibleFrame: visibleFrame, margin: margin)
     let width = min(max(candidate.width, minimum.width), max(available.width, 1))
     let height = min(max(candidate.height, minimum.height), max(available.height, 1))

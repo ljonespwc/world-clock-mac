@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current milestone:** M11 — App Store release candidate (next; not begun)
+**Current milestone:** M10.5 — Visual identity and interaction refinement (in progress)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -34,6 +34,9 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 - [x] M8 Ambient Display accepted after Lance selected the cinematic Sun and Moon, approved the refined day placement, and Hooli closeout verification passed.
 - [x] M9 Worlds and sharing-led distribution accepted after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification.
 - [x] M10 accessibility, offline behaviour, and quality accepted after automated and native verification plus Lance's physical-keyboard, practical VoiceOver, and sleep/wake review.
+- [ ] M10.5 visual identity and interaction refinement accepted after complete native screen/state review.
+- [ ] M10.6 shared World web viewer and link distribution accepted after native-to-browser acquisition-loop verification.
+- [ ] M10.7 Living Clock scenes and featured-place rotation accepted after complete static-scene, interaction, accessibility, and optional motion verification.
 
 ## Milestone definition of done
 
@@ -245,13 +248,13 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 ## M9 — Worlds and sharing-led distribution
 
-**Status:** Accepted and complete after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification. See [`docs/m9-review.md`](docs/m9-review.md). Clean App Store installation remains an M11 distribution check. M10 is also accepted and complete; M11 is next and has not begun.
+**Status:** Accepted and complete after Lance's ordinary-Slack preview, downloaded-document open/import, collision-safe duplicate test, and final Hooli closeout verification. See [`docs/m9-review.md`](docs/m9-review.md). Clean App Store installation remains an M11 distribution check. M10 is also accepted and complete; M10.5 is next and has not begun.
 
 **Purpose:** Turn a personal clock into a meaningful, portable view of a family or team without adding collaboration infrastructure.
 
 **User stories covered:** US-25–US-30
 
-- [x] Create, rename, switch, reorder, and delete multiple named Worlds while preserving one private personal World.
+- [x] Create, rename, switch, and delete multiple named Worlds while preserving one private Personal World first and additional Worlds in stable local creation or import order. M9 originally proved manual World reordering; M10.5 deliberately removed it as unnecessary version 1.0 interface.
 - [x] Add people and places to a World using a display name, city, IANA timezone, and coordinates without requiring email addresses or Slack identities.
 - [x] Preserve each World’s entry order, home/reference place, and preferred view locally.
 - [x] Define and register a versioned provisional `.meridianworld` document type containing only the World definition and required format metadata.
@@ -263,11 +266,13 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 - [x] Verify the complete acquisition loop using an ordinary Slack message: create, share, preview, open Meridian, and import. Clean App Store installation remains an M11 distribution check.
 - [x] Keep a hosted World builder, hosted preview page, live sync, shared editing, team administration, and direct Slack support out of version 1.0.
 
+M9 proves the native snapshot, preview, import, and collision-safety foundations. The release target was subsequently revised: a single shared World link will replace the two-attachment customer flow, while `.meridianworld` remains the downloadable import format. That implementation belongs to M10.6 and does not reopen M9 acceptance.
+
 **Acceptance gate:** From a clean installation, a recipient can understand a shared World from its Slack preview, open the attached file in Meridian, inspect exactly what it contains, and reproduce the sender’s snapshot locally without creating an account or overwriting existing data.
 
 ## M10 — Accessibility, offline behaviour, and quality
 
-**Status:** Accepted and complete after focused and complete automated verification, native Screen Sharing inspection, and Lance's hands-on physical-keyboard, practical VoiceOver, and sleep/wake review. See [`docs/m10-review.md`](docs/m10-review.md). M11 is next and has not begun.
+**Status:** Accepted and complete after focused and complete automated verification, native Screen Sharing inspection, and Lance's hands-on physical-keyboard, practical VoiceOver, and sleep/wake review. See [`docs/m10-review.md`](docs/m10-review.md). M10.5 is next and has not begun.
 
 **Purpose:** Meet the version 1.0 quality bar under real constraints.
 
@@ -283,13 +288,87 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 
 **Acceptance gate:** The complete app remains understandable, attractive, correct, and responsive across accessibility settings, offline use, and ordinary Mac lifecycle changes.
 
+## M10.5 — Visual identity and interaction refinement
+
+**Status:** In progress. See [`docs/m10-5-design-refinement.md`](docs/m10-5-design-refinement.md). M10.6 and M10.7 follow; M11 is deferred until all three milestones are accepted.
+
+**Purpose:** Give the complete product one cinematic, coherent, exceptionally considered visual and interaction system before release packaging begins.
+
+- [ ] Capture the current native baseline and track every implemented surface and meaningful state in the M10.5 coverage ledger.
+- [x] Accept Expanded Places as the visual anchor and preserve its native reference, exact palette, typography, icon, spacing, navigation, row, weather, and Shared Time Travel contracts in `docs/visual-system.md`.
+- [x] Extract the accepted reusable tokens from Expanded Places without moving its screen-specific geometry or changing its native appearance.
+- [ ] Apply the accepted system surface by surface with matched native evidence. Expanded Places, the compact panel, Globe, Find Place, Edit Places, Worlds, World Import, Share World, and the Living Clock foreground are accepted checkpoints. Settings/About is the next supporting-surface checkpoint; rotating featured places and the generated weather-scene system remain explicitly deferred to M10.7.
+- [ ] Explore and select the product name, identity, application/menu-bar/document icon direction, and voice far enough to guide the complete interface.
+- [ ] Select a coherent palette, typography hierarchy, spacing/grid, material, divider, corner, shadow, and motion language through matched native comparisons.
+- [ ] Refine weather icons, daylight lanes, celestial/current-time markers, row graphics, globe markers, shared-link preview graphics, and other information-bearing assets as one family.
+- [ ] Refine button hierarchy, placement, labels, hover/focus/pressed/disabled states, and the affordances for scrubbing, dragging, reordering, selecting, retrying, sharing, and returning to Now.
+- [ ] Review and refine the menu-bar item, compact panel, expanded Places view, Globe, Find Place, Edit Places, Worlds, sharing, shared World viewer, import, Living Clock, Settings, and native/transient UI.
+- [ ] Cover live/past/future time, daylight, every informational weather state, content density, window geometry, long/localized text, preferences, keyboard, VoiceOver, larger text, increased contrast, and Reduce Motion through a compact deterministic scenario set. M10.5 does not require the M10.7 15-scene environmental catalogue.
+- [ ] Keep work creatively reorderable: global tracks and individual surfaces may advance in parallel, but every accepted global change must be checked on representative anchor, dense, atmospheric, and accessibility surfaces.
+- [ ] Keep experiments isolated and reversible; centralize only accepted repeated decisions, remove rejected variants and temporary selectors, and do not add a speculative theme engine or reopen accepted functionality without approval.
+- [ ] Complete matched native visual QA, focused and complete tests, a clean universal warnings-as-errors Release build, relevant idle checks, and personal-Mac/Hooli parity before acceptance.
+
+**Acceptance gate:** Every implemented surface and meaningful state has an accepted native visual disposition; the complete app feels coherent, cinematic, legible, discoverable, Mac-native, and unmistakably intentional; rejected experiments are removed; and Lance explicitly approves the final system before M10.6 begins.
+
+## M10.6 — Shared World web viewer and link distribution
+
+**Status:** Defined but not begun. M10.5 must be accepted first. M11 remains blocked until M10.6 is accepted.
+
+**Purpose:** Replace the proven but cumbersome World Card plus document attachment flow with one compelling link that lets a recipient experience a specific World before installing Meridian.
+
+**User stories covered:** US-25–US-30
+
+- [ ] Choose the smallest viable share transport after testing client-readable URL size, ordinary link previews, privacy, revocation or expiry expectations, and operating cost. Prefer static or client-readable delivery; any host must store only immutable validated snapshots and must not become a general application backend.
+- [ ] Define a bounded, versioned web-share envelope derived from the `.meridianworld` schema so the native preview, browser presentation, downloadable document, and imported local copy cannot disagree.
+- [ ] Replace the native two-attachment Share World action with one ordinary link delivered through the standard macOS share sheet; do not add a Slack SDK or service-specific integration.
+- [ ] Build a responsive, accessible, read-only web presentation with exactly two product views: Places and Globe.
+- [ ] Preserve one selected instant across browser Places, daylight lanes, local dates, offsets, relative-day labels, solar transitions, and Globe lighting; support synchronized time travel, row and marker selection, globe rotation, and zoom.
+- [ ] Exclude Find Place, Edit Places, World management, Settings, persistence, Living Clock, accounts, editing, synchronization, presence, analytics, and continuing sender-recipient state.
+- [ ] Provide a prominent **Get Meridian for Mac** App Store action plus a clear `.meridianworld` download/import route.
+- [ ] Decide and verify the version 1.0 weather treatment. Any included weather must be an explicitly time-stamped snapshot; no WeatherKit credential or implied live browser weather may ship.
+- [ ] Show the sender an exact privacy preview before link creation, including the World name, display names, cities, and any optional weather snapshot leaving the Mac.
+- [ ] Verify current Safari, Chrome, Firefox, and Edge at representative laptop and desktop sizes, keyboard and screen-reader basics, malformed or oversized payload rejection, link-preview behaviour, deterministic timezone/daylight correctness, and graceful operation without weather.
+- [ ] Verify the complete acquisition loop: create a World on Mac, share one link, open it without Meridian, explore Places and Globe, follow the App Store route, download the snapshot, and import an independent collision-safe copy.
+- [ ] Document deployment, privacy, abuse, retention, rollback, and operating procedures without adding credentials or generated web artifacts to the native repository.
+
+**Acceptance gate:** A recipient with no Meridian installation can open one ordinary link, understand and interact with the sender's exact immutable World through Places and Globe, reach the Mac App Store clearly, and later import the matching snapshot without an account, editing, hidden live relationship, or privacy surprise.
+
+## M10.7 — Living Clock scenes and featured-place rotation
+
+**Status:** Defined but not begun. M10.5 and M10.6 must be accepted first. M11 remains blocked until M10.7 is accepted.
+
+**Purpose:** Evolve the visually finished Living Clock into Meridian's most alive and cinematic surface without changing the stable backgrounds of the compact panel, expanded Places view, or Globe.
+
+**User stories covered:** US-22–US-24
+
+- [ ] Preserve M10.5's accepted Living Clock typography, information hierarchy, home/remote weather presentation, controls, resizing, time travel, and accessibility semantics as the foreground contract.
+- [ ] Introduce one featured place at a time. The hero, solar phase, and environmental weather scene derive from that place while the remaining World entries stay visible as smaller time-and-weather readings.
+- [ ] Advance through the active World's places every 60 seconds by default with a restrained dissolve. Provide understated previous/next navigation and unambiguous position context that works for one, five, ten, and maximum-density Worlds.
+- [ ] Pause automatic advance during hover, keyboard focus, manual navigation, and time exploration. Switching the featured place must not create a second selected instant or alter persisted World order.
+- [ ] Define a deterministic 15-state catalogue: clear, cloud or low visibility, rain, storm, and snow crossed with day, twilight, and night. Map every supported WeatherKit condition to one family and provide honest stale, unavailable, and out-of-forecast fallbacks.
+- [ ] Generate and approve composition-safe, full-bleed static masters for all 15 states with documented prompts, provenance, transformations, checksums, rights, and release-bundle validation. Background masters are opaque; alpha is reserved for genuine overlay layers.
+- [ ] Keep all generated imagery free of text and interface chrome. Native SwiftUI remains responsible for names, times, dates, weather readings, navigation, time travel, VoiceOver, focus, and controls.
+- [ ] Use aspect-fill with authored focal points and sufficient overscan so every scene survives compact, landscape, panorama, wide-screen, and full-screen crops without obscuring the foreground hierarchy.
+- [ ] Before producing a full video set, build a three-state motion proof for clear day, rainy twilight, and cloudy night. Compare Seedance or another approved image-to-video source against the accepted stills at matched native sizes.
+- [ ] If motion earns acceptance, bundle local seamless loops, play only one opaque background at a time, crossfade between ready scenes, retain still posters for loading/failure/Reduce Motion, and pause playback while hidden or inactive. Do not stream media or perform runtime AI generation.
+- [ ] Respect Reduce Motion, Reduce Transparency, increased contrast, reduced flashing, VoiceOver, and complete keyboard operation. Remove lightning flashes when requested and preserve every meaning without motion or colour.
+- [ ] Verify no duplicate weather timer, polling loop, selected-instant owner, or catch-all Living Clock file is introduced. Scene selection must reuse the existing canonical state, solar calculations, and weather coordinator.
+- [ ] Measure accepted still and video bundle sizes, launch and transition latency, memory, CPU, GPU or Energy Impact where available, wakeups, threads, sockets, sleep prevention, and idle behaviour at representative and full-screen sizes.
+- [ ] Complete deterministic scene-selection and rotation tests, native crop and transition evidence, focused and complete tests, a clean universal warnings-as-errors Release build, checkout parity, and Lance's hands-on review.
+
+**Acceptance gate:** Living Clock moves calmly through the active World's places, presents the correct local time and weather for each featured place, remains legible and beautiful across all 15 static environmental states and supported window sizes, respects accessibility and lifecycle limits, and includes video only if the three-state proof demonstrates a material improvement without unacceptable looping, bundle-size, or energy cost.
+
 ## M11 — App Store release candidate
 
 **Purpose:** Turn the finished product into a reviewable, sellable Mac application.
 
-- [ ] Resolve the final product name, icon, bundle identifier, default view, menu-bar treatment, home-city onboarding, and launch palette.
+- [ ] Apply the M10.5 product name, identity, icon, default-view, menu-bar, and launch-palette decisions to final App Store packaging.
+- [ ] Complete first-run home-city onboarding: infer a suggestion from the system timezone without requesting precise location, then require confirmation or a manual choice before saving it.
+- [ ] Let the user change each World’s home/reference place from Edit Places. Clearly identify the current home, preserve exactly one valid home, and verify that relative offsets, heroes, weather, Globe treatment, and Living Clock all update from the canonical `homeEntryID`.
 - [ ] Configure sandbox entitlements, WeatherKit, signing, hardened runtime, and App Store distribution under the intended developer account.
 - [ ] Finalize the portable World document extension, icon, public type identifier, and safe open/import behaviour.
+- [ ] Package and re-verify the accepted M10.6 shared-link flow against the final signed build and live App Store destination.
+- [ ] Package and re-verify the accepted M10.7 Living Clock scene catalogue, rotation behaviour, asset provenance, and any accepted local video loops against the final signed build.
 - [ ] Add the required privacy, weather attribution, support, and legal surfaces without adding analytics or accounts.
 - [ ] Complete App Store screenshots, description, keywords, pricing, category, support URL, and privacy answers.
 - [ ] Test a clean install and upgrade path outside the development account.
@@ -310,13 +389,15 @@ These open decisions should be resolved only when their milestone gives us real 
 - [x] **Before M8 completion:** Use one adaptive day–twilight–night visual system for 1.0 rather than a theme picker.
 - [x] **Before M9 completion:** Use provisional `.meridianworld` snapshots for M9. Every import is an independent duplicate; collisions receive names such as `Toyo (2)`. Final public UTI and extension presentation remain an M11 release decision.
 - [x] **Before M10 completion:** Multilingual or local greetings do not earn version 1.0 scope. Reconsider them after launch only if there is evidence that they materially improve the product.
-- [x] **Before M10 completion:** Sharing the selected instant separately from a World does not earn version 1.0 scope. Version 1.0 sharing remains the World Card plus the independent `.meridianworld` snapshot.
-- [ ] **Before M11:** Finalize the product name and icon concept.
+- [x] **Before M10 completion:** Sharing the selected instant separately from a World does not earn version 1.0 scope. A whole-World share remains the unit of distribution.
+- [x] **Before M10.6:** Replace the World Card plus file customer flow with one read-only shared World link. The page presents Places and Globe, keeps one synchronized selected instant, promotes the Mac App Store app, and offers the independent `.meridianworld` snapshot for download.
+- [x] **Before M10.7:** Keep regular product surfaces visually stable; give Living Clock one featured place, a 60-second calm rotation, a 15-state weather-by-solar catalogue, static scene masters, and an evidence-gated three-state local-video proof.
+- [ ] **During M10.5:** Finalize the product name and icon concept before App Store packaging begins.
 
 ## Explicit non-goals for version 1.0
 
-Do not add calendar access, events, meetings, availability scoring, AI features, accounts, live collaboration, shared editing, synchronization, presence, team administration, analytics, advertising, subscriptions, mobile or web apps, a hosted World builder, direct Slack integration, global weather layers, live satellite or radar imagery, or a Mac screensaver plug-in. Version 1.0 Worlds are explicit, portable snapshots owned locally by each recipient.
+Do not add calendar access, events, meetings, availability scoring, runtime AI features, accounts, live collaboration, shared editing, synchronization, presence, team administration, analytics, advertising, subscriptions, mobile apps, a general-purpose editable web app, a hosted World builder, direct Slack integration, globe-wide weather layers, live satellite or radar imagery, or a Mac screensaver plug-in. The approved web exception is the read-only shared World viewer. The approved generated-media exception is the locally bundled M10.7 Living Clock scene catalogue and any accepted local loops; Meridian never generates or downloads those scenes at runtime. Version 1.0 Worlds remain explicit, immutable snapshots owned locally by each recipient after import.
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m9-review.md`, `docs/m10-review.md`, and the accepted implementation before changing anything. M1 through M10 are accepted and complete. M11 — App Store release candidate — is the single next milestone and has not begun. Preserve the single canonical `ApplicationState`, selected instant, active World, weather coordinator, accepted clock surfaces, living globe, Ambient Display, local snapshot-sharing boundary, and M10 accessibility/offline corrections. Do not begin M11, change product identity or signing/distribution state, commit, or push without Lance's separate authorization.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m10-review.md`, `docs/m10-5-design-refinement.md`, and the accepted implementation before changing anything. M1 through M10 are accepted and complete. M10.5 — Visual identity and interaction refinement — is in progress and is the single current milestone; M10.6 — Shared World web viewer and link distribution — and M10.7 — Living Clock scenes and featured-place rotation — are defined but not begun; M11 has not begun. Treat the initial visual studies as directional and the current native application as the design surface. Preserve accepted functionality, the canonical state architecture, and the accepted compact, expanded Places, and Globe checkpoints. For Living Clock, finish only the M10.5 foreground typography, information hierarchy, controls, responsive layout, time travel, accessibility, and home/remote weather presentation over the existing day/twilight/night foundation. Do not begin M10.7's 15 generated scenes, rotation timer, background production, or video playback. Work may move flexibly among creative tracks and surfaces, but use the coverage ledger, test global choices on representative surfaces before rollout, keep experiments isolated, and stop at M10.5's acceptance gate. Do not commit, push, mark M10.5 accepted, begin M10.6, M10.7, or M11, or change signing/distribution state without Lance's explicit authorization.

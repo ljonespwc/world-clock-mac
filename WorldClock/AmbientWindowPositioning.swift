@@ -11,7 +11,7 @@ enum AmbientWindowPositioning {
     )
   }
 
-  static func frame(
+  static func largestFrame(
     restoredFrame: NSRect?,
     visibleFrames: [NSRect],
     preferredVisibleFrame: NSRect?,
@@ -22,19 +22,7 @@ enum AmbientWindowPositioning {
       visibleFrames: visibleFrames,
       preferredVisibleFrame: preferredVisibleFrame
     ) ?? NSRect(origin: .zero, size: idealSize)
-    let available = screen.insetBy(dx: margin, dy: margin)
-    let candidate = restoredFrame ?? NSRect(
-      x: available.midX - idealSize.width / 2,
-      y: available.midY - idealSize.height / 2,
-      width: idealSize.width,
-      height: idealSize.height
-    )
-    let minimum = minimumSize(visibleFrame: screen, margin: margin)
-    let width = min(max(candidate.width, minimum.width), max(available.width, 1))
-    let height = min(max(candidate.height, minimum.height), max(available.height, 1))
-    let x = min(max(candidate.minX, available.minX), available.maxX - width)
-    let y = min(max(candidate.minY, available.minY), available.maxY - height)
-    return NSRect(x: x, y: y, width: width, height: height)
+    return screen.insetBy(dx: margin, dy: margin)
   }
 
   static func screenForRestoredFrame(

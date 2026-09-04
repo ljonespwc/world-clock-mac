@@ -1,6 +1,33 @@
 import AppKit
 import SwiftUI
 
+enum CompactPanelStyle {
+  static let width: CGFloat = 460
+  static let horizontalInset: CGFloat = 16
+  static let headerHeight: CGFloat = 52
+  // The three compact information bands, including the daylight lane, fit at
+  // this consistent default-text height.
+  static let standardRowHeight: CGFloat = 128
+  static let preferredVisibleRows = 5
+  static let fallbackVisibleRows = 4
+  static let actionHeight: CGFloat = 42
+  static let placeColumnWidth: CGFloat = 160
+
+  static func visibleRowLimit(
+    preferredPanelHeight: CGFloat,
+    availablePanelHeight: CGFloat
+  ) -> Int {
+    preferredPanelHeight <= availablePanelHeight
+      ? preferredVisibleRows
+      : fallbackVisibleRows
+  }
+
+  static func rowsHeight(entryCount: Int, visibleRowLimit: Int) -> CGFloat {
+    let visibleRows = min(max(entryCount, 0), max(visibleRowLimit, 0))
+    return CGFloat(visibleRows) * standardRowHeight + CGFloat(visibleRows)
+  }
+}
+
 struct CompactClockSurface: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
@@ -10,6 +37,7 @@ struct CompactClockSurface: View {
   @State private var isVisible = false
   @FocusState private var focusedEntryID: UUID?
 
+  let visibleRowLimit: Int
   let onDismiss: () -> Void
   let onOpenExpanded: () -> Void
   let onOpenAmbient: () -> Void
@@ -38,11 +66,13 @@ struct CompactClockSurface: View {
         surfaceContent
       }
     }
-    .frame(width: 460)
+    .frame(width: CompactPanelStyle.width)
+    .background(MeridianVisualStyle.surface)
+    .foregroundStyle(MeridianVisualStyle.primary)
     .onAppear {
       isVisible = true
       synchronizeWeatherActivity()
-      focusCanonicalPlace()
+      restoreCanonicalPlaceFocus()
     }
     .onDisappear {
       isVisible = false
@@ -61,11 +91,13 @@ struct CompactClockSurface: View {
 
   private var surfaceContent: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 10) {
+      HStack(spacing: 8) {
         Menu {
           ForEach(applicationState.worlds) { candidate in
             Button {
-              _ = applicationState.switchWorld(to: candidate.id)
+              if applicationState.switchWorld(to: candidate.id) {
+                restoreCanonicalPlaceFocus()
+              }
             } label: {
               if candidate.id == applicationState.activeWorldID {
                 Label(candidate.name, systemImage: "checkmark")
@@ -77,128 +109,154 @@ struct CompactClockSurface: View {
           Divider()
           Button("Manage Worlds…", action: onManageWorlds)
         } label: {
-          Label(world.name, systemImage: "square.stack.3d.up")
-            .font(.callout.weight(.medium))
+          MeridianWorldMenuLabel(worldName: world.name, compact: true)
         }
         .menuStyle(.borderlessButton)
+        .tint(MeridianVisualStyle.accent)
+        .meridianWorldMenuChrome(compact: true)
+        .help("Switch or manage Worlds")
+        .accessibilityLabel("Active World, \(world.name)")
+        .accessibilityHint("Switch or manage Worlds")
 
         Spacer()
 
         Button(action: onShareWorld) {
           Label("Share", systemImage: "square.and.arrow.up")
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+        .help("Share this World")
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 10)
-
-      Divider().overlay(MeridianPalette.separator)
+      .padding(.horizontal, CompactPanelStyle.horizontalInset)
+      .frame(height: CompactPanelStyle.headerHeight)
 
       if let homeEntry = world.homeEntry {
         HomeClockView(
           entry: homeEntry,
           selectedDate: applicationState.selectedDate,
+          referenceDate: applicationState.currentDate,
           clockFormat: world.viewPreferences.clockFormat,
           presentation: .menuBar,
-          offsetModeBinding: offsetModeBinding,
           solarSnapshot: snapshot(for: homeEntry),
           instantMode: applicationState.selectedInstantMode,
           distanceFromNow: distanceFromNow,
           weather: weather(for: homeEntry),
-          units: world.viewPreferences.units,
-          onReturnToNow: { applicationState.returnToLive() }
+          units: world.viewPreferences.units
         )
       }
 
-      Divider().overlay(MeridianPalette.separator)
+      if !compactEntries.isEmpty {
+        Divider()
+          .overlay(MeridianVisualStyle.separator)
+          .padding(.horizontal, CompactPanelStyle.horizontalInset)
 
-      VStack(spacing: 0) {
-        ForEach(compactEntries) { entry in
-          compactRow(entry)
-          if entry.id != compactEntries.last?.id {
-            Divider().overlay(MeridianPalette.separator).padding(.horizontal, 16)
+        Group {
+          if dynamicTypeSize.isAccessibilitySize {
+            rowsContent
+          } else {
+            ScrollView(.vertical) {
+              rowsContent
+            }
+            .scrollIndicators(compactEntries.count > visibleRowLimit ? .visible : .hidden)
+            .frame(
+              height: CompactPanelStyle.rowsHeight(
+                entryCount: compactEntries.count,
+                visibleRowLimit: visibleRowLimit
+              )
+            )
           }
         }
       }
-
-      Divider().overlay(MeridianPalette.separator)
 
       if isExploring {
         HStack(spacing: 12) {
           Label("Exploring · \(distanceFromNow)", systemImage: "clock.arrow.2.circlepath")
             .font(.footnote.weight(.medium))
-            .foregroundStyle(MeridianPalette.dusk)
+            .foregroundStyle(MeridianVisualStyle.forecast)
           Spacer(minLength: 8)
           Button("Return to Now") { applicationState.returnToLive() }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
             .keyboardShortcut("r", modifiers: .command)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, CompactPanelStyle.horizontalInset)
         .padding(.vertical, 10)
-        Divider().overlay(MeridianPalette.separator)
       }
 
-      WeatherSurfaceFooter(
-        presentations: weatherPresentations,
-        hasFailedRefresh: weatherLocations.contains {
-          weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
-        },
-        retryState: weatherCoordinator.retryState,
-        attribution: weatherCoordinator.attribution,
-        now: applicationState.currentDate,
-        onRetry: weatherCoordinator.retryActive
-      )
-      .padding(.horizontal, 16)
-      .padding(.vertical, 8)
-
-      Divider().overlay(MeridianPalette.separator)
+      if weatherStatusMessage != nil {
+        WeatherSurfaceFooter(
+          presentations: weatherPresentations,
+          hasFailedRefresh: hasFailedWeatherRefresh,
+          retryState: weatherCoordinator.retryState,
+          attribution: weatherCoordinator.attribution,
+          now: applicationState.currentDate,
+          showsAttribution: false,
+          usesMeridianStyle: true,
+          onRetry: weatherCoordinator.retryActive
+        )
+        .padding(.horizontal, CompactPanelStyle.horizontalInset)
+        .padding(.vertical, 8)
+      }
 
       HStack(spacing: 0) {
-        Button(action: onOpenExpanded) {
-          Label("Open Meridian", systemImage: "macwindow")
-            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-            .contentShape(Rectangle())
-            .fixedSize(horizontal: false, vertical: true)
-        }
+        compactAction("Open Meridian", symbol: "macwindow", action: onOpenExpanded)
         .keyboardShortcut("o", modifiers: .command)
         .accessibilityHint("Opens the spacious standard window with this same World and instant")
 
-        Button(action: onSearch) {
-          Label("Search", systemImage: "magnifyingglass")
-            .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
-            .contentShape(Rectangle())
-            .fixedSize(horizontal: false, vertical: true)
-        }
+        compactAction("Find Place", symbol: "magnifyingglass", action: onSearch)
         .keyboardShortcut("f", modifiers: .command)
-        .accessibilityHint("Opens place search in the standard Meridian window")
+        .accessibilityHint("Opens Find Place in the standard Meridian window")
 
-        Button(action: onOpenAmbient) {
-          Label("Ambient", systemImage: "rectangle.inset.filled")
-            .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
-            .contentShape(Rectangle())
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityHint("Opens the detachable full-screen-capable Ambient Display")
+        compactAction("Living Clock", symbol: "display", action: onOpenAmbient)
+        .accessibilityHint("Opens Living Clock in a detachable, full-screen-capable window")
 
-        Button(action: onOpenSettings) {
-          Text("Settings…")
-            .frame(maxWidth: .infinity, minHeight: 36, alignment: .trailing)
-            .contentShape(Rectangle())
-            .fixedSize(horizontal: false, vertical: true)
-        }
+        compactAction("Settings…", symbol: "gearshape", action: onOpenSettings)
         .accessibilityHint("Opens Meridian settings")
       }
-      .buttonStyle(.plain)
-      .padding(.horizontal, 16)
-      .padding(.vertical, 4)
+      .padding(.horizontal, 8)
+      .padding(.bottom, 6)
     }
   }
 
-  private var offsetModeBinding: Binding<OffsetMode> {
-    Binding(
-      get: { world.viewPreferences.offsetMode },
-      set: { applicationState.setOffsetMode($0) }
-    )
+  private var rowsContent: some View {
+    LazyVStack(spacing: 0) {
+      ForEach(compactEntries) { entry in
+        compactRow(entry)
+          .frame(height: CompactPanelStyle.standardRowHeight)
+        if entry.id != compactEntries.last?.id {
+          Divider()
+            .overlay(MeridianVisualStyle.separator)
+            .padding(.horizontal, CompactPanelStyle.horizontalInset)
+        }
+      }
+
+      Divider()
+        .overlay(MeridianVisualStyle.separator)
+        .padding(.horizontal, CompactPanelStyle.horizontalInset)
+    }
+  }
+
+  private func compactAction(
+    _ title: String,
+    symbol: String,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      VStack(spacing: 4) {
+        Image(systemName: symbol)
+          .font(.system(size: 14, weight: .medium))
+          .foregroundStyle(MeridianVisualStyle.accent)
+        Text(title)
+          .font(.system(size: 10, weight: .medium))
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.82)
+      }
+      .frame(maxWidth: .infinity, minHeight: CompactPanelStyle.actionHeight)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(CompactPanelActionButtonStyle())
   }
 
   private func compactRow(_ entry: WorldEntry) -> some View {
@@ -238,6 +296,21 @@ struct CompactClockSurface: View {
     world.orderedEntries.map { weather(for: $0) }
   }
 
+  private var hasFailedWeatherRefresh: Bool {
+    weatherLocations.contains {
+      weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
+    }
+  }
+
+  private var weatherStatusMessage: String? {
+    WeatherCopy.surfaceStatusMessage(
+      presentations: weatherPresentations,
+      hasFailedRefresh: hasFailedWeatherRefresh,
+      retryState: weatherCoordinator.retryState,
+      now: applicationState.currentDate
+    )
+  }
+
   private func weather(for entry: WorldEntry) -> WeatherPresentation {
     weatherCoordinator.presentation(
       for: entry.coordinates,
@@ -265,8 +338,16 @@ struct CompactClockSurface: View {
       compactEntries.contains(where: { $0.id == id })
     {
       focusedEntryID = id
-    } else if focusedEntryID == nil {
+    } else {
       focusedEntryID = compactEntries.first?.id
+    }
+  }
+
+  private func restoreCanonicalPlaceFocus() {
+    focusedEntryID = nil
+    Task { @MainActor in
+      await Task.yield()
+      focusCanonicalPlace()
     }
   }
 
@@ -277,5 +358,35 @@ struct CompactClockSurface: View {
     }
     focusedEntryID = next
     applicationState.focusSavedPlace(id: next)
+  }
+}
+
+private struct CompactPanelActionButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> StyledBody {
+    StyledBody(configuration: configuration)
+  }
+
+  struct StyledBody: View {
+    let configuration: ButtonStyleConfiguration
+    @State private var isHovered = false
+
+    var body: some View {
+      configuration.label
+        .background {
+          RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(fill)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .scaleEffect(configuration.isPressed ? 0.985 : 1)
+        .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        .animation(.easeOut(duration: 0.14), value: isHovered)
+        .onHover { isHovered = $0 }
+    }
+
+    private var fill: Color {
+      if configuration.isPressed { return MeridianNavigationStyle.pressedFill }
+      if isHovered { return MeridianNavigationStyle.hoverFill }
+      return .clear
+    }
   }
 }

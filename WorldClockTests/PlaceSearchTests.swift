@@ -55,6 +55,45 @@ final class PlaceSearchTests: XCTestCase {
     XCTAssertEqual(normalized[0].timeZoneIdentifier, "Asia/Tokyo")
   }
 
+  func testNormalizerCapsSearchResultsAtTen() {
+    let rawResults = (0..<12).map { index in
+      RawPlaceSearchResult(
+        name: "Place \(index)",
+        city: "Place \(index)",
+        region: nil,
+        country: "Canada",
+        timeZoneIdentifier: "America/Vancouver",
+        latitude: 40 + Double(index),
+        longitude: -120
+      )
+    }
+
+    XCTAssertEqual(PlaceSearchNormalizer.normalize(rawResults).count, 10)
+  }
+
+  func testSuggestionFilterKeepsPlacesAndAirportsButRejectsBusinessesAndStreets() {
+    XCTAssertTrue(
+      PlaceSearchSuggestionFilter.includes(title: "Palo Alto", subtitle: "CA, United States", query: "Palo")
+    )
+    XCTAssertTrue(
+      PlaceSearchSuggestionFilter.includes(
+        title: "Vancouver International Airport",
+        subtitle: "3211 Grant McConachie Way, Richmond, BC",
+        query: "YVR"
+      )
+    )
+    XCTAssertFalse(
+      PlaceSearchSuggestionFilter.includes(
+        title: "Geometry Integrated Health",
+        subtitle: "827 Broughton St, Victoria, BC",
+        query: "GE"
+      )
+    )
+    XCTAssertFalse(
+      PlaceSearchSuggestionFilter.includes(title: "George St", subtitle: "Victoria, BC", query: "GE")
+    )
+  }
+
   @MainActor
   func testControlledProviderKeepsTestsIndependentOfNetwork() async throws {
     let expected = PlaceSearchResult(
@@ -65,26 +104,39 @@ final class PlaceSearchTests: XCTestCase {
       timeZoneIdentifier: "Pacific/Honolulu",
       coordinates: WorldCoordinates(latitude: 21.3069, longitude: -157.8583)
     )
-    let provider = ControlledPlaceSearchProvider(results: [expected])
+    let suggestion = PlaceSearchSuggestion(
+      id: "controlled",
+      title: "Honolulu",
+      subtitle: "Hawaii, United States"
+    )
+    let provider = ControlledPlaceSearchProvider(suggestions: [suggestion], result: expected)
 
-    let results = try await provider.search(query: "HNL")
+    let suggestions = try await provider.search(query: "HNL")
+    let resolved = try await provider.resolve(suggestion)
 
     XCTAssertEqual(provider.queries, ["HNL"])
-    XCTAssertEqual(results, [expected])
+    XCTAssertEqual(suggestions, [suggestion])
+    XCTAssertEqual(resolved, expected)
   }
 }
 
 @MainActor
 private final class ControlledPlaceSearchProvider: PlaceSearchProviding {
-  let results: [PlaceSearchResult]
+  let suggestions: [PlaceSearchSuggestion]
+  let result: PlaceSearchResult?
   private(set) var queries: [String] = []
 
-  init(results: [PlaceSearchResult]) {
-    self.results = results
+  init(suggestions: [PlaceSearchSuggestion], result: PlaceSearchResult?) {
+    self.suggestions = suggestions
+    self.result = result
   }
 
-  func search(query: String) async throws -> [PlaceSearchResult] {
+  func search(query: String) async throws -> [PlaceSearchSuggestion] {
     queries.append(query)
-    return results
+    return suggestions
+  }
+
+  func resolve(_ suggestion: PlaceSearchSuggestion) async throws -> PlaceSearchResult? {
+    result
   }
 }

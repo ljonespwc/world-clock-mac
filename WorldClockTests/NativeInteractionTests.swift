@@ -267,7 +267,7 @@ final class NativeInteractionTests: XCTestCase {
     XCTAssertLessThanOrEqual(frame.maxY, visible.maxY - 16)
   }
 
-  func testStandardWindowClampsRestoredFrameOnLowerDisplayAndEnforcesUsableMinimum() {
+  func testStandardWindowClampsRestoredFrameAndExpandsSmallOpeningSize() {
     let visible = NSRect(x: 0, y: -1_056, width: 1_920, height: 1_056)
     let restored = NSRect(x: 1_800, y: -1_300, width: 500, height: 400)
     let frame = StandardWindowPositioning.frame(
@@ -275,11 +275,35 @@ final class NativeInteractionTests: XCTestCase {
       visibleFrame: visible
     )
 
-    XCTAssertEqual(frame.size, StandardWindowPositioning.preferredMinimumSize)
+    XCTAssertEqual(frame.width, StandardWindowPositioning.idealSize.width)
+    XCTAssertEqual(frame.height, StandardWindowPositioning.idealSize.height)
     XCTAssertGreaterThanOrEqual(frame.minX, visible.minX + 16)
     XCTAssertLessThanOrEqual(frame.maxX, visible.maxX - 16)
     XCTAssertGreaterThanOrEqual(frame.minY, visible.minY + 16)
     XCTAssertLessThanOrEqual(frame.maxY, visible.maxY - 16)
+  }
+
+  func testStandardWindowKeepsRestoredTopEdgeWhenExpandingOpeningHeight() {
+    let visible = NSRect(x: 0, y: 25, width: 1_920, height: 1_055)
+    let restored = NSRect(x: 400, y: 361, width: 1_120, height: 600)
+    let frame = StandardWindowPositioning.frame(
+      restoredFrame: restored,
+      visibleFrame: visible
+    )
+
+    XCTAssertEqual(frame.height, StandardWindowPositioning.idealSize.height)
+    XCTAssertEqual(frame.maxY, restored.maxY)
+  }
+
+  func testStandardWindowKeepsLargerRestoredSize() {
+    let visible = NSRect(x: 0, y: 25, width: 2_560, height: 1_415)
+    let restored = NSRect(x: 300, y: 185, width: 1_420, height: 1_120)
+    let frame = StandardWindowPositioning.frame(
+      restoredFrame: restored,
+      visibleFrame: visible
+    )
+
+    XCTAssertEqual(frame.size, restored.size)
   }
 
   func testSettingsWindowRepairsZeroWidthOffscreenAutosaveFrame() {

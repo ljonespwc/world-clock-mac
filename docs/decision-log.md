@@ -87,7 +87,7 @@ Durable decisions for the product and its development environment. The product b
 - The shared ruler is symmetric around Now so past and future exploration have equal orientation. The expanded window is the primary time-travel workspace; the compact menu-bar panel reflects the same explored instant and retains direct routes to the expanded window and back to Now.
 - Command–R is the app-local Return to Now shortcut. Control–Option combinations are reserved for VoiceOver and must not be used for Meridian commands.
 - Haptic ticks were evaluated and intentionally omitted. The ruler, distance language, and synchronized movement provide sufficient orientation, while ticks during rapid dragging would add excessive feedback.
-- The compact From home / From UTC control uses a native `NSSegmentedControl` bridge to retain native focus and semantics while providing reliable selected and unselected label contrast.
+- Relative-to-home versus UTC remains a persisted per-World preference. During M10.5 refinement, the compact segmented control was removed from the home hero: Relative to home is the everyday default, UTC remains available in Settings under Time differences, and compact and expanded rows continue to reflect the active preference.
 - M4 does not integrate the globe. It preserves the canonical selected instant that M5 globe lighting and coordination will consume.
 
 ## 2026-08-31 — Post-M5 architecture review gate
@@ -112,7 +112,7 @@ Durable decisions for the product and its development environment. The product b
 
 - `ApplicationState` remains the sole mutable application owner and clock owner. Its production clock advances at minute boundaries because every implemented surface presents minute precision; tests may still inject a short interval deterministically.
 - Globe camera, projection, and interaction remain derived coordination in `GlobeViewModel`. Its selected renderer instant is published so the `NSViewRepresentable` and Metal surface reliably consume changes to the canonical application instant, including Return to Now; this does not establish a second clock or persistence path.
-- Shared clock presentation is separated only by current cohesive responsibilities: clock rows and headers, time-travel/daylight controls, and the single native offset-control bridge. The M1 proof surface and proof-only globe API are removed rather than preserved as milestone leftovers.
+- Shared clock presentation is separated only by current cohesive responsibilities: clock rows and headers, time-travel/daylight controls, and the native Settings preference for offset presentation. The M1 proof surface, proof-only globe API, and obsolete compact offset-control bridge are removed rather than preserved as milestone leftovers.
 - A shared-ruler gesture freezes its reference instant and long-range scale through pointer-up. The scale may adapt between gestures, never during one gesture.
 - The minute-boundary clock task does not retain `ApplicationState` while sleeping. Saved-place rows expose the same selection through mouse, Return, Space, and the default VoiceOver action.
 - The M5R Hooli baseline and verification record lives in `docs/m5r-review.md`. The Metal renderer remains render-on-demand and quiet at rest. Direct Energy Impact could not be captured without unsupported or elevated tooling, so CPU, idle wakeups, disk activity, sleep prevention, and renderer state are the durable energy proxies until M10's wider quality pass.
@@ -188,7 +188,7 @@ Durable decisions for the product and its development environment. The product b
 ## 2026-09-02 — M10 version 1.0 scope decisions
 
 - Multilingual or local greetings do not earn version 1.0 scope. Reconsider them after launch only if there is evidence that they materially improve the product.
-- Sharing the selected instant separately from a World does not earn version 1.0 scope. Version 1.0 sharing remains the World Card plus the independent `.meridianworld` snapshot.
+- Sharing the selected instant separately from a World does not earn version 1.0 scope. The whole World remains the unit of sharing. The September 3 shared-link decision below supersedes the earlier two-attachment delivery mechanism without changing that boundary.
 
 ## 2026-09-02 — M10 accessibility, offline behaviour, and quality closeout
 
@@ -198,3 +198,76 @@ Durable decisions for the product and its development environment. The product b
 - Lance's physical-keyboard review passed after macOS Keyboard Navigation was enabled; Tab and Shift-Tab then reached all compact-panel controls, and row arrows and shortcuts worked. Practical VoiceOver and physical sleep/wake checks also passed.
 - A physical secondary-display check was unavailable and explicitly accepted on deterministic negative-origin selection, restoration, disconnection, and clamping coverage. A forced network outage, temporary timezone mutation, and repeat signed WeatherKit proof were not required for M10 acceptance because their deterministic coverage and earlier signed-service evidence remain intact.
 - M10 is accepted and complete. M11 App Store release-candidate work is next and has not begun.
+
+## 2026-09-02 — Insert M10.5 visual identity and interaction refinement before release packaging
+
+- M10.5 is a dedicated creative refinement milestone between accepted M10 and M11. It establishes the final product identity, colour, typography, icon, information-graphic, control, composition, and motion systems across every implemented native surface and meaningful state.
+- M10.5 uses a flexible coverage ledger rather than a rigid screen-by-screen sequence. Work may move among global concepts and individual surfaces, but global decisions must be tested on representative anchor, dense, atmospheric, and accessibility surfaces before rollout, and every ledger item must be resolved or explicitly waived before acceptance.
+- The current native application is the design surface. The ten Solar Almanac studies remain directional. Accepted globe atmosphere, deep ink background, marker geometry, home halo, and cinematic Living Clock Sun and Moon remain starting constraints unless Lance explicitly reopens them.
+- Experiments stay isolated and reversible. Rejected variants, temporary selectors, review assets, and dead branches are removed; only repeated accepted decisions receive shared ownership, without adding a speculative theme engine.
+- M10.6 now follows M10.5 to implement the shared World web viewer and link-distribution flow. M10.7 then implements the richer Living Clock scene system and featured-place rotation. M11 remains the final release-candidate milestone and packages the accepted identity, sharing, and Living Clock systems while completing onboarding, signing, store presentation, clean-install testing, beta, archive validation, and submission readiness.
+
+## 2026-09-03 — M10.5 customer-facing navigation vocabulary
+
+- The reusable main window is titled **Meridian World Clock**. The active-World control displays that World's actual name with the single native macOS disclosure indicator; `My World` is user content, not a fixed navigation label.
+- The two primary views remain **Places** and **Globe**. Customer-facing actions are **Find Place**, **Edit Places**, **Share World**, and **Living Clock**. **Manage Worlds…** remains the collection-management command in the active-World menu and the macOS World menu.
+- These labels are the product vocabulary across the compact panel, expanded window, application menus, sheets, help, and accessibility copy. Existing internal names such as `AmbientDisplayView` remain implementation details; renaming types and files would add churn without improving the interface.
+
+## 2026-09-03 — M10.5 Expanded Places visual anchor
+
+- Lance accepts the complete Expanded Places presentation as M10.5's visual anchor: layout, deep blue-charcoal palette, Rajdhani clock typography, tight AM/PM treatment, system-sans hierarchy, semantic colour, SF Symbol iconography, row structure, weather presentation, daylight lanes, Shared Time Travel, spacing, selection, and responsive rows-only scrolling.
+- The accepted native capture and exact contract live in `docs/design/expanded-places-anchor-native.png` and `docs/visual-system.md`. The high-resolution generated direction remains supporting context, not a replacement for native evidence.
+- Reusable colour, clock typography, semantic-state, and interaction decisions receive narrow shared ownership. Expanded Places hero dimensions, column geometry, Earth placement, and rows-only composition remain screen-specific.
+- The next visual checkpoint is the compact panel. Later surfaces adapt the shared system to their purpose and geometry; they do not copy the Expanded Places layout or introduce a speculative theme engine.
+
+## 2026-09-03 — M10.5 compact-panel simplification
+
+- The compact panel omits Apple Weather attribution. Meridian still requires one clear, compliant product-level Apple Weather trademark and legal-link location; the intended Settings/About home must be finalized and confirmed before M11 release acceptance rather than repeated across operational clock surfaces.
+- Routine stale cached weather remains visible in each reading but does not create a transient footer during automatic refresh. The footer appears only for an active manual refresh or an actionable refresh failure, preserving retry and recovery without layout flicker.
+- The active World control is text-only with one native disclosure chevron, matching the expanded-window convention. The compact-only leading stack icon is removed.
+- Relative to home remains the everyday default. UTC remains a persisted per-World option in Settings and propagates through both compact and expanded presentations; the compact segmented control and its dedicated bridge file are removed.
+- The compact panel shows the full date once in the home summary. Remote rows keep relative-day, familiar date-aware timezone abbreviation, and relative offset; their exact local date remains in VoiceOver rather than repeating visibly. Weather occupies the lower-right information position.
+- Standard remote rows have one explicit 128-point height. The panel measures its complete five-row presentation against the active display, falls back to four complete rows when needed, and scrolls only the remote ledger beyond that limit. It never reserves an empty row when a World contains fewer remotes.
+- The active-World selector shares the expanded selector's rounded container, quiet fill, and hairline, without restoring the removed leading stack icon. Opening or switching Worlds clears stale row focus and restores the canonical row only after the new content mounts, preventing a persistent square focus ring while preserving deliberate keyboard focus.
+- Lance accepted the complete compact-panel visual and functional checkpoint on 2026-09-03 after hands-on review. This checkpoint acceptance does not close M10.5, authorize commit or push, select the next surface, or begin M11.
+
+## 2026-09-03 — Shared World links replace the two-attachment acquisition flow
+
+- The target sharing experience is one ordinary link to a read-only web presentation of the specific World being shared. The separate World Card PNG plus `.meridianworld` attachment flow proved portability in M9 but is no longer the intended customer-facing acquisition experience.
+- The shared page exposes only Meridian's two core views: Places and Globe. A recipient may select places, rotate or zoom the globe, and scrub one synchronized instant, but cannot find, add, rename, reorder, remove, save, switch Worlds, open Settings, or use Living Clock.
+- The shared World is an immutable snapshot, not a live workspace. Current time, local dates, offsets, daylight, solar transitions, and globe lighting may continue to calculate in the browser without creating any ongoing relationship to the sender.
+- The page prominently leads to Meridian in the Mac App Store and offers the validated `.meridianworld` snapshot for download and independent import. It requires no recipient account and never overwrites an existing World silently.
+- Sharing remains an explicit privacy boundary. The Mac preview must identify the World name, display names, cities, and any optional time-stamped weather snapshot that will leave the device.
+- The transport is deliberately unresolved until implementation validates URL-size limits, browser/link-preview behaviour, privacy, revocation expectations, and operating cost. A client-readable payload is preferred; any hosted option must be a narrow immutable-snapshot service, not a general application backend.
+- WeatherKit credentials never enter browser code. The shared viewer may show an explicitly time-stamped weather snapshot or a graceful weather-unavailable state; live browser WeatherKit is not assumed.
+- This decision creates **M10.6 — Shared World web viewer and link distribution**, after M10.5 and before M11. It does not retroactively alter M9's accepted evidence, start web implementation during M10.5, authorize a general backend, or begin M10.6 or M11.
+
+## 2026-09-03 — Separate Living Clock layout finish from weather-reactive scenes
+
+- M10.5 finishes Living Clock's native foreground: accepted typography, information hierarchy, controls, responsive geometry, time travel, accessibility, and weather readings for the featured home and smaller remote places. Its current day, twilight, night, Sun, and Moon compositions remain a working visual foundation rather than the final weather-reactive scene catalogue.
+- The regular compact panel, expanded Places view, and Globe keep their stable deep backgrounds. Whole-surface weather-reactive colour, imagery, and motion belong only to Living Clock.
+- **M10.7 — Living Clock scenes and featured-place rotation** follows M10.6 and precedes M11. It owns the 15-state clear/cloud/rain/storm/snow by day/twilight/night catalogue, calm automatic place rotation, manual navigation, environmental transitions, generated-asset provenance, and any accepted AI-generated video loops.
+- One place is featured at a time. Its local solar phase and weather drive the hero and environment while the remaining World entries stay visible with their own times and weather. The provisional automatic interval is 60 seconds; direct interaction or time exploration pauses it, and rotation never creates another selected instant or changes persisted order.
+- Full-window static background masters are opaque. Transparency is reserved for independently composited atmospheric or celestial overlays. All names, times, weather readings, controls, focus, and accessibility semantics remain native content above the scene.
+- Static scenes are the required foundation. Video remains evidence-gated: first prove clear day, rainy twilight, and cloudy night at representative native sizes. Accepted loops must be local, silent, seamless, paused while hidden, and paired with still posters for loading, failure, and Reduce Motion; runtime generation and downloaded scene media remain out of scope.
+- This decision defines M10.7 but does not begin it, authorize generated asset production, reopen accepted non-Living-Clock surfaces, accept M10.5 or M10.6, commit or push, or begin M11.
+
+## 2026-09-03 — Living Clock foreground identity and opening geometry
+
+- Living Clock deliberately uses a more human home hierarchy than the operational Places and Globe screens. A saved identity leads, followed by city and local date; an unlabelled home leads with the city. It does not use `Now in`.
+- Each new or reopened Living Clock fills the selected display's usable windowed bounds with a 12-point margin. Native full screen remains an explicit user choice, and the open window remains resizable.
+- The large panorama and minimum-height ultrawide strip show the featured home plus as many as five remote readings. Smaller landscape, accessibility, and compact forms keep their responsive lower limits.
+- This M10.5 foreground decision does not begin M10.7 rotation or weather-scene work, accept M10.5, or authorize commit or push.
+
+## 2026-09-03 — M10.5 Living Clock foreground checkpoint accepted
+
+- Lance accepts and locks the Living Clock foreground: Rajdhani clock typography, person-first home identity with city fallback, home weather and solar context, five supporting places in large presentations, responsive windowed layouts, existing cinematic Sun/Moon foundation, and the final supporting-type hierarchy.
+- Solar transition times follow the active World's 12/24-hour preference. The accepted foreground remains a presentation over the canonical World, selected instant, solar data, and weather state; it adds no second clock, weather path, or background-scene engine.
+- This checkpoint acceptance does not accept M10.5 as a whole, begin M10.7, commit, or push.
+
+## 2026-09-04 — Keep Worlds in Personal-first creation order
+
+- Manual World reordering is removed from version 1.0. It changed only selector and manager order and did not justify a drag affordance or permanent move controls on every World row.
+- The protected Personal World is always presented first. Additional Worlds retain stable local creation or import order; creating or importing a World appends it after existing non-Personal Worlds.
+- Existing persisted collections are normalized by moving Personal to the front while preserving the relative order of all other Worlds. World switching, naming, deletion, contents, Home, view preferences, sharing, and keyboard selection remain unchanged.
+- This M10.5 simplification supersedes M9's manual World-ordering interface without reopening M9 acceptance or affecting place reordering inside a World.

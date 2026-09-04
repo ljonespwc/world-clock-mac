@@ -24,6 +24,53 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertEqual(phase(at: sunset.addingTimeInterval(90 * 60), day: day), .night)
   }
 
+  func testSolarStatusUsesTitleCaseTransitionNamesAndWorldClockFormat() throws {
+    let timeZone = try XCTUnwrap(vancouver.timeZone)
+    let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-01T17:18:00Z"))
+    let snapshot = SolarAlmanac.snapshot(
+      at: date,
+      coordinates: vancouver.coordinates,
+      timeZone: timeZone
+    )
+
+    XCTAssertTrue(
+      AmbientSolarCopy.visibleDescription(
+        phase: .day,
+        snapshot: snapshot,
+        timeZone: timeZone,
+        clockFormat: .twelveHour
+      ).contains(
+        "· Sunset \(WorldTime.timeString(at: try XCTUnwrap(snapshot.day.sunset), in: timeZone, clockFormat: .twelveHour))"
+      )
+    )
+    let nightTwelveHour = AmbientSolarCopy.visibleDescription(
+      phase: .night,
+      snapshot: snapshot,
+      timeZone: timeZone,
+      clockFormat: .twelveHour
+    )
+    let nightTwentyFourHour = AmbientSolarCopy.visibleDescription(
+      phase: .night,
+      snapshot: snapshot,
+      timeZone: timeZone,
+      clockFormat: .twentyFourHour
+    )
+    let sunrise = try XCTUnwrap(snapshot.day.sunrise)
+    XCTAssertTrue(
+      nightTwelveHour.contains(
+        "· Sunrise \(WorldTime.timeString(at: sunrise, in: timeZone, clockFormat: .twelveHour))"
+      )
+    )
+    XCTAssertTrue(
+      nightTwentyFourHour.contains(
+        "· Sunrise \(WorldTime.timeString(at: sunrise, in: timeZone, clockFormat: .twentyFourHour))"
+      )
+    )
+    XCTAssertTrue(nightTwelveHour.contains("AM") || nightTwelveHour.contains("PM"))
+    XCTAssertFalse(nightTwentyFourHour.contains("AM"))
+    XCTAssertFalse(nightTwentyFourHour.contains("PM"))
+  }
+
   @MainActor
   func testPresentationDerivesFromCanonicalHomeAndSelectedInstant() throws {
     let selected = try XCTUnwrap(
@@ -113,12 +160,59 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: stale, units: .metric).hasPrefix("Last weather"))
     XCTAssertEqual(AmbientWeatherCopy.visibleDescription(for: .loading, units: .metric), "Weather loading")
     XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: .unavailable, units: .metric).contains("time and daylight remain live"))
+    XCTAssertEqual(
+      AmbientWeatherCopy.remoteDescription(for: current, units: .metric),
+      "17°C · Rain"
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.remoteDescription(for: forecast, units: .metric),
+      "Forecast · 17°C · Rain"
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.remoteDescription(for: stale, units: .metric),
+      "Last weather · 17°C · Rain"
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.remoteDescription(for: .loading, units: .metric),
+      "Weather loading"
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.remoteDescription(for: .unavailable, units: .metric),
+      "Weather unavailable"
+    )
+  }
+
+  func testRemoteAccessibilityLabelIncludesWeatherAndDaylight() {
+    let reading = WeatherReading(
+      date: Date(timeIntervalSince1970: 100),
+      temperatureCelsius: 17,
+      conditionCode: "rain",
+      conditionDescription: "Rain",
+      accessibilityDescription: "Rain",
+      symbolName: "cloud.rain.fill"
+    )
+    let weather = WeatherPresentation(state: .forecast, reading: reading, fetchedAt: reading.date)
+    let label = AmbientAccessibility.remoteLabel(
+      entry: vancouver,
+      time: "10:18 AM",
+      relativeDay: "Today",
+      phase: .day,
+      weather: weather,
+      units: .metric
+    )
+
+    XCTAssertTrue(label.contains("Vancouver"))
+    XCTAssertTrue(label.contains("10:18 AM"))
+    XCTAssertTrue(label.contains("Today"))
+    XCTAssertTrue(label.contains("Daylight"))
+    XCTAssertTrue(label.contains("Hourly forecast"))
+    XCTAssertTrue(label.contains("17°C"))
   }
 
   func testResponsiveCompositionRecomposesRatherThanScalingOneCanvas() {
     XCTAssertEqual(
       AmbientLayoutDecision.resolve(width: 1_600, height: 900, usesAccessibilityTextSize: false),
-      AmbientLayoutDecision(kind: .panorama, remotePlaceLimit: 4, usesHorizontalRemotePlaces: true)
+      AmbientLayoutDecision(kind: .panorama, remotePlaceLimit: 5, usesHorizontalRemotePlaces: true)
     )
     XCTAssertEqual(
       AmbientLayoutDecision.resolve(width: 900, height: 620, usesAccessibilityTextSize: false).kind,
@@ -134,6 +228,30 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertEqual(
       AmbientLayoutDecision.resolve(width: 650, height: 430, usesAccessibilityTextSize: false).kind,
       .compact
+    )
+    let wideCompact = AmbientLayoutDecision.resolve(
+      width: 1_600,
+      height: 430,
+      usesAccessibilityTextSize: false
+    )
+    XCTAssertEqual(wideCompact.kind, .compact)
+    XCTAssertEqual(wideCompact.remotePlaceLimit, 5)
+    XCTAssertTrue(wideCompact.usesHorizontalRemotePlaces)
+  }
+
+  func testHomeIdentityPrefersSavedLabelWithoutDuplicatingAnUnlabelledCity() {
+    var labelled = vancouver
+    labelled.personLabel = "Lance"
+    XCTAssertEqual(
+      AmbientHomeIdentity.resolve(entry: labelled, date: "Thursday, September 3"),
+      AmbientHomeIdentity(
+        primary: "Lance",
+        secondary: "Vancouver · Thursday, September 3"
+      )
+    )
+    XCTAssertEqual(
+      AmbientHomeIdentity.resolve(entry: vancouver, date: "Thursday, September 3"),
+      AmbientHomeIdentity(primary: "Vancouver", secondary: "Thursday, September 3")
     )
   }
 
@@ -192,24 +310,24 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertLessThanOrEqual(AmbientDrift.maximumOffset, 8)
   }
 
-  func testWindowGeometryRestoresToSecondaryDisplayAndClampsOffscreenFrames() {
+  func testLargestWindowGeometryUsesTheRestoredDisplayAndFallsBackFromOffscreenFrames() {
     let primary = NSRect(x: 0, y: 0, width: 1_440, height: 900)
     let secondary = NSRect(x: -1_920, y: 0, width: 1_920, height: 1_080)
     let restored = NSRect(x: -1_700, y: 100, width: 1_200, height: 760)
-    let secondaryResult = AmbientWindowPositioning.frame(
+    let secondaryResult = AmbientWindowPositioning.largestFrame(
       restoredFrame: restored,
       visibleFrames: [primary, secondary],
       preferredVisibleFrame: primary
     )
-    XCTAssertTrue(secondary.insetBy(dx: 12, dy: 12).contains(secondaryResult))
+    XCTAssertEqual(secondaryResult, secondary.insetBy(dx: 12, dy: 12))
 
     let disconnected = NSRect(x: 8_000, y: -4_000, width: 1_500, height: 900)
-    let clamped = AmbientWindowPositioning.frame(
+    let fallback = AmbientWindowPositioning.largestFrame(
       restoredFrame: disconnected,
       visibleFrames: [primary],
       preferredVisibleFrame: primary
     )
-    XCTAssertTrue(primary.insetBy(dx: 12, dy: 12).contains(clamped))
+    XCTAssertEqual(fallback, primary.insetBy(dx: 12, dy: 12))
   }
 
   @MainActor

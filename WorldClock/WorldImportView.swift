@@ -1,6 +1,44 @@
 import Foundation
 import SwiftUI
 
+enum WorldImportStyle {
+  static let minimumWidth: CGFloat = 720
+  static let idealWidth: CGFloat = 820
+  static let minimumHeight: CGFloat = 560
+  static let idealHeight: CGFloat = 660
+  static let rowHeight: CGFloat = 70
+  static let accessibilityRowHeight: CGFloat = 104
+
+  static func supplementaryLabel(
+    displayName: String,
+    personLabel: String?,
+    placeLabel: String?,
+    city: String
+  ) -> String {
+    var parts: [String] = []
+    if let personLabel,
+       !matches(personLabel, displayName),
+       !matches(personLabel, city) {
+      parts.append("Person: \(personLabel)")
+    }
+    if let placeLabel,
+       !matches(placeLabel, displayName),
+       !matches(placeLabel, city) {
+      parts.append("Place: \(placeLabel)")
+    }
+    return parts.joined(separator: " · ")
+  }
+
+  private static func matches(_ first: String, _ second: String) -> Bool {
+    first.compare(second, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+  }
+
+  static func placeContext(city: String, timeZoneIdentifier: String, at date: Date) -> String {
+    guard let timeZone = TimeZone(identifier: timeZoneIdentifier) else { return city }
+    return "\(city) · \(WorldTime.timeZoneAbbreviation(at: date, in: timeZone))"
+  }
+}
+
 enum WorldImportLoadResult: Equatable {
   case ready(MeridianWorldDocument, WorldImportPreview)
   case failed(String)
@@ -32,6 +70,8 @@ enum WorldImportLoader {
 }
 
 struct WorldImportView: View {
+  @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @EnvironmentObject private var applicationState: ApplicationState
   @State private var result: WorldImportLoadResult
   @State private var importedName: String?
@@ -46,165 +86,243 @@ struct WorldImportView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
-      Divider().overlay(MeridianPalette.separator)
       content
-      Divider().overlay(MeridianPalette.separator)
       actions
     }
-    .frame(minWidth: 700, minHeight: 580)
-    .background(MeridianPalette.paper)
+    .frame(
+      minWidth: WorldImportStyle.minimumWidth,
+      idealWidth: WorldImportStyle.idealWidth,
+      minHeight: WorldImportStyle.minimumHeight,
+      idealHeight: WorldImportStyle.idealHeight
+    )
+    .background(MeridianVisualStyle.surface.ignoresSafeArea())
+    .preferredColorScheme(.dark)
   }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: 5) {
-      Text(importedName == nil ? "Preview shared World" : "World imported")
-        .font(.system(size: 34, weight: .regular, design: .serif))
-      Text(importedName == nil
-        ? "Review exactly what will be copied to this Mac."
-        : "\(importedName ?? "This World") is now an independent local copy.")
-        .foregroundStyle(MeridianPalette.muted)
+    HStack(alignment: .center, spacing: 18) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text(importedName == nil ? "Import World" : "World Imported")
+          .font(.system(size: 30, weight: .medium))
+          .tracking(1.4)
+          .foregroundStyle(MeridianVisualStyle.primary)
+
+        Text(headerDetail)
+          .font(.callout)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .lineLimit(2)
+      }
+
+      Spacer(minLength: 24)
+
+      if importedName != nil {
+        Image(systemName: "checkmark.circle.fill")
+          .font(.system(size: 24, weight: .medium))
+          .foregroundStyle(MeridianVisualStyle.live)
+          .accessibilityHidden(true)
+      }
     }
-    .padding(28)
+    .padding(.horizontal, 28)
+    .padding(.top, 26)
+    .padding(.bottom, 18)
+  }
+
+  private var headerDetail: String {
+    if let importedName {
+      return "\(importedName) is now active as an independent local World."
+    }
+    switch result {
+    case .ready:
+      return "Review the people, places, and preferences before adding an independent copy to this Mac."
+    case .failed:
+      return "Meridian didn’t import or change anything on this Mac."
+    }
   }
 
   @ViewBuilder
   private var content: some View {
     switch result {
     case .failed(let message):
-      ContentUnavailableView(
-        "This World can’t be opened",
-        systemImage: "doc.badge.ellipsis",
-        description: Text(message)
-      )
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      failure(message)
     case .ready(_, let preview):
-      ScrollView {
-        VStack(alignment: .leading, spacing: 20) {
-          HStack(alignment: .firstTextBaseline) {
-            Text(preview.worldName)
-              .font(.system(size: 28, design: .serif))
-            Spacer()
-            Text("\(preview.entries.count) \(preview.entries.count == 1 ? "place" : "places")")
-              .foregroundStyle(MeridianPalette.muted)
-          }
+      previewContent(preview)
+    }
+  }
 
-          VStack(spacing: 0) {
-            ForEach(Array(preview.entries.enumerated()), id: \.offset) { _, entry in
-              importRow(entry)
-              if entry != preview.entries.last {
-                Divider().overlay(MeridianPalette.separator)
-              }
+  private func failure(_ message: String) -> some View {
+    VStack(spacing: 14) {
+      Image(systemName: "doc.badge.ellipsis")
+        .font(.system(size: 42, weight: .light))
+        .foregroundStyle(MeridianVisualStyle.accent)
+        .accessibilityHidden(true)
+
+      Text("This World can’t be opened")
+        .font(.system(size: 22, weight: .medium))
+        .foregroundStyle(MeridianVisualStyle.primary)
+
+      Text(message)
+        .font(.callout)
+        .foregroundStyle(MeridianVisualStyle.secondary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 460)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .padding(32)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func previewContent(_ preview: WorldImportPreview) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 22) {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+          Text(preview.worldName.uppercased())
+            .font(.system(size: 25, weight: .medium))
+            .tracking(0.8)
+            .foregroundStyle(MeridianVisualStyle.primary)
+            .lineLimit(2)
+
+          Spacer(minLength: 18)
+
+          Text("\(preview.entries.count) \(preview.entries.count == 1 ? "PLACE" : "PLACES")")
+            .font(.caption.weight(.semibold))
+            .tracking(0.8)
+            .foregroundStyle(MeridianVisualStyle.accent)
+        }
+
+        VStack(spacing: 0) {
+          ForEach(Array(preview.entries.enumerated()), id: \.offset) { index, entry in
+            importRow(entry)
+            if index < preview.entries.count - 1 {
+              Rectangle()
+                .fill(separatorColor)
+                .frame(height: 1)
+                .padding(.leading, 50)
             }
           }
-
-          VStack(alignment: .leading, spacing: 7) {
-            Text("World preferences")
-              .font(.headline)
-            Text("Clock: \(label(preview.clockFormat)) · Units: \(label(preview.units)) · Offsets: \(label(preview.offsetMode)) · Preferred view: \(label(preview.preferredView))")
-              .foregroundStyle(MeridianPalette.muted)
-          }
-
-          Label(
-            "Importing always creates a new independent local copy. It will not replace, merge with, or stay linked to another World.",
-            systemImage: "doc.on.doc"
-          )
-          .font(.callout.weight(.medium))
-          .foregroundStyle(MeridianPalette.dusk)
         }
-        .padding(28)
+
+        Label {
+          Text("Creates a new independent World. It won’t replace, merge with, or stay linked to another World.")
+            .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+          Image(systemName: "doc.on.doc")
+        }
+        .font(.callout.weight(.medium))
+        .foregroundStyle(MeridianVisualStyle.accent)
       }
+      .padding(.horizontal, 28)
+      .padding(.bottom, 22)
     }
   }
 
   private var actions: some View {
-    HStack {
+    HStack(spacing: 10) {
       Spacer()
-      Button(importedName == nil ? "Cancel" : "Done") { onClose() }
+
+      Button(closeActionTitle) { onClose() }
+        .buttonStyle(MeridianNavigationActionButtonStyle(
+          emphasis: closeActionEmphasis
+        ))
         .keyboardShortcut(.cancelAction)
+
       if importedName == nil, case .ready(let document, _) = result {
         Button("Import World") {
           guard let id = applicationState.importWorld(document.world) else { return }
           importedName = applicationState.worlds.first { $0.id == id }?.name
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
         .keyboardShortcut(.defaultAction)
       }
     }
-    .padding(20)
+    .padding(.horizontal, 24)
+    .padding(.top, 12)
+    .padding(.bottom, 20)
+  }
+
+  private var closeActionTitle: String {
+    if importedName != nil { return "Done" }
+    if case .failed = result { return "Close" }
+    return "Cancel"
+  }
+
+  private var closeActionEmphasis: MeridianNavigationActionEmphasis {
+    if importedName != nil { return .signature }
+    if case .failed = result { return .signature }
+    return .quiet
   }
 
   private func importRow(_ entry: WorldImportPreview.Entry) -> some View {
     HStack(spacing: 14) {
       Image(systemName: entry.isHome ? "house.fill" : "mappin")
-        .foregroundStyle(entry.isHome ? MeridianPalette.solar : MeridianPalette.dusk)
-        .frame(width: 20)
+        .font(.system(size: entry.isHome ? 15 : 16, weight: .medium))
+        .foregroundStyle(entry.isHome ? MeridianVisualStyle.solar : MeridianVisualStyle.accent)
+        .frame(width: 36)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 3) {
-        Text(entry.displayName)
-          .font(.system(size: 20, design: .serif))
-        if let personLabel = entry.personLabel {
-          Text("Person label: \(personLabel)")
+
+      VStack(alignment: .leading, spacing: 5) {
+        Text(entry.displayName.uppercased())
+          .font(.system(size: 18, weight: .medium))
+          .tracking(0.55)
+          .foregroundStyle(MeridianVisualStyle.primary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.78)
+
+        if !labelSummary(entry).isEmpty {
+          Text(labelSummary(entry))
             .font(.caption)
-            .foregroundStyle(MeridianPalette.muted)
+            .foregroundStyle(MeridianVisualStyle.secondary)
+            .lineLimit(2)
         }
-        if let placeLabel = entry.placeLabel {
-          Text("Place label: \(placeLabel)")
-            .font(.caption)
-            .foregroundStyle(MeridianPalette.muted)
-        }
-        Text("City: \(entry.city) · Timezone: \(entry.timeZoneIdentifier)")
+
+        Text(placeContext(entry))
           .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.72)
       }
-      Spacer()
-      Text(String(format: "%.4f, %.4f", entry.coordinates.latitude, entry.coordinates.longitude))
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(MeridianPalette.muted)
+
+      Spacer(minLength: 16)
     }
-    .padding(.vertical, 9)
-    .accessibilityElement(children: .combine)
+    .padding(.horizontal, 6)
+    .frame(
+      minHeight: dynamicTypeSize.isAccessibilitySize
+        ? WorldImportStyle.accessibilityRowHeight
+        : WorldImportStyle.rowHeight
+    )
+    .accessibilityElement(children: .ignore)
     .accessibilityLabel(importAccessibilityLabel(entry))
+  }
+
+  private func labelSummary(_ entry: WorldImportPreview.Entry) -> String {
+    WorldImportStyle.supplementaryLabel(
+      displayName: entry.displayName,
+      personLabel: entry.personLabel,
+      placeLabel: entry.placeLabel,
+      city: entry.city
+    )
+  }
+
+  private func placeContext(_ entry: WorldImportPreview.Entry) -> String {
+    WorldImportStyle.placeContext(
+      city: entry.city,
+      timeZoneIdentifier: entry.timeZoneIdentifier,
+      at: applicationState.selectedDate
+    )
   }
 
   private func importAccessibilityLabel(_ entry: WorldImportPreview.Entry) -> String {
     var parts = [entry.displayName]
-    if let personLabel = entry.personLabel { parts.append("person label \(personLabel)") }
-    if let placeLabel = entry.placeLabel { parts.append("place label \(placeLabel)") }
-    parts.append("city \(entry.city)")
-    parts.append("timezone \(entry.timeZoneIdentifier)")
-    parts.append(String(format: "latitude %.4f, longitude %.4f", entry.coordinates.latitude, entry.coordinates.longitude))
+    let supplementaryLabel = labelSummary(entry)
+    if !supplementaryLabel.isEmpty { parts.append(supplementaryLabel) }
+    parts.append(placeContext(entry))
     if entry.isHome { parts.append("home") }
     return parts.joined(separator: ", ")
   }
 
-  private func label(_ value: ClockFormat) -> String {
-    switch value {
-    case .system: "System"
-    case .twelveHour: "12-hour"
-    case .twentyFourHour: "24-hour"
-    }
+  private var separatorColor: Color {
+    colorSchemeContrast == .increased
+      ? Color.white.opacity(0.22)
+      : MeridianVisualStyle.separator
   }
 
-  private func label(_ value: MeasurementUnits) -> String {
-    switch value {
-    case .system: "System"
-    case .metric: "Metric"
-    case .imperial: "Imperial"
-    }
-  }
-
-  private func label(_ value: OffsetMode) -> String {
-    switch value {
-    case .relativeToHome: "From home"
-    case .utc: "UTC"
-    }
-  }
-
-  private func label(_ value: WorldView) -> String {
-    switch value {
-    case .list: "Places"
-    case .globe: "Globe"
-    case .ambient: "Ambient"
-    }
-  }
 }

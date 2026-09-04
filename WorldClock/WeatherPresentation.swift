@@ -14,17 +14,23 @@ enum WeatherTemperatureFormatter {
     formatter.numberFormatter.minimumFractionDigits = 0
 
     let temperature = Measurement(value: celsius, unit: UnitTemperature.celsius)
+    let formatted: String
     switch units {
     case .system:
       formatter.unitOptions = .naturalScale
-      return formatter.string(from: temperature)
+      formatted = formatter.string(from: temperature)
     case .metric:
       formatter.unitOptions = .providedUnit
-      return formatter.string(from: temperature.converted(to: .celsius))
+      formatted = formatter.string(from: temperature.converted(to: .celsius))
     case .imperial:
       formatter.unitOptions = .providedUnit
-      return formatter.string(from: temperature.converted(to: .fahrenheit))
+      formatted = formatter.string(from: temperature.converted(to: .fahrenheit))
     }
+
+    return formatted
+      .replacingOccurrences(of: " °", with: "°")
+      .replacingOccurrences(of: "\u{00A0}°", with: "°")
+      .replacingOccurrences(of: "\u{202F}°", with: "°")
   }
 }
 
@@ -75,6 +81,27 @@ enum WeatherCopy {
     formatter.dateTimeStyle = .named
     return formatter.localizedString(for: fetchedAt, relativeTo: now)
   }
+
+  static func surfaceStatusMessage(
+    presentations: [WeatherPresentation],
+    hasFailedRefresh: Bool,
+    retryState: WeatherRetryState,
+    now: Date
+  ) -> String? {
+    let staleDates = presentations.compactMap { presentation -> Date? in
+      presentation.state.isStale ? presentation.fetchedAt : nil
+    }
+    if retryState == .refreshing {
+      return "Updating weather for visible places. Times remain accurate."
+    }
+    if let oldest = staleDates.min(), hasFailedRefresh || retryState == .failed {
+      return "Weather refresh failed. Showing the last update from \(ageDescription(fetchedAt: oldest, now: now)). Times remain accurate."
+    }
+    if hasFailedRefresh || retryState == .failed {
+      return "Weather is unavailable. Times remain accurate."
+    }
+    return nil
+  }
 }
 
 struct WeatherReadout: View {
@@ -89,6 +116,24 @@ struct WeatherReadout: View {
   let presentation: WeatherPresentation
   let units: MeasurementUnits
   let style: Style
+
+  private var usesMeridianStyle: Bool {
+    switch style {
+    case .compact, .expanded, .homeCompact, .homeExpanded: true
+    case .detail: false
+    }
+  }
+
+  private var usesFilledSymbol: Bool {
+    switch style {
+    case .compact, .expanded, .homeCompact, .homeExpanded: true
+    case .detail: false
+    }
+  }
+
+  private var secondaryColor: Color {
+    usesMeridianStyle ? MeridianVisualStyle.secondary : MeridianPalette.muted
+  }
 
   var body: some View {
     Group {
@@ -107,35 +152,36 @@ struct WeatherReadout: View {
     switch style {
     case .compact:
       HStack(spacing: 6) {
-        symbol(reading, size: 15)
+        symbol(reading, size: 17)
         Text(temperature(reading))
-          .font(.callout.weight(.medium).monospacedDigit())
-        if presentation.state.isStale {
-          Text("Stale")
-            .font(.caption2.weight(.medium))
-            .foregroundStyle(MeridianPalette.muted)
-        }
+          .font(.system(size: 15, weight: .medium).monospacedDigit())
+        Text(conditionLine(reading))
+          .font(.system(size: 10, weight: .regular))
+          .foregroundStyle(secondaryColor)
+          .lineLimit(1)
       }
     case .expanded:
-      HStack(spacing: 9) {
-        symbol(reading, size: 23)
-        VStack(alignment: .leading, spacing: 1) {
+      HStack(spacing: 10) {
+        symbol(reading, size: 32)
+        VStack(alignment: .leading, spacing: 2) {
           Text(temperature(reading))
-            .font(.title3.weight(.medium).monospacedDigit())
+            .font(.system(size: 26, weight: .medium, design: .default).monospacedDigit())
           Text(conditionLine(reading))
-            .font(.caption)
-            .foregroundStyle(MeridianPalette.muted)
+            .font(.callout)
+            .foregroundStyle(secondaryColor)
             .lineLimit(1)
         }
       }
     case .homeCompact:
-      HStack(spacing: 5) {
-        Text(temperature(reading)).fontWeight(.medium)
-        Text("·")
-        Text(WeatherCopy.condition(for: reading))
+      HStack(spacing: 6) {
+        symbol(reading, size: 18)
+        Text(temperature(reading))
+          .font(.system(size: 15, weight: .medium).monospacedDigit())
+        Text(conditionLine(reading))
+          .font(.system(size: 11, weight: .regular))
+          .foregroundStyle(secondaryColor)
+          .lineLimit(1)
       }
-      .font(.callout)
-      .foregroundStyle(MeridianPalette.muted)
     case .homeExpanded, .detail:
       HStack(spacing: 10) {
         symbol(reading, size: style == .detail ? 24 : 27)
@@ -144,7 +190,7 @@ struct WeatherReadout: View {
             .font(.title2.weight(.medium).monospacedDigit())
           Text(conditionLine(reading))
             .font(.callout)
-            .foregroundStyle(MeridianPalette.muted)
+            .foregroundStyle(secondaryColor)
         }
       }
     }
@@ -155,17 +201,25 @@ struct WeatherReadout: View {
     switch presentation.state {
     case .loading:
       Text("Loading weather…")
-        .font(style == .compact ? .caption : .callout)
-        .foregroundStyle(MeridianPalette.muted)
+        .font(style == .compact || style == .homeCompact ? .caption : .callout)
+        .foregroundStyle(secondaryColor)
     default:
       Text("Weather unavailable")
-        .font(style == .compact ? .caption : .callout)
-        .foregroundStyle(MeridianPalette.muted)
+        .font(style == .compact || style == .homeCompact ? .caption : .callout)
+        .foregroundStyle(secondaryColor)
     }
   }
 
+  @ViewBuilder
   private func symbol(_ reading: WeatherReading, size: CGFloat) -> some View {
-    Image(systemName: reading.symbolName)
+    Group {
+      if usesFilledSymbol {
+        Image(systemName: reading.symbolName)
+          .symbolVariant(.fill)
+      } else {
+        Image(systemName: reading.symbolName)
+      }
+    }
       .font(.system(size: size, weight: .regular))
       .symbolRenderingMode(.multicolor)
       .frame(width: size + 5)
@@ -186,7 +240,13 @@ struct WeatherReadout: View {
 }
 
 struct WeatherModeSummary: View {
+  enum Style {
+    case standard
+    case expandedPlaces
+  }
+
   let mode: SelectedInstantMode
+  var style: Style = .standard
 
   var body: some View {
     Label(
@@ -194,7 +254,16 @@ struct WeatherModeSummary: View {
       systemImage: mode == .live ? "location.fill" : "clock.badge"
     )
     .font(.footnote.weight(.medium))
-    .foregroundStyle(mode == .live ? MeridianPalette.muted : MeridianPalette.dusk)
+    .foregroundStyle(summaryColor)
+  }
+
+  private var summaryColor: Color {
+    switch style {
+    case .standard:
+      mode == .live ? MeridianPalette.muted : MeridianPalette.dusk
+    case .expandedPlaces:
+      mode == .live ? MeridianVisualStyle.secondary : MeridianVisualStyle.forecast
+    }
   }
 }
 
@@ -204,6 +273,8 @@ struct WeatherSurfaceFooter: View {
   let retryState: WeatherRetryState
   let attribution: WeatherAttributionInfo?
   let now: Date
+  var showsAttribution = true
+  var usesMeridianStyle = false
   let onRetry: () -> Void
 
   var body: some View {
@@ -227,13 +298,17 @@ struct WeatherSurfaceFooter: View {
       HStack(spacing: 10) {
         Label(message, systemImage: retryState == .refreshing ? "arrow.triangle.2.circlepath" : "cloud")
           .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
+          .foregroundStyle(
+            usesMeridianStyle ? MeridianVisualStyle.secondary : MeridianPalette.muted
+          )
           .fixedSize(horizontal: false, vertical: true)
 
         Button(retryState == .refreshing ? "Updating…" : "Try weather again", action: onRetry)
           .buttonStyle(.plain)
           .font(.caption.weight(.medium))
-          .foregroundStyle(MeridianPalette.storm)
+          .foregroundStyle(
+            usesMeridianStyle ? MeridianVisualStyle.accent : MeridianPalette.storm
+          )
           .disabled(retryState == .refreshing)
           .help("Retry current and hourly weather for visible places")
       }
@@ -242,32 +317,23 @@ struct WeatherSurfaceFooter: View {
 
   @ViewBuilder
   private var attributionView: some View {
-    if let attribution {
+    if showsAttribution, let attribution {
       WeatherAttributionLink(attribution: attribution)
     }
   }
 
   private var message: String? {
-    let staleDates = presentations.compactMap { presentation -> Date? in
-      presentation.state.isStale ? presentation.fetchedAt : nil
-    }
-    if retryState == .refreshing {
-      return "Updating weather for visible places. Times remain accurate."
-    }
-    if let oldest = staleDates.min(), hasFailedRefresh || retryState == .failed {
-      return "Weather refresh failed. Showing the last update from \(WeatherCopy.ageDescription(fetchedAt: oldest, now: now)). Times remain accurate."
-    }
-    if let oldest = staleDates.min() {
-      return "Weather last updated \(WeatherCopy.ageDescription(fetchedAt: oldest, now: now)). Times remain accurate."
-    }
-    if hasFailedRefresh || retryState == .failed {
-      return "Weather is unavailable. Times remain accurate."
-    }
-    return nil
+    WeatherCopy.surfaceStatusMessage(
+      presentations: presentations,
+      hasFailedRefresh: hasFailedRefresh,
+      retryState: retryState,
+      now: now
+    )
   }
 }
 
 struct WeatherAttributionLink: View {
+  @Environment(\.colorScheme) private var colorScheme
   let attribution: WeatherAttributionInfo
 
   var body: some View {
@@ -289,13 +355,19 @@ struct WeatherAttributionLink: View {
       }
     }
     .buttonStyle(.plain)
-    .foregroundStyle(MeridianPalette.muted)
+    .foregroundStyle(
+      colorScheme == .dark ? MeridianVisualStyle.secondary : MeridianPalette.muted
+    )
     .accessibilityLabel("\(attribution.serviceName) legal attribution")
     .help("Open Apple Weather legal attribution")
   }
 
   private var attributionImage: some View {
-    AsyncImage(url: attribution.combinedMarkLightURL) { phase in
+    AsyncImage(
+      url: colorScheme == .dark
+        ? attribution.combinedMarkDarkURL
+        : attribution.combinedMarkLightURL
+    ) { phase in
       if let image = phase.image {
         image.resizable().scaledToFit()
       } else {
@@ -304,35 +376,5 @@ struct WeatherAttributionLink: View {
       }
     }
     .frame(maxWidth: 78, maxHeight: 18)
-  }
-}
-
-struct WeatherAtmosphericWash: View {
-  let presentation: WeatherPresentation
-
-  var body: some View {
-    if
-      !presentation.state.isStale,
-      let code = presentation.reading?.conditionCode,
-      let atmosphere = WeatherAtmosphere(conditionCode: code)
-    {
-      LinearGradient(
-        colors: [color(for: atmosphere).opacity(0.11), .clear],
-        startPoint: .leading,
-        endPoint: .trailing
-      )
-      .allowsHitTesting(false)
-      .accessibilityHidden(true)
-    }
-  }
-
-  private func color(for atmosphere: WeatherAtmosphere) -> Color {
-    switch atmosphere {
-    case .clear: MeridianPalette.solar
-    case .cloud: Color.gray
-    case .rain: MeridianPalette.storm
-    case .storm: MeridianPalette.dusk
-    case .snow: Color.blue.opacity(0.5)
-    }
   }
 }

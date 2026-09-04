@@ -1,13 +1,22 @@
 import SwiftUI
 
+enum PlaceSearchStyle {
+  static let minimumWidth: CGFloat = 680
+  static let idealWidth: CGFloat = 760
+  static let minimumHeight: CGFloat = 520
+  static let idealHeight: CGFloat = 620
+  static let resultRowHeight: CGFloat = 76
+}
+
 struct PlaceSearchView: View {
+  @Environment(\.colorSchemeContrast) private var colorSchemeContrast
   @Environment(\.dismiss) private var dismiss
   @EnvironmentObject private var applicationState: ApplicationState
   @State private var query = ""
-  @State private var results: [PlaceSearchResult] = []
+  @State private var suggestions: [PlaceSearchSuggestion] = []
   @State private var selectedResultID: String?
   @State private var isSearching = false
-  @State private var errorMessage: String?
+  @State private var resolvingSuggestionID: String?
   @State private var searchSequence = 0
   @FocusState private var searchFieldFocused: Bool
 
@@ -25,25 +34,42 @@ struct PlaceSearchView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack {
-        Text("Jump to a place")
-          .font(.system(size: 32, weight: .regular, design: .serif))
+      HStack(alignment: .center, spacing: 20) {
+        VStack(alignment: .leading, spacing: 5) {
+          Text("Find Place")
+            .font(.system(size: 30, weight: .medium))
+            .tracking(1.4)
+            .foregroundStyle(MeridianVisualStyle.primary)
+
+          Text("Search cities, regions, airports, and timezones.")
+            .font(.callout)
+            .foregroundStyle(MeridianVisualStyle.secondary)
+        }
+
         Spacer()
-        Button("Close") { dismiss() }
+
+        Button { dismiss() } label: {
+          Label("Close", systemImage: "xmark")
+        }
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
           .keyboardShortcut(.cancelAction)
       }
-      .padding(.horizontal, 24)
-      .padding(.top, 22)
-      .padding(.bottom, 14)
+      .padding(.horizontal, 28)
+      .padding(.top, 26)
+      .padding(.bottom, 18)
 
-      HStack(spacing: 10) {
+      HStack(spacing: 12) {
         Image(systemName: "magnifyingglass")
-          .foregroundStyle(MeridianPalette.muted)
+          .font(.system(size: 17, weight: .medium))
+          .foregroundStyle(searchFieldFocused ? MeridianVisualStyle.accent : MeridianVisualStyle.secondary)
+
         TextField("City, region, airport, or timezone abbreviation", text: $query)
           .textFieldStyle(.plain)
-          .font(.title3)
+          .font(.system(size: 18, weight: .regular))
+          .foregroundStyle(MeridianVisualStyle.primary)
+          .tint(MeridianVisualStyle.accent)
           .focused($searchFieldFocused)
-          .onSubmit { activateSelectedResult() }
+          .onSubmit { addSelectedResult() }
           .onKeyPress(keys: [.upArrow, .downArrow, .escape]) { keyPress in
             switch keyPress.key {
             case .upArrow: moveSelection(-1)
@@ -53,74 +79,99 @@ struct PlaceSearchView: View {
             }
             return .handled
           }
+
+        if !query.isEmpty, !isSearching {
+          Button {
+            query = ""
+            searchFieldFocused = true
+          } label: {
+            Image(systemName: "xmark.circle.fill")
+              .foregroundStyle(MeridianVisualStyle.tertiary)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Clear search")
+        }
+
         if isSearching {
           ProgressView()
             .controlSize(.small)
+            .tint(MeridianVisualStyle.accent)
         }
       }
-      .padding(.horizontal, 18)
-      .padding(.vertical, 12)
-      .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 10))
+      .padding(.horizontal, 16)
+      .frame(height: 52)
+      .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
       .overlay(
-        RoundedRectangle(cornerRadius: 10)
-          .stroke(MeridianPalette.separator)
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+          .stroke(
+            searchFieldFocused
+              ? MeridianVisualStyle.accent.opacity(colorSchemeContrast == .increased ? 0.90 : 0.62)
+              : Color.white.opacity(colorSchemeContrast == .increased ? 0.28 : 0.14),
+            lineWidth: searchFieldFocused ? 1.5 : 1
+          )
       )
-      .padding(.horizontal, 24)
-
-      Divider()
-        .overlay(MeridianPalette.separator)
-        .padding(.top, 18)
+      .padding(.horizontal, 28)
 
       Group {
-        if let errorMessage {
-          ContentUnavailableView(
-            "Search unavailable",
-            systemImage: "wifi.exclamationmark",
-            description: Text(errorMessage)
+        if query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 {
+          searchState(
+            title: "Find anywhere",
+            message: "Try Honolulu, YVR, Japan, or JST.",
+            symbol: "globe.americas.fill"
           )
-        } else if query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 {
-          ContentUnavailableView(
-            "Find anywhere",
-            systemImage: "globe.americas",
-            description: Text("Try Honolulu, YVR, Japan, or JST.")
+        } else if suggestions.isEmpty && isSearching {
+          searchState(
+            title: "Searching",
+            message: "Looking across cities, regions, airports, and timezones.",
+            symbol: "location.magnifyingglass",
+            showsProgress: true
           )
-        } else if results.isEmpty && !isSearching {
-          ContentUnavailableView.search(text: query)
+        } else if suggestions.isEmpty && !isSearching {
+          searchState(
+            title: "No places found",
+            message: nil,
+            symbol: "magnifyingglass"
+          )
         } else {
-          List(results, selection: $selectedResultID) { result in
-            resultRow(result)
-              .tag(result.id)
+          ScrollViewReader { proxy in
+            ScrollView {
+              LazyVStack(spacing: 0) {
+                ForEach(suggestions) { suggestion in
+                  resultRow(suggestion)
+                    .id(suggestion.id)
+
+                  if suggestion.id != suggestions.last?.id {
+                    Rectangle()
+                      .fill(MeridianVisualStyle.separator)
+                      .frame(height: 1)
+                  }
+                }
+              }
+              .padding(.horizontal, 28)
+              .padding(.top, 18)
+              .padding(.bottom, 12)
+            }
+            .onChange(of: selectedResultID) { _, newValue in
+              guard let newValue else { return }
+              withAnimation(.easeOut(duration: 0.16)) {
+                proxy.scrollTo(newValue, anchor: .center)
+              }
+            }
           }
-          .listStyle(.inset)
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-      .frame(minHeight: 300)
+      .frame(minHeight: 310)
 
-      Divider()
-        .overlay(MeridianPalette.separator)
-
-      HStack {
-        Text("Select a result to focus it on the globe before saving.")
-          .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
-        Spacer()
-        Button("Focus on globe") {
-          activateSelectedResult()
-        }
-        .disabled(selectedResult == nil)
-        .keyboardShortcut(.return, modifiers: [])
-
-        Button("Add and focus") {
-          addSelectedResult()
-        }
-        .disabled(selectedResult == nil || selectedResult.map(isSaved) == true)
-        .keyboardShortcut(.return, modifiers: .command)
-      }
-      .padding(18)
     }
-    .frame(minWidth: 620, minHeight: 500)
-    .background(MeridianPalette.paper)
+    .frame(
+      minWidth: PlaceSearchStyle.minimumWidth,
+      idealWidth: PlaceSearchStyle.idealWidth,
+      minHeight: PlaceSearchStyle.minimumHeight,
+      idealHeight: PlaceSearchStyle.idealHeight
+    )
+    .background(MeridianVisualStyle.surface.ignoresSafeArea())
+    .preferredColorScheme(.dark)
     .onAppear { searchFieldFocused = true }
     .task(id: query) {
       do {
@@ -131,102 +182,143 @@ struct PlaceSearchView: View {
     }
   }
 
-  private func resultRow(_ result: PlaceSearchResult) -> some View {
-    HStack(spacing: 14) {
+  private func resultRow(_ suggestion: PlaceSearchSuggestion) -> some View {
+    let selected = selectedResultID == suggestion.id
+    let isResolving = resolvingSuggestionID == suggestion.id
+
+    return HStack(spacing: 12) {
       Button {
-        selectedResultID = result.id
-        focus(result)
+        selectedResultID = suggestion.id
       } label: {
-        VStack(alignment: .leading, spacing: 3) {
-          Text(result.name)
-            .font(.system(size: 21, design: .serif))
-            .foregroundStyle(MeridianPalette.ink)
-          Text(resultContext(result))
-            .font(.caption)
-            .foregroundStyle(MeridianPalette.muted)
+        HStack(spacing: 14) {
+          Image(systemName: "mappin.and.ellipse")
+            .font(.system(size: 18, weight: .regular))
+            .foregroundStyle(selected ? MeridianVisualStyle.accent : MeridianVisualStyle.secondary)
+            .frame(width: 24)
+
+          VStack(alignment: .leading, spacing: 4) {
+            Text(suggestion.title)
+              .font(.system(size: 20, weight: .medium))
+              .foregroundStyle(MeridianVisualStyle.primary)
+              .lineLimit(1)
+              .minimumScaleFactor(0.78)
+
+            if !suggestion.subtitle.isEmpty {
+              Text(suggestion.subtitle)
+                .font(.callout)
+                .foregroundStyle(MeridianVisualStyle.secondary)
+                .lineLimit(1)
+            }
+          }
+
+          Spacer(minLength: 14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
 
-      if let timeZone = result.timeZone {
-        VStack(alignment: .trailing, spacing: 3) {
-          Text(
-            WorldTime.timeString(
-              at: applicationState.selectedDate,
-              in: timeZone,
-              clockFormat: applicationState.activeWorld.viewPreferences.clockFormat
-            )
-          )
-          .font(.body.monospacedDigit())
-          Text(timeZone.abbreviation(for: applicationState.selectedDate) ?? result.timeZoneIdentifier)
-            .font(.caption)
-            .foregroundStyle(MeridianPalette.muted)
+      Button {
+        Task { await add(suggestion) }
+      } label: {
+        if isResolving {
+          ProgressView()
+            .controlSize(.small)
+            .accessibilityLabel("Adding \(suggestion.title)")
+        } else {
+          Label("Add Place", systemImage: "plus")
         }
       }
-
-      Button {
-        add(result)
-      } label: {
-        Label(isSaved(result) ? "Saved" : "Add", systemImage: isSaved(result) ? "checkmark" : "plus")
-      }
-      .disabled(isSaved(result))
-      .buttonStyle(.bordered)
+      .disabled(resolvingSuggestionID != nil)
+      .buttonStyle(PlaceSearchInlineActionButtonStyle())
     }
-    .padding(.vertical, 7)
+    .padding(.horizontal, 14)
+    .frame(minHeight: PlaceSearchStyle.resultRowHeight)
+    .background(selected ? MeridianVisualStyle.selection : Color.clear)
+    .overlay(alignment: .leading) {
+      if selected {
+        Rectangle()
+          .fill(MeridianVisualStyle.accent)
+          .frame(width: colorSchemeContrast == .increased ? 4 : 3)
+      }
+    }
+    .contentShape(Rectangle())
     .accessibilityElement(children: .contain)
   }
 
-  private var selectedResult: PlaceSearchResult? {
+  @ViewBuilder
+  private func searchState(
+    title: String,
+    message: String?,
+    symbol: String,
+    showsProgress: Bool = false
+  ) -> some View {
+    VStack(spacing: 14) {
+      if showsProgress {
+        ProgressView()
+          .controlSize(.large)
+          .tint(MeridianVisualStyle.accent)
+      } else {
+        Image(systemName: symbol)
+          .font(.system(size: 42, weight: .light))
+          .symbolRenderingMode(.hierarchical)
+          .foregroundStyle(MeridianVisualStyle.accent)
+      }
+
+      Text(title.uppercased())
+        .font(.system(size: 20, weight: .medium))
+        .tracking(1.8)
+        .foregroundStyle(MeridianVisualStyle.primary)
+        .multilineTextAlignment(.center)
+
+      if let message {
+        Text(message)
+          .font(.body)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .multilineTextAlignment(.center)
+          .frame(maxWidth: 430)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    .padding(32)
+  }
+
+  private var selectedSuggestion: PlaceSearchSuggestion? {
     guard let selectedResultID else { return nil }
-    return results.first { $0.id == selectedResultID }
+    return suggestions.first { $0.id == selectedResultID }
   }
 
-  private func resultContext(_ result: PlaceSearchResult) -> String {
-    [result.city == result.name ? nil : result.city, result.context, result.timeZoneIdentifier]
-      .compactMap { $0 }
-      .joined(separator: " · ")
-  }
+  @MainActor
+  private func add(_ suggestion: PlaceSearchSuggestion) async {
+    guard resolvingSuggestionID == nil else { return }
+    resolvingSuggestionID = suggestion.id
+    defer { resolvingSuggestionID = nil }
 
-  private func isSaved(_ result: PlaceSearchResult) -> Bool {
-    applicationState.activeWorld.entries.contains {
-      $0.timeZoneIdentifier == result.timeZoneIdentifier
-        && abs($0.coordinates.latitude - result.coordinates.latitude) < 0.001
-        && abs($0.coordinates.longitude - result.coordinates.longitude) < 0.001
+    do {
+      guard let result = try await provider.resolve(suggestion),
+        applicationState.addPlace(result) != nil
+      else {
+        suggestions = []
+        selectedResultID = nil
+        return
+      }
+      _ = applicationState.setWorldView(.globe)
+      dismiss()
+      onComplete()
+    } catch {
+      suggestions = []
+      selectedResultID = nil
     }
-  }
-
-  private func focus(_ result: PlaceSearchResult) {
-    applicationState.focusSearchResult(result)
-    _ = applicationState.setWorldView(.globe)
-    dismiss()
-    onComplete()
-  }
-
-  private func add(_ result: PlaceSearchResult) {
-    guard applicationState.addPlace(result) != nil else { return }
-    _ = applicationState.setWorldView(.globe)
-    dismiss()
-    onComplete()
-  }
-
-  private func activateSelectedResult() {
-    guard let result = selectedResult else {
-      Task { await search() }
-      return
-    }
-    focus(result)
   }
 
   private func addSelectedResult() {
-    guard let result = selectedResult, !isSaved(result) else { return }
-    add(result)
+    guard let suggestion = selectedSuggestion else { return }
+    Task { await add(suggestion) }
   }
 
   private func moveSelection(_ direction: Int) {
     selectedResultID = SearchResultSelection.adjacentID(
-      in: results.map(\.id),
+      in: suggestions.map(\.id),
       from: selectedResultID,
       direction: direction
     )
@@ -239,15 +331,13 @@ struct PlaceSearchView: View {
     let sequence = searchSequence
 
     guard trimmed.count >= 2 else {
-      results = []
+      suggestions = []
       selectedResultID = nil
-      errorMessage = nil
       isSearching = false
       return
     }
 
     isSearching = true
-    errorMessage = nil
     defer {
       if searchSequence == sequence {
         isSearching = false
@@ -257,14 +347,32 @@ struct PlaceSearchView: View {
     do {
       let found = try await provider.search(query: trimmed)
       guard !Task.isCancelled, searchSequence == sequence else { return }
-      results = found
+      suggestions = found
       selectedResultID = found.first?.id
     } catch is CancellationError {
       return
     } catch {
       guard searchSequence == sequence else { return }
-      results = []
-      errorMessage = "Check your connection and try again. Saved places and the globe still work offline."
+      suggestions = []
+      selectedResultID = nil
     }
+  }
+}
+
+private struct PlaceSearchInlineActionButtonStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(.callout.weight(.medium))
+      .foregroundStyle(MeridianVisualStyle.primary)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 6)
+      .background {
+        RoundedRectangle(cornerRadius: 7, style: .continuous)
+          .fill(configuration.isPressed ? Color.white.opacity(0.12) : Color.white.opacity(0.045))
+      }
+      .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+      .opacity(isEnabled ? 1 : 0.42)
   }
 }

@@ -5,12 +5,11 @@ struct IntegratedGlobeView: View {
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @StateObject private var model = GlobeViewModel()
+  @StateObject private var solarAlmanac = SolarAlmanacCache()
   @State private var lastFocusedPlaceID: String?
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
-
-  let onSearch: () -> Void
-  let onManagePlaces: () -> Void
+  @State private var markerLayoutDecisions: [String: GlobeMarkerLayoutDecision] = [:]
 
   private var world: World { applicationState.activeWorld }
   private var focusedPlace: FocusedPlace? { applicationState.focusedPlace }
@@ -25,13 +24,11 @@ struct IntegratedGlobeView: View {
   var body: some View {
     HStack(spacing: 0) {
       globe
-
-      Divider()
-        .overlay(MeridianPalette.separator)
-
       detailPanel
-        .frame(width: 300)
+        .frame(width: 330)
     }
+    .background(MeridianVisualStyle.surface)
+    .foregroundStyle(MeridianVisualStyle.primary)
     .onAppear {
       isVisible = true
       synchronizeWeatherActivity()
@@ -55,6 +52,7 @@ struct IntegratedGlobeView: View {
       weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
     }
     .onChange(of: applicationState.activeWorld) { _, _ in
+      markerLayoutDecisions = [:]
       synchronizeModel()
       synchronizeWeatherActivity()
     }
@@ -79,24 +77,39 @@ struct IntegratedGlobeView: View {
         let candidates = visibleMarkerCandidates
         let placements = GlobeMarkerLayout.layout(
           candidates: candidates,
-          viewport: geometry.size
+          viewport: geometry.size,
+          previousDecisions: markerLayoutDecisions,
+          allowsDecisionChanges: !model.isInteracting && !model.isAnimating
         )
-        ForEach(model.places) { place in
-          if
-            let projection = model.projections[place.id],
-            projection.isVisible,
-            let placement = placements[place.id]
-          {
-            GlobePlaceMarker(
-              place: place,
-              placement: placement,
-              isSelected: focusedPlace?.id == place.id,
-              isDaylight: projection.isDaylight,
-              globeIsVisible: isVisible,
-              reduceMotion: reduceMotion,
-              onSelect: { select(place) }
-            )
+        let decisions = placements.mapValues {
+          GlobeMarkerLayoutDecision(
+            labelSide: $0.labelSide,
+            showsLabelByDefault: $0.showsLabelByDefault
+          )
+        }
+
+        ZStack {
+          ForEach(model.places) { place in
+            if
+              let projection = model.projections[place.id],
+              projection.isVisible,
+              let placement = placements[place.id]
+            {
+              GlobePlaceMarker(
+                place: place,
+                placement: placement,
+                isSelected: focusedPlace?.id == place.id,
+                isDaylight: projection.isDaylight,
+                globeIsVisible: isVisible,
+                reduceMotion: reduceMotion,
+                onSelect: { select(place) }
+              )
+            }
           }
+        }
+        .onAppear { rememberMarkerLayout(decisions) }
+        .onChange(of: decisions) { _, newDecisions in
+          rememberMarkerLayout(newDecisions)
         }
       }
 
@@ -117,126 +130,205 @@ struct IntegratedGlobeView: View {
   }
 
   private var detailPanel: some View {
-    VStack(alignment: .leading, spacing: 18) {
-      if let focusedPlace, let timeZone = focusedPlace.timeZone {
-        VStack(alignment: .leading, spacing: 5) {
-          Text(focusedPlace.name)
-            .font(.system(size: 31, weight: .regular, design: .serif))
-          if focusedPlace.name != focusedPlace.city {
-            Text(focusedPlace.city)
-              .foregroundStyle(MeridianPalette.muted)
-          }
-          Text(
-            WorldTime.fullDateString(
-              at: applicationState.selectedDate,
-              in: timeZone
-            )
-          )
-          .font(.callout)
-          .foregroundStyle(MeridianPalette.muted)
-        }
+    ScrollView {
+      VStack(alignment: .leading, spacing: 30) {
+        if let focusedPlace, let timeZone = focusedPlace.timeZone {
+          globeIdentity(focusedPlace, timeZone: timeZone)
 
+          GlobeDetailSection(title: "Weather") {
+            WeatherReadout(
+              presentation: focusedWeather,
+              units: world.viewPreferences.units,
+              style: .expanded
+            )
+
+            if isExploring {
+              WeatherModeSummary(
+                mode: applicationState.selectedInstantMode,
+                style: .expandedPlaces
+              )
+            }
+
+            WeatherSurfaceFooter(
+              presentations: [focusedWeather],
+              hasFailedRefresh: weatherCoordinator.hasFailedRefresh(
+                for: focusedPlace.coordinates
+              ),
+              retryState: weatherCoordinator.retryState,
+              attribution: weatherCoordinator.attribution,
+              now: applicationState.currentDate,
+              showsAttribution: false,
+              usesMeridianStyle: true,
+              onRetry: weatherCoordinator.retryActive
+            )
+          }
+
+          GlobeDetailSection(title: "Daylight") {
+            if let snapshot = focusedSolarSnapshot {
+              daylightStatus(
+                snapshot: snapshot,
+                coordinates: focusedPlace.coordinates,
+                timeZone: timeZone
+              )
+              HomeSolarSummary(
+                snapshot: snapshot,
+                timeZone: timeZone,
+                clockFormat: world.viewPreferences.clockFormat
+              )
+            }
+          }
+
+          if isExploring {
+            VStack(alignment: .leading, spacing: 10) {
+              Label(
+                "Exploring · \(distanceFromNow)",
+                systemImage: "clock.arrow.2.circlepath"
+              )
+              .font(.callout.weight(.medium))
+              .foregroundStyle(MeridianVisualStyle.forecast)
+
+              Button("Return to Now") { applicationState.returnToLive() }
+                .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+                .keyboardShortcut("r", modifiers: .command)
+                .help("Return the entire World to the live instant (Command–R)")
+            }
+            .accessibilityElement(children: .contain)
+          }
+
+          if case .search(let searchID) = focusedPlace.source {
+            VStack(alignment: .leading, spacing: 10) {
+              Text("This place is focused but not yet saved.")
+                .font(.callout)
+                .foregroundStyle(MeridianVisualStyle.secondary)
+              Button {
+                let result = PlaceSearchResult(
+                  id: searchID,
+                  name: focusedPlace.name,
+                  city: focusedPlace.city,
+                  context: "",
+                  timeZoneIdentifier: focusedPlace.timeZoneIdentifier,
+                  coordinates: focusedPlace.coordinates
+                )
+                _ = applicationState.addPlace(result)
+              } label: {
+                Label("Add Place", systemImage: "plus")
+              }
+              .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+            }
+          }
+        } else {
+          Text("Your world")
+            .font(.system(size: 27, weight: .medium, design: .default))
+            .textCase(.uppercase)
+            .tracking(1.2)
+          Text("Select a saved marker or find anywhere in the world.")
+            .foregroundStyle(MeridianVisualStyle.secondary)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(30)
+    }
+    .scrollIndicators(.hidden)
+    .background(MeridianVisualStyle.surface)
+  }
+
+  private func globeIdentity(_ place: FocusedPlace, timeZone: TimeZone) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(isExploring ? "SHARED MOMENT IN" : "NOW IN")
+        .font(.system(size: 11, weight: .semibold))
+        .tracking(1.5)
+        .foregroundStyle(isExploring ? MeridianVisualStyle.forecast : MeridianVisualStyle.secondary)
+
+      Text(place.displayTitle)
+        .font(.system(size: 29, weight: .medium, design: .default))
+        .textCase(.uppercase)
+        .tracking(1.2)
+        .lineLimit(1)
+        .minimumScaleFactor(0.72)
+        .padding(.top, 5)
+
+      HStack(alignment: .firstTextBaseline, spacing: 9) {
         ClockTimeText(
           value: WorldTime.timeString(
             at: applicationState.selectedDate,
             in: timeZone,
             clockFormat: world.viewPreferences.clockFormat
           ),
-          primarySize: 52,
-          periodSize: 25
+          primarySize: 60,
+          periodSize: 20,
+          customFontName: MeridianVisualStyle.clockFontName,
+          periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+          design: .default,
+          weight: .light
         )
 
-        WeatherReadout(
-          presentation: focusedWeather,
-          units: world.viewPreferences.units,
-          style: .detail
-        )
-
-        WeatherModeSummary(mode: applicationState.selectedInstantMode)
-
-        if isExploring {
-          VStack(alignment: .leading, spacing: 9) {
-            Label(
-              "Exploring · \(distanceFromNow)",
-              systemImage: "clock.arrow.2.circlepath"
-            )
-            .font(.callout.weight(.medium))
-            .foregroundStyle(MeridianPalette.dusk)
-
-            Button("Return to Now") { applicationState.returnToLive() }
-              .buttonStyle(.borderedProminent)
-              .keyboardShortcut("r", modifiers: .command)
-              .help("Return the entire World to the live instant (Command–R)")
-          }
-          .accessibilityElement(children: .contain)
-        }
-
-        HStack(spacing: 8) {
-          Circle()
-            .fill(isFocusedPlaceInDaylight ? MeridianPalette.solar : MeridianPalette.dusk)
-            .frame(width: 9, height: 9)
-            .accessibilityHidden(true)
-          Text(isFocusedPlaceInDaylight ? "In daylight" : "Across the night")
-          Text("·")
-          Text(timeZone.abbreviation(for: applicationState.selectedDate) ?? focusedPlace.timeZoneIdentifier)
-        }
-        .font(.callout.weight(.medium))
-
-        Text(coordinateDescription(focusedPlace.coordinates))
-          .font(.caption.monospacedDigit())
-          .foregroundStyle(MeridianPalette.muted)
-
-        if case .search(let searchID) = focusedPlace.source {
-          Divider().overlay(MeridianPalette.separator)
-          Text("This place is focused but not yet saved.")
-            .font(.callout)
-            .foregroundStyle(MeridianPalette.muted)
-          Button {
-            let result = PlaceSearchResult(
-              id: searchID,
-              name: focusedPlace.name,
-              city: focusedPlace.city,
-              context: "",
-              timeZoneIdentifier: focusedPlace.timeZoneIdentifier,
-              coordinates: focusedPlace.coordinates
-            )
-            _ = applicationState.addPlace(result)
-          } label: {
-            Label("Add to My places", systemImage: "plus")
-          }
-          .buttonStyle(.borderedProminent)
-        }
-      } else {
-        Text("Your world")
-          .font(.system(size: 31, design: .serif))
-        Text("Select a saved marker or search for anywhere in the world.")
-          .foregroundStyle(MeridianPalette.muted)
+        Text(WorldTime.timeZoneAbbreviation(at: applicationState.selectedDate, in: timeZone))
+          .font(.system(size: 12, weight: .semibold))
+          .tracking(0.6)
+          .foregroundStyle(MeridianVisualStyle.secondary)
       }
+      .padding(.top, 14)
 
-      Spacer()
-
-      WeatherSurfaceFooter(
-        presentations: focusedPlace == nil ? [] : [focusedWeather],
-        hasFailedRefresh: focusedPlace.map {
-          weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
-        } ?? false,
-        retryState: weatherCoordinator.retryState,
-        attribution: weatherCoordinator.attribution,
-        now: applicationState.currentDate,
-        onRetry: weatherCoordinator.retryActive
+      Text(
+        WorldTime.fullDateWithYearString(
+          at: applicationState.selectedDate,
+          in: timeZone
+        )
       )
+      .font(.callout)
+      .foregroundStyle(MeridianVisualStyle.secondary)
+      .padding(.top, 3)
 
-      Button(action: onSearch) {
-        Label("Jump anywhere", systemImage: "magnifyingglass")
+      HStack(spacing: 8) {
+        Text(relativeDayLabel(for: timeZone))
+          .foregroundStyle(isExploring ? MeridianVisualStyle.forecast : MeridianVisualStyle.live)
+        Text(offsetContext(for: timeZone))
+          .foregroundStyle(MeridianVisualStyle.secondary)
       }
-      .keyboardShortcut("f", modifiers: .command)
+      .font(.caption.weight(.semibold))
+      .textCase(.uppercase)
+      .tracking(0.5)
+      .padding(.top, 12)
 
-      Button(action: onManagePlaces) {
-        Label("Manage My places", systemImage: "slider.horizontal.3")
+      Label(
+        coordinateDescription(place.coordinates),
+        systemImage: "location"
+      )
+      .font(.caption.monospacedDigit())
+      .foregroundStyle(MeridianVisualStyle.secondary)
+      .padding(.top, 11)
+    }
+  }
+
+  private func daylightStatus(
+    snapshot: SolarAlmanacSnapshot,
+    coordinates: WorldCoordinates,
+    timeZone: TimeZone
+  ) -> some View {
+    HStack(alignment: .top, spacing: 9) {
+      Circle()
+        .fill(isFocusedPlaceInDaylight ? MeridianVisualStyle.solar : MeridianVisualStyle.lunar)
+        .frame(width: 10, height: 10)
+        .padding(.top, 5)
+        .accessibilityHidden(true)
+
+      VStack(alignment: .leading, spacing: 3) {
+        Text(isFocusedPlaceInDaylight ? "In daylight" : "In darkness")
+          .font(.callout.weight(.medium))
+          .foregroundStyle(MeridianVisualStyle.primary)
+        Text(
+          SolarTransitionCopy.description(
+            at: applicationState.selectedDate,
+            snapshot: snapshot,
+            coordinates: coordinates,
+            timeZone: timeZone
+          )
+        )
+        .font(.caption)
+        .foregroundStyle(MeridianVisualStyle.secondary)
       }
     }
-    .padding(28)
-    .background(MeridianPalette.paper)
+    .accessibilityElement(children: .combine)
   }
 
   private var visibleMarkerCandidates: [GlobeLabelCandidate] {
@@ -245,10 +337,7 @@ struct IntegratedGlobeView: View {
       return GlobeLabelCandidate(
         id: place.id,
         unitPoint: projection.unitPoint,
-        labelSize: GlobeMarkerMetrics.labelSize(
-          for: place.name,
-          isSelected: focusedPlace?.id == place.id
-        ),
+        labelSize: GlobeMarkerMetrics.labelSize(for: place.name),
         isSelected: focusedPlace?.id == place.id,
         isHome: place.isHome
       )
@@ -260,8 +349,54 @@ struct IntegratedGlobeView: View {
     return model.projections[id]?.isDaylight == true
   }
 
+  private var focusedSolarSnapshot: SolarAlmanacSnapshot? {
+    guard let focusedPlace, let timeZone = focusedPlace.timeZone else { return nil }
+    return solarAlmanac.snapshot(
+      at: applicationState.selectedDate,
+      coordinates: focusedPlace.coordinates,
+      timeZone: timeZone
+    )
+  }
+
+  private func relativeDayLabel(for timeZone: TimeZone) -> String {
+    guard let homeTimeZone = world.homeEntry?.timeZone else { return "Today" }
+    return WorldTime.relativeDay(
+      at: applicationState.selectedDate,
+      entryTimeZone: timeZone,
+      homeTimeZone: homeTimeZone
+    ).label
+  }
+
+  private func offsetContext(for timeZone: TimeZone) -> String {
+    guard let home = world.homeEntry, let homeTimeZone = home.timeZone else {
+      return ""
+    }
+    let offset = WorldTime.offsetLabel(
+      at: applicationState.selectedDate,
+      entryTimeZone: timeZone,
+      homeTimeZone: homeTimeZone,
+      mode: world.viewPreferences.offsetMode
+    )
+    switch world.viewPreferences.offsetMode {
+    case .relativeToHome:
+      if focusedPlace?.source == .saved(home.id) {
+        return "Home"
+      }
+      return "\(offset) from \(home.city)"
+    case .utc:
+      return offset
+    }
+  }
+
   private func synchronizeModel() {
     model.update(selectedDate: applicationState.selectedDate, places: globePlaces)
+  }
+
+  private func rememberMarkerLayout(
+    _ decisions: [String: GlobeMarkerLayoutDecision]
+  ) {
+    guard decisions != markerLayoutDecisions else { return }
+    markerLayoutDecisions = decisions
   }
 
   private var focusedWeather: WeatherPresentation {
@@ -342,5 +477,29 @@ struct IntegratedGlobeView: View {
       longitude,
       coordinates.longitude >= 0 ? "E" : "W"
     )
+  }
+}
+
+private struct GlobeDetailSection<Content: View>: View {
+  let title: String
+  let content: Content
+
+  init(title: String, @ViewBuilder content: () -> Content) {
+    self.title = title
+    self.content = content()
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(title)
+        .font(.system(size: 11, weight: .semibold))
+        .textCase(.uppercase)
+        .tracking(1.4)
+        .foregroundStyle(MeridianVisualStyle.tertiary)
+
+      content
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .contain)
   }
 }

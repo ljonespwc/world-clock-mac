@@ -6,6 +6,7 @@ struct SharedTimeTravelRuler: View {
   let isExploring: Bool
   let onSelect: (Date) -> Void
   let onIncrement: (Int, TimeTravelIncrement) -> Void
+  let onReturnToNow: () -> Void
 
   @State private var dragReferenceNow: Date?
   @State private var dragReferenceSpan: TimeInterval?
@@ -32,15 +33,23 @@ struct SharedTimeTravelRuler: View {
         Text("Shared time travel")
           .font(.callout.weight(.semibold))
 
-        Text(isExploring ? distance : "Live · Now")
+        Text(isExploring ? distance : "Now")
           .font(.callout)
-          .foregroundStyle(isExploring ? MeridianPalette.dusk : MeridianPalette.today)
-
-        Spacer(minLength: 12)
-
-        Text("Drag · ←/→ 30m · ⇧ 1h · ⌘ 1d · Now ⌘R")
-          .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
+          .foregroundStyle(
+            isExploring ? MeridianVisualStyle.forecast : MeridianVisualStyle.live
+          )
+        Spacer()
+      }
+      .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+      .overlay(alignment: .center) {
+        if isExploring {
+          Button("Return to Now", action: onReturnToNow)
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .keyboardShortcut("r", modifiers: .command)
+            .help("Return to the live instant (Command–R)")
+            .accessibilityHint("Restores the live clock")
+        }
       }
 
       GeometryReader { geometry in
@@ -57,7 +66,7 @@ struct SharedTimeTravelRuler: View {
             baseline.addLine(to: CGPoint(x: size.width, y: y))
             context.stroke(
               baseline,
-              with: .color(MeridianPalette.muted.opacity(0.48)),
+              with: .color(MeridianVisualStyle.secondary.opacity(0.48)),
               lineWidth: 1
             )
 
@@ -69,7 +78,9 @@ struct SharedTimeTravelRuler: View {
               mark.addLine(to: CGPoint(x: x, y: y + (major ? 7 : 4)))
               context.stroke(
                 mark,
-                with: .color(MeridianPalette.muted.opacity(major ? 0.72 : 0.36)),
+                with: .color(
+                  MeridianVisualStyle.secondary.opacity(major ? 0.72 : 0.36)
+                ),
                 lineWidth: major ? 1.2 : 1
               )
             }
@@ -77,27 +88,27 @@ struct SharedTimeTravelRuler: View {
             var nowMark = Path()
             nowMark.move(to: CGPoint(x: size.width / 2, y: y - 11))
             nowMark.addLine(to: CGPoint(x: size.width / 2, y: y + 11))
-            context.stroke(nowMark, with: .color(MeridianPalette.today), lineWidth: 2)
+            context.stroke(nowMark, with: .color(MeridianVisualStyle.live), lineWidth: 2)
           }
 
           HStack {
             Text("−\(spanLabel(for: displaySpan))")
             Spacer()
             Text("Now")
-              .fontWeight(.semibold)
+              .font(.caption.weight(.semibold).monospacedDigit())
             Spacer()
             Text("+\(spanLabel(for: displaySpan))")
           }
           .font(.caption2.monospacedDigit())
-          .foregroundStyle(MeridianPalette.muted)
+          .foregroundStyle(MeridianVisualStyle.secondary)
           .padding(.horizontal, 2)
 
           VStack(spacing: 1) {
             Circle()
-              .fill(isExploring ? MeridianPalette.solar : MeridianPalette.today)
+              .fill(isExploring ? MeridianVisualStyle.solar : MeridianVisualStyle.live)
               .frame(width: 9, height: 9)
             Rectangle()
-              .fill(isExploring ? MeridianPalette.solar : MeridianPalette.today)
+              .fill(isExploring ? MeridianVisualStyle.solar : MeridianVisualStyle.live)
               .frame(width: 2, height: 24)
           }
           .position(x: selectedX, y: geometry.size.height - 8)
@@ -117,6 +128,7 @@ struct SharedTimeTravelRuler: View {
     }
     .contentShape(Rectangle())
     .focusable()
+    .focusEffectDisabled()
     .onKeyPress(keys: [.leftArrow, .rightArrow]) { keyPress in
       let direction = keyPress.key == .leftArrow ? -1 : 1
       let amount: TimeTravelIncrement
@@ -130,7 +142,7 @@ struct SharedTimeTravelRuler: View {
       onIncrement(direction, amount)
       return .handled
     }
-    .accessibilityElement(children: .ignore)
+    .accessibilityElement(children: isExploring ? .contain : .ignore)
     .accessibilityLabel("Shared time-travel ruler")
     .accessibilityValue(isExploring ? distance : "Live at now")
     .accessibilityHint(
@@ -190,6 +202,9 @@ struct DaylightLane: View {
   private var laneY: CGFloat { style == .expanded ? 23 : 16 }
   private var laneHeight: CGFloat { style == .expanded ? 7 : 5 }
   private var horizontalInset: CGFloat { style == .expanded ? 12 : 8 }
+  private var mutedColor: Color { MeridianVisualStyle.secondary }
+  private var nightColor: Color { MeridianVisualStyle.night }
+  private var daylightColor: Color { MeridianVisualStyle.daylight }
 
   var body: some View {
     VStack(spacing: 2) {
@@ -202,7 +217,7 @@ struct DaylightLane: View {
         }
       }
       .font(.system(size: scaleFontSize, weight: .medium).monospacedDigit())
-      .foregroundStyle(MeridianPalette.muted)
+      .foregroundStyle(mutedColor)
       .padding(.horizontal, horizontalInset / 2)
 
       GeometryReader { geometry in
@@ -221,8 +236,8 @@ struct DaylightLane: View {
               Path(roundedRect: lane, cornerRadius: laneHeight / 2),
               with: .color(
                 snapshot.day.condition == .unavailable
-                  ? MeridianPalette.muted.opacity(0.16)
-                  : MeridianPalette.night.opacity(0.78)
+                  ? mutedColor.opacity(0.16)
+                  : nightColor.opacity(0.88)
               )
             )
 
@@ -237,8 +252,29 @@ struct DaylightLane: View {
               )
               context.fill(
                 Path(roundedRect: daylight, cornerRadius: laneHeight / 2),
-                with: .color(MeridianPalette.solar)
+                with: .color(daylightColor)
               )
+            }
+
+            if snapshot.day.condition != .unavailable {
+              for hour in 1..<24 {
+                let fraction = Double(hour) / 24
+                let isDaylight = snapshot.daylightRanges.contains { range in
+                  fraction >= range.start && fraction <= range.end
+                }
+                guard !isDaylight else { continue }
+                let dotSize: CGFloat = hour.isMultiple(of: 3) ? 2.0 : 1.4
+                let dot = CGRect(
+                  x: lane.minX + lane.width * fraction - dotSize / 2,
+                  y: laneMidY - dotSize / 2,
+                  width: dotSize,
+                  height: dotSize
+                )
+                context.fill(
+                  Path(ellipseIn: dot),
+                  with: .color(MeridianVisualStyle.lunar.opacity(0.72))
+                )
+              }
             }
 
             if snapshot.day.condition == .unavailable {
@@ -247,7 +283,7 @@ struct DaylightLane: View {
               unavailable.addLine(to: CGPoint(x: lane.maxX, y: laneMidY))
               context.stroke(
                 unavailable,
-                with: .color(MeridianPalette.muted.opacity(0.5)),
+                with: .color(mutedColor.opacity(0.5)),
                 style: StrokeStyle(lineWidth: 1, dash: [4, 4])
               )
             }
@@ -264,6 +300,25 @@ struct DaylightLane: View {
                 + laneWidth * SolarAlmanac.civilDayFraction(at: event.date, in: timeZone),
               y: laneMidY
             )
+          }
+
+          if snapshot.day.condition != .unavailable {
+            Image(systemName: "moon.fill")
+              .font(.system(size: style == .expanded ? 13 : 9, weight: .medium))
+              .foregroundStyle(MeridianVisualStyle.lunar)
+              .padding(2)
+              .background(MeridianVisualStyle.surface, in: Circle())
+              .position(x: horizontalInset - 1, y: laneMidY)
+              .accessibilityHidden(true)
+
+            Image(systemName: "moon.fill")
+              .font(.system(size: style == .expanded ? 13 : 9, weight: .medium))
+              .foregroundStyle(MeridianVisualStyle.lunar)
+              .padding(2)
+              .background(MeridianVisualStyle.surface, in: Circle())
+              .scaleEffect(x: -1, y: 1)
+              .position(x: horizontalInset + laneWidth + 1, y: laneMidY)
+              .accessibilityHidden(true)
           }
 
           if let marker = snapshot.marker {
@@ -298,6 +353,7 @@ struct DaylightLane: View {
     }
     .help(SolarCopy.hoverSummary(for: snapshot, in: timeZone))
     .focusable(style == .expanded)
+    .focusEffectDisabled()
     .onKeyPress(keys: [.leftArrow, .rightArrow]) { keyPress in
       guard style == .expanded, let onIncrement else { return .ignored }
       let direction = keyPress.key == .leftArrow ? -1 : 1
@@ -344,9 +400,9 @@ struct SolarBoundaryMarker: View {
   var body: some View {
     Image(systemName: "sun.max.fill")
       .font(.system(size: expanded ? 13 : 9, weight: .semibold))
-      .foregroundStyle(MeridianPalette.solar)
+      .foregroundStyle(MeridianVisualStyle.solar)
       .padding(expanded ? 3 : 2)
-      .background(MeridianPalette.paper, in: Circle())
+      .background(MeridianVisualStyle.surface, in: Circle())
       .help("\(label) \(SolarCopy.time(event.date, in: timeZone))")
       .accessibilityHidden(true)
   }
@@ -364,11 +420,15 @@ struct CelestialMarkerView: View {
     VStack(spacing: 1) {
       Image(systemName: symbolName)
         .font(.system(size: expanded ? 10 : 8, weight: .bold))
-        .foregroundStyle(marker == .sun ? MeridianPalette.solar : MeridianPalette.dusk)
+        .foregroundStyle(
+          marker == .sun
+            ? MeridianVisualStyle.solar
+            : MeridianVisualStyle.lunar
+        )
         .frame(height: expanded ? 11 : 8)
 
       Rectangle()
-        .fill(MeridianPalette.ink.opacity(0.9))
+        .fill(MeridianVisualStyle.primary.opacity(0.9))
         .frame(width: expanded ? 2 : 1.5, height: expanded ? 28 : 19)
     }
     .frame(width: expanded ? 16 : 13, height: expanded ? 40 : 28, alignment: .top)

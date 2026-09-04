@@ -1,0 +1,182 @@
+import XCTest
+
+@testable import WorldClock
+
+@MainActor
+final class MeridianVisualStyleTests: XCTestCase {
+  func testAcceptedClockTreatmentRemainsExplicit() {
+    XCTAssertEqual(MeridianVisualStyle.clockFontName, "Rajdhani-Light")
+    XCTAssertEqual(MeridianVisualStyle.clockPeriodSpacing, 2)
+  }
+
+  func testAcceptedSurfaceComponentsRemainSharedAcrossRenderingLayers() {
+    XCTAssertEqual(MeridianVisualStyle.surfaceRed, 0.018)
+    XCTAssertEqual(MeridianVisualStyle.surfaceGreen, 0.026)
+    XCTAssertEqual(MeridianVisualStyle.surfaceBlue, 0.034)
+  }
+
+  func testWorldSelectorUsesASeparateProminentControlHeight() {
+    XCTAssertEqual(MeridianNavigationStyle.height, 34)
+    XCTAssertEqual(MeridianNavigationStyle.worldMenuHeight, 42)
+    XCTAssertEqual(MeridianNavigationStyle.compactWorldLabelWidth, 205)
+    XCTAssertEqual(MeridianNavigationStyle.expandedWorldLabelWidth, 265)
+    XCTAssertEqual(CompactPanelStyle.headerHeight, 52)
+  }
+
+  func testExpandedPlacesGeometryRemainsStable() {
+    XCTAssertEqual(ExpandedPlacesStyle.heroHeight, 256)
+    XCTAssertEqual(ExpandedPlacesStyle.accessibilityHeroHeight, 360)
+    XCTAssertEqual(ExpandedPlacesStyle.horizontalInset, 42)
+    XCTAssertEqual(ExpandedPlacesStyle.rowVerticalInset, 13)
+    XCTAssertEqual(ExpandedPlacesStyle.rulerVerticalInset, 6)
+  }
+
+  func testCompactPanelPrefersFiveRowsAndFallsBackToFour() {
+    XCTAssertEqual(CompactPanelStyle.width, 460)
+    XCTAssertEqual(CompactPanelStyle.preferredVisibleRows, 5)
+    XCTAssertEqual(CompactPanelStyle.fallbackVisibleRows, 4)
+    XCTAssertEqual(
+      CompactPanelStyle.visibleRowLimit(
+        preferredPanelHeight: 887,
+        availablePanelHeight: 887
+      ),
+      5
+    )
+    XCTAssertEqual(
+      CompactPanelStyle.visibleRowLimit(
+        preferredPanelHeight: 887,
+        availablePanelHeight: 886
+      ),
+      4
+    )
+    XCTAssertEqual(CompactPanelStyle.rowsHeight(entryCount: 0, visibleRowLimit: 5), 0)
+    XCTAssertEqual(CompactPanelStyle.standardRowHeight, 128)
+    XCTAssertEqual(CompactPanelStyle.placeColumnWidth, 160)
+    XCTAssertEqual(CompactPanelStyle.rowsHeight(entryCount: 1, visibleRowLimit: 5), 129)
+    XCTAssertEqual(CompactPanelStyle.rowsHeight(entryCount: 4, visibleRowLimit: 5), 516)
+    XCTAssertEqual(CompactPanelStyle.rowsHeight(entryCount: 8, visibleRowLimit: 5), 645)
+    XCTAssertEqual(CompactPanelStyle.rowsHeight(entryCount: 8, visibleRowLimit: 4), 516)
+  }
+
+  func testFindPlaceGeometryKeepsSearchAndResultsComfortable() {
+    XCTAssertEqual(PlaceSearchStyle.minimumWidth, 680)
+    XCTAssertEqual(PlaceSearchStyle.idealWidth, 760)
+    XCTAssertEqual(PlaceSearchStyle.minimumHeight, 520)
+    XCTAssertEqual(PlaceSearchStyle.idealHeight, 620)
+    XCTAssertEqual(PlaceSearchStyle.resultRowHeight, 76)
+  }
+
+  func testEditPlacesGeometryKeepsRowsAndActionsLegible() {
+    XCTAssertEqual(PlaceManagementStyle.minimumWidth, 720)
+    XCTAssertEqual(PlaceManagementStyle.idealWidth, 820)
+    XCTAssertEqual(PlaceManagementStyle.minimumHeight, 560)
+    XCTAssertEqual(PlaceManagementStyle.idealHeight, 680)
+    XCTAssertEqual(PlaceManagementStyle.rowHeight, 74)
+    XCTAssertEqual(PlaceManagementStyle.accessibilityRowHeight, 104)
+    XCTAssertEqual(PlaceManagementStyle.homeActionWidth, 112)
+  }
+
+  func testWorldManagementGeometryKeepsRowsAndActionsLegible() {
+    XCTAssertEqual(WorldManagementStyle.minimumWidth, 720)
+    XCTAssertEqual(WorldManagementStyle.idealWidth, 820)
+    XCTAssertEqual(WorldManagementStyle.minimumHeight, 560)
+    XCTAssertEqual(WorldManagementStyle.idealHeight, 640)
+    XCTAssertEqual(WorldManagementStyle.rowHeight, 82)
+    XCTAssertEqual(WorldManagementStyle.accessibilityRowHeight, 116)
+    XCTAssertEqual(WorldManagementStyle.editorWidth, 500)
+  }
+
+  func testWorldManagementGuidesNewWorldsIntoExistingPlaceFlow() {
+    XCTAssertEqual(WorldManagementStyle.placesActionTitle(entryCount: 0), "Add Places")
+    XCTAssertEqual(WorldManagementStyle.placesActionTitle(entryCount: 1), "Add Places")
+    XCTAssertEqual(WorldManagementStyle.placesActionTitle(entryCount: 2), "Edit Places")
+    XCTAssertEqual(WorldManagementStyle.placesActionTitle(entryCount: 9), "Edit Places")
+  }
+
+  func testWorldImportGeometryKeepsPreviewAndTrustDetailsLegible() {
+    XCTAssertEqual(WorldImportStyle.minimumWidth, 720)
+    XCTAssertEqual(WorldImportStyle.idealWidth, 820)
+    XCTAssertEqual(WorldImportStyle.minimumHeight, 560)
+    XCTAssertEqual(WorldImportStyle.idealHeight, 660)
+    XCTAssertEqual(WorldImportStyle.rowHeight, 70)
+    XCTAssertEqual(WorldImportStyle.accessibilityRowHeight, 104)
+  }
+
+  func testWorldImportOmitsRedundantLabelsButKeepsDistinctContext() {
+    XCTAssertEqual(
+      WorldImportStyle.supplementaryLabel(
+        displayName: "Lance",
+        personLabel: "lance",
+        placeLabel: nil,
+        city: "Vancouver"
+      ),
+      ""
+    )
+    XCTAssertEqual(
+      WorldImportStyle.supplementaryLabel(
+        displayName: "Mum",
+        personLabel: "Mum",
+        placeLabel: "London",
+        city: "London"
+      ),
+      ""
+    )
+    XCTAssertEqual(
+      WorldImportStyle.supplementaryLabel(
+        displayName: "Family",
+        personLabel: "Maya",
+        placeLabel: "Beach House",
+        city: "Honolulu"
+      ),
+      "Person: Maya · Place: Beach House"
+    )
+  }
+
+  func testWorldImportUsesFamiliarSeasonAwareTimeZoneAbbreviations() throws {
+    let summer = try XCTUnwrap(
+      Calendar(identifier: .gregorian).date(
+        from: DateComponents(timeZone: TimeZone(secondsFromGMT: 0), year: 2026, month: 7, day: 1)
+      )
+    )
+    XCTAssertEqual(
+      WorldImportStyle.placeContext(
+        city: "Vancouver",
+        timeZoneIdentifier: "America/Vancouver",
+        at: summer
+      ),
+      "Vancouver · PDT"
+    )
+    XCTAssertEqual(
+      WorldImportStyle.placeContext(
+        city: "London",
+        timeZoneIdentifier: "Europe/London",
+        at: summer
+      ),
+      "London · BST"
+    )
+    XCTAssertEqual(
+      WorldImportStyle.placeContext(
+        city: "Tokyo",
+        timeZoneIdentifier: "Asia/Tokyo",
+        at: summer
+      ),
+      "Tokyo · JST"
+    )
+  }
+
+  func testWorldShareGeometryKeepsPreviewAndActionsVisible() {
+    XCTAssertEqual(WorldShareStyle.minimumWidth, 760)
+    XCTAssertEqual(WorldShareStyle.idealWidth, 860)
+    XCTAssertEqual(WorldShareStyle.minimumHeight, 620)
+    XCTAssertEqual(WorldShareStyle.idealHeight, 720)
+  }
+
+  func testWorldSharePickerDelegateReportsPickerDismissal() {
+    var dismissalCount = 0
+    let delegate = WorldSharePickerDelegate { dismissalCount += 1 }
+
+    delegate.notifyDismissal()
+
+    XCTAssertEqual(dismissalCount, 1)
+  }
+}

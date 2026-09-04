@@ -66,7 +66,7 @@ struct AmbientLayoutDecision: Equatable, Sendable {
     if !usesAccessibilityTextSize, width >= 1_180, height >= 680 {
       return AmbientLayoutDecision(
         kind: .panorama,
-        remotePlaceLimit: 4,
+        remotePlaceLimit: 5,
         usesHorizontalRemotePlaces: true
       )
     }
@@ -77,10 +77,32 @@ struct AmbientLayoutDecision: Equatable, Sendable {
         usesHorizontalRemotePlaces: !usesAccessibilityTextSize
       )
     }
+    if !usesAccessibilityTextSize, width >= 1_100 {
+      return AmbientLayoutDecision(
+        kind: .compact,
+        remotePlaceLimit: 5,
+        usesHorizontalRemotePlaces: true
+      )
+    }
     return AmbientLayoutDecision(
       kind: .compact,
       remotePlaceLimit: 2,
       usesHorizontalRemotePlaces: false
+    )
+  }
+}
+
+struct AmbientHomeIdentity: Equatable, Sendable {
+  let primary: String
+  let secondary: String
+
+  static func resolve(entry: WorldEntry, date: String) -> AmbientHomeIdentity {
+    if entry.displayName == entry.city {
+      return AmbientHomeIdentity(primary: entry.city, secondary: date)
+    }
+    return AmbientHomeIdentity(
+      primary: entry.displayName,
+      secondary: "\(entry.city) · \(date)"
     )
   }
 }
@@ -114,38 +136,77 @@ enum AmbientWeatherCopy {
       return "Weather unavailable · time and daylight remain live"
     }
   }
+
+  static func remoteDescription(
+    for presentation: WeatherPresentation,
+    units: MeasurementUnits
+  ) -> String {
+    guard let reading = presentation.reading else {
+      switch presentation.state {
+      case .loading: return "Weather loading"
+      default: return "Weather unavailable"
+      }
+    }
+    let temperature = WeatherTemperatureFormatter.string(
+      celsius: reading.temperatureCelsius,
+      units: units
+    )
+    let condition = WeatherCopy.condition(for: reading)
+    switch presentation.state {
+    case .current:
+      return "\(temperature) · \(condition)"
+    case .forecast:
+      return "Forecast · \(temperature) · \(condition)"
+    case .staleCurrent:
+      return "Last weather · \(temperature) · \(condition)"
+    case .staleForecast:
+      return "Stale forecast · \(temperature) · \(condition)"
+    case .loading, .unavailable:
+      return "Weather unavailable"
+    }
+  }
 }
 
 enum AmbientSolarCopy {
   static func visibleDescription(
     phase: AmbientDaylightPhase,
     snapshot: SolarAlmanacSnapshot,
-    timeZone: TimeZone
+    timeZone: TimeZone,
+    clockFormat: ClockFormat
   ) -> String {
     switch snapshot.day.condition {
     case .regular:
       switch phase {
       case .day:
-        return "Daylight · sunset \(SolarCopy.time(snapshot.day.sunset, in: timeZone))"
+        return "Daylight · Sunset \(time(snapshot.day.sunset, in: timeZone, clockFormat: clockFormat))"
       case .twilight:
         if let nearest = snapshot.day.events.min(by: {
           abs(SolarAlmanac.civilDayFraction(at: $0.date, in: timeZone) - snapshot.markerPosition)
             < abs(SolarAlmanac.civilDayFraction(at: $1.date, in: timeZone) - snapshot.markerPosition)
-        }) {
-          let name = nearest.kind == .sunrise ? "sunrise" : "sunset"
-          return "Civil twilight · \(name) \(SolarCopy.time(nearest.date, in: timeZone))"
+          }) {
+          let name = nearest.kind == .sunrise ? "Sunrise" : "Sunset"
+          return "Civil twilight · \(name) \(time(nearest.date, in: timeZone, clockFormat: clockFormat))"
         }
         return "Civil twilight"
       case .night:
-        return "Night · sunrise \(SolarCopy.time(snapshot.day.sunrise, in: timeZone))"
+        return "Night · Sunrise \(time(snapshot.day.sunrise, in: timeZone, clockFormat: clockFormat))"
       }
     case .polarDay:
-      return "Daylight · sun above the horizon all day"
+      return "Daylight · Sun above the horizon all day"
     case .polarNight:
-      return "Night · sun below the horizon all day"
+      return "Night · Sun below the horizon all day"
     case .unavailable:
       return "Daylight information unavailable"
     }
+  }
+
+  private static func time(
+    _ date: Date?,
+    in timeZone: TimeZone,
+    clockFormat: ClockFormat
+  ) -> String {
+    guard let date else { return "—" }
+    return WorldTime.timeString(at: date, in: timeZone, clockFormat: clockFormat)
   }
 }
 
@@ -193,12 +254,37 @@ enum AmbientAccessibility {
   ) -> String {
     let timeZone = entry.timeZone ?? TimeZone(secondsFromGMT: 0)!
     let instant = mode == .live ? "Live time" : "Exploring, \(distanceFromNow)"
+    let location = entry.displayName == entry.city
+      ? entry.city
+      : "\(entry.displayName), \(entry.city)"
     return [
-      "Home, \(entry.displayName)",
+      "Home, \(location)",
       WorldTime.timeString(at: selectedDate, in: timeZone, clockFormat: clockFormat),
       WorldTime.fullDateString(at: selectedDate, in: timeZone),
       instant,
-      AmbientSolarCopy.visibleDescription(phase: phase, snapshot: solar, timeZone: timeZone),
+      AmbientSolarCopy.visibleDescription(
+        phase: phase,
+        snapshot: solar,
+        timeZone: timeZone,
+        clockFormat: clockFormat
+      ),
+      WeatherCopy.accessibilityDescription(for: weather, units: units),
+    ].joined(separator: ", ")
+  }
+
+  static func remoteLabel(
+    entry: WorldEntry,
+    time: String,
+    relativeDay: String,
+    phase: AmbientDaylightPhase,
+    weather: WeatherPresentation,
+    units: MeasurementUnits
+  ) -> String {
+    [
+      entry.displayName,
+      time,
+      relativeDay,
+      phase.spokenName,
       WeatherCopy.accessibilityDescription(for: weather, units: units),
     ].joined(separator: ", ")
   }

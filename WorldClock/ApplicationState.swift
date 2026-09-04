@@ -47,12 +47,25 @@ final class ApplicationState: ObservableObject {
     liveClockEnabled = startsLiveClock
     self.liveClockInterval = liveClockInterval
     let restored = persistence.restore()
-    worlds = restored.worlds
+    let orderedWorlds = Self.personalFirst(restored.worlds)
+    worlds = orderedWorlds
     activeWorldID = restored.activeWorldID
     self.selectedDate = selectedDate
     self.selectedInstantMode = selectedInstantMode
-    focusedPlace = restored.activeWorld?.homeEntry.map(FocusedPlace.init(entry:))
+    focusedPlace = orderedWorlds
+      .first(where: { $0.id == restored.activeWorldID })?
+      .homeEntry
+      .map(FocusedPlace.init(entry:))
     removableUndo = nil
+    if orderedWorlds != restored.worlds {
+      _ = persistence.save(
+        PersistedApplicationData(
+          version: PersistedApplicationData.currentVersion,
+          worlds: orderedWorlds,
+          activeWorldID: restored.activeWorldID
+        )
+      )
+    }
     if startsLiveClock {
       startLiveClock()
     }
@@ -113,15 +126,30 @@ final class ApplicationState: ObservableObject {
   }
 
   func replaceWorlds(_ worlds: [World], activeWorldID: UUID) -> Bool {
+    let orderedWorlds = Self.personalFirst(worlds)
     let snapshot = PersistedApplicationData(
       version: PersistedApplicationData.currentVersion,
-      worlds: worlds,
+      worlds: orderedWorlds,
       activeWorldID: activeWorldID
     )
     guard persistence.save(snapshot) else { return false }
-    self.worlds = worlds
+    self.worlds = orderedWorlds
     self.activeWorldID = activeWorldID
     return true
+  }
+
+  private static func personalFirst(_ worlds: [World]) -> [World] {
+    guard
+      let personalIndex = worlds.firstIndex(where: {
+        $0.id == PersistedApplicationData.personalWorldID
+      }),
+      personalIndex != worlds.startIndex
+    else { return worlds }
+
+    var orderedWorlds = worlds
+    let personalWorld = orderedWorlds.remove(at: personalIndex)
+    orderedWorlds.insert(personalWorld, at: 0)
+    return orderedWorlds
   }
 
   @discardableResult
@@ -180,15 +208,6 @@ final class ApplicationState: ObservableObject {
     removableUndo = nil
     focusedPlace = world.homeEntry.map(FocusedPlace.init(entry:))
     return true
-  }
-
-  @discardableResult
-  func reorderWorlds(ids: [UUID]) -> Bool {
-    guard Set(ids) == Set(worlds.map(\.id)), ids.count == worlds.count else { return false }
-    let byID = Dictionary(uniqueKeysWithValues: worlds.map { ($0.id, $0) })
-    let reordered = ids.compactMap { byID[$0] }
-    guard reordered.count == worlds.count else { return false }
-    return replaceWorlds(reordered, activeWorldID: activeWorldID)
   }
 
   @discardableResult
@@ -324,6 +343,22 @@ final class ApplicationState: ObservableObject {
     if focusedPlace?.source == .saved(id) {
       focusedPlace = FocusedPlace(entry: updatedEntry)
     }
+    return true
+  }
+
+  @discardableResult
+  func setHomePlace(id: UUID) -> Bool {
+    guard
+      let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
+      let home = worlds[worldIndex].entries.first(where: { $0.id == id })
+    else { return false }
+    guard worlds[worldIndex].homeEntryID != id else { return true }
+
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].homeEntryID = id
+    guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return false }
+    removableUndo = nil
+    focusedPlace = FocusedPlace(entry: home)
     return true
   }
 

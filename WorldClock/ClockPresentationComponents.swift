@@ -4,15 +4,14 @@ struct HomeClockView: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let entry: WorldEntry
   let selectedDate: Date
+  let referenceDate: Date
   let clockFormat: ClockFormat
   let presentation: WorldSurfaceView.Presentation
-  @Binding var offsetModeBinding: OffsetMode
   let solarSnapshot: SolarAlmanacSnapshot
   let instantMode: SelectedInstantMode
   let distanceFromNow: String
   let weather: WeatherPresentation
   let units: MeasurementUnits
-  let onReturnToNow: () -> Void
 
   private var timeZone: TimeZone {
     entry.timeZone ?? TimeZone(secondsFromGMT: 0)!
@@ -22,6 +21,9 @@ struct HomeClockView: View {
   }
   private var fullDate: String {
     WorldTime.fullDateString(at: selectedDate, in: timeZone)
+  }
+  private var heroDate: String {
+    WorldTime.fullDateWithYearString(at: selectedDate, in: timeZone)
   }
 
   var body: some View {
@@ -49,107 +51,127 @@ struct HomeClockView: View {
         }
       }
     }
-    .padding(.horizontal, 42)
-    .padding(.vertical, 24)
+    .padding(.leading, ExpandedPlacesStyle.horizontalInset)
+    .padding(.trailing, 24)
+    .padding(.vertical, 28)
+    .foregroundStyle(MeridianVisualStyle.primary)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
+      "Home, \(expandedIdentityAccessibility), \(time), \(heroDate), \(instantAccessibilitySummary), \(solarAccessibilitySummary)"
     )
   }
 
   private var homeIdentity: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 3) {
         Text(
-          instantMode == .live ? "Now in \(entry.displayName)" : "Forecast at a shared moment"
-        )
-        .font(
-          .system(
-            size: instantMode == .live ? 40 : 34,
-            weight: .regular,
-            design: .serif
+          Self.contextLabel(
+            mode: instantMode,
+            selectedDate: selectedDate,
+            referenceDate: referenceDate
           )
         )
+          .font(.system(size: 13, weight: .medium, design: .default))
+          .tracking(1.8)
+          .foregroundStyle(MeridianVisualStyle.secondary)
 
-        if entry.displayName != entry.city {
-          Text(entry.city)
-            .font(.callout)
-            .foregroundStyle(MeridianPalette.muted)
-        }
+        Text(expandedDisplayTitle.uppercased())
+          .font(.system(size: 27, weight: .medium, design: .default))
+          .tracking(2.0)
+          .foregroundStyle(MeridianVisualStyle.primary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.72)
 
         ClockTimeText(
           value: time,
-          primarySize: dynamicTypeSize.isAccessibilitySize ? 96 : 84,
-          periodSize: dynamicTypeSize.isAccessibilitySize ? 48 : 42
+          primarySize: dynamicTypeSize.isAccessibilitySize ? 114 : 104,
+          periodSize: dynamicTypeSize.isAccessibilitySize ? 40 : 36,
+          customFontName: MeridianVisualStyle.clockFontName,
+          periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+          design: .default,
+          weight: .light
         )
+        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? -4 : -8)
 
         if instantMode == .live {
-          Text(fullDate)
-            .font(.title3)
-            .foregroundStyle(MeridianPalette.muted)
+          Text(heroDate)
+            .font(.system(size: 17, weight: .regular, design: .default))
+            .foregroundStyle(MeridianVisualStyle.secondary)
+            .offset(y: -3)
         } else {
           HStack(spacing: 10) {
-            Text("\(fullDate) in \(entry.displayName)")
+            Text("\(fullDate) in \(entry.city)")
               .font(.title3)
             Text("·")
-              .foregroundStyle(MeridianPalette.muted)
+              .foregroundStyle(MeridianVisualStyle.tertiary)
             Text(distanceFromNow)
               .font(.title3.weight(.medium))
-              .foregroundStyle(MeridianPalette.dusk)
+              .foregroundStyle(MeridianVisualStyle.forecast)
           }
+          .offset(y: -3)
         }
     }
   }
 
   private var homeSupportingDetails: some View {
-    VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 18) {
-        if instantMode == .exploring {
-          Button("Return to Now", action: onReturnToNow)
-            .buttonStyle(.borderedProminent)
-            .keyboardShortcut("r", modifiers: .command)
-            .help("Return to the live instant (Command–R)")
-        }
-
-        WeatherReadout(presentation: weather, units: units, style: .homeExpanded)
-          .frame(minWidth: 190, alignment: .leading)
-
-        WeatherModeSummary(mode: instantMode)
-          .frame(minWidth: 190, alignment: .leading)
-
-        HomeSolarSummary(snapshot: solarSnapshot, timeZone: timeZone)
-          .frame(minWidth: 190, alignment: .leading)
+    VStack(alignment: .leading, spacing: 18) {
+        HomeSolarSummary(
+          snapshot: solarSnapshot,
+          timeZone: timeZone,
+          clockFormat: clockFormat
+        )
+        .frame(minWidth: 205, alignment: .leading)
     }
-    .padding(.bottom, 8)
   }
 
   private var compactBody: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(alignment: .center, spacing: 10) {
-        Text(fullDate)
-          .font(.callout)
-          .foregroundStyle(MeridianPalette.muted)
+    VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(
+          Self.contextLabel(
+            mode: instantMode,
+            selectedDate: selectedDate,
+            referenceDate: referenceDate
+          )
+        )
+        .font(.system(size: 10, weight: .medium))
+        .tracking(1.4)
+        .foregroundStyle(MeridianVisualStyle.secondary)
 
-        Spacer(minLength: 8)
-
-        OffsetModePicker(selection: $offsetModeBinding, expanded: false)
+        Text(expandedDisplayTitle.uppercased())
+          .font(.system(size: 18, weight: .semibold))
+          .tracking(1.0)
+          .foregroundStyle(MeridianVisualStyle.primary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.72)
       }
-
-      if instantMode == .exploring {
-        Label("Exploring · \(distanceFromNow)", systemImage: "clock.arrow.2.circlepath")
-          .font(.footnote.weight(.medium))
-          .foregroundStyle(MeridianPalette.dusk)
-      }
+      .frame(maxWidth: .infinity, alignment: .leading)
 
       ClockTimeText(
         value: time,
-        primarySize: dynamicTypeSize.isAccessibilitySize ? 68 : 58,
-        periodSize: dynamicTypeSize.isAccessibilitySize ? 34 : 29
+        primarySize: dynamicTypeSize.isAccessibilitySize ? 76 : 66,
+        periodSize: dynamicTypeSize.isAccessibilitySize ? 28 : 23,
+        customFontName: MeridianVisualStyle.clockFontName,
+        periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+        design: .default,
+        weight: .light
       )
+      .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? -3 : -5)
 
-      HStack(spacing: 5) {
-        Text(entry.displayName)
-          .font(.body)
-        Text("·")
-          .foregroundStyle(MeridianPalette.muted)
+      HStack(alignment: .center, spacing: 10) {
+        Text(fullDate)
+          .font(.system(size: 13, weight: .regular))
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .lineLimit(1)
+
+        if instantMode == .exploring {
+          Text("· \(distanceFromNow)")
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(MeridianVisualStyle.forecast)
+            .lineLimit(1)
+        }
+
+        Spacer(minLength: 4)
+
         WeatherReadout(presentation: weather, units: units, style: .homeCompact)
       }
 
@@ -161,8 +183,9 @@ struct HomeClockView: View {
         style: .compact
       )
     }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 14)
+    .padding(.horizontal, CompactPanelStyle.horizontalInset)
+    .padding(.top, 8)
+    .padding(.bottom, 12)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
@@ -176,59 +199,100 @@ struct HomeClockView: View {
   private var instantAccessibilitySummary: String {
     instantMode == .live ? "live time" : "exploring, \(distanceFromNow)"
   }
+
+  private var expandedIdentityAccessibility: String {
+    entry.displayName == entry.city
+      ? entry.city
+      : "\(entry.city), labeled \(entry.displayName)"
+  }
+
+  private var expandedDisplayTitle: String {
+    entry.displayName == entry.city
+      ? entry.city
+      : "\(entry.city) (\(entry.displayName))"
+  }
+
+  nonisolated static func contextLabel(
+    mode: SelectedInstantMode,
+    selectedDate: Date,
+    referenceDate: Date
+  ) -> String {
+    guard mode == .exploring else { return "NOW IN" }
+
+    let offset = selectedDate.timeIntervalSince(referenceDate)
+    if offset < -30 { return "EARLIER IN" }
+    if offset > 30 { return "LATER IN" }
+    return "AT THIS TIME IN"
+  }
 }
 
 struct HomeSolarSummary: View {
   let snapshot: SolarAlmanacSnapshot
   let timeZone: TimeZone
+  let clockFormat: ClockFormat
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 15) {
       switch snapshot.day.condition {
       case .regular:
         solarLine(
           symbol: "sun.max",
-          color: MeridianPalette.solar,
-          label: "Sunrise \(SolarCopy.time(snapshot.day.sunrise, in: timeZone))"
+          color: MeridianVisualStyle.solar,
+          label: "Sunrise",
+          detail: solarTime(snapshot.day.sunrise)
         )
         solarLine(
           symbol: "moon.fill",
-          color: MeridianPalette.night,
-          label: "Sunset \(SolarCopy.time(snapshot.day.sunset, in: timeZone))"
+          color: MeridianVisualStyle.lunar,
+          label: "Sunset",
+          detail: solarTime(snapshot.day.sunset)
         )
       case .polarDay:
         solarLine(
           symbol: "sun.max.fill",
-          color: MeridianPalette.solar,
-          label: "Sun above the horizon all day"
+          color: MeridianVisualStyle.solar,
+          label: "Sun above the horizon",
+          detail: "All day"
         )
       case .polarNight:
         solarLine(
           symbol: "moon.fill",
-          color: MeridianPalette.night,
-          label: "Sun below the horizon all day"
+          color: MeridianVisualStyle.lunar,
+          label: "Sun below the horizon",
+          detail: "All day"
         )
       case .unavailable:
         solarLine(
           symbol: "questionmark.circle",
-          color: MeridianPalette.muted,
-          label: "Daylight information unavailable"
+          color: MeridianVisualStyle.secondary,
+          label: "Daylight information",
+          detail: "Unavailable"
         )
       }
     }
-    .font(.callout)
     .accessibilityHidden(true)
   }
 
-  private func solarLine(symbol: String, color: Color, label: String) -> some View {
-    HStack(spacing: 9) {
+  private func solarLine(symbol: String, color: Color, label: String, detail: String) -> some View {
+    HStack(alignment: .top, spacing: 12) {
       Image(systemName: symbol)
-        .font(.system(size: 17, weight: .medium))
+        .font(.system(size: 23, weight: .regular))
         .foregroundStyle(color)
-        .frame(width: 22)
-      Text(label)
-        .foregroundStyle(MeridianPalette.muted)
+        .frame(width: 28, height: 30)
+
+      VStack(alignment: .leading, spacing: 1) {
+        Text(label)
+          .font(.system(size: 16, weight: .medium, design: .default))
+        Text(detail)
+          .font(.system(size: 16, weight: .regular, design: .default).monospacedDigit())
+      }
+      .foregroundStyle(MeridianVisualStyle.secondary)
     }
+  }
+
+  private func solarTime(_ date: Date?) -> String {
+    guard let date else { return "—" }
+    return WorldTime.timeString(at: date, in: timeZone, clockFormat: clockFormat)
   }
 }
 
@@ -274,12 +338,18 @@ struct WorldEntryRow: View {
     )
   }
   private var offset: String {
-    WorldTime.offsetLabel(
+    if entry.id == homeEntryID, offsetMode == .relativeToHome {
+      return "Home"
+    }
+    return WorldTime.offsetLabel(
       at: selectedDate,
       entryTimeZone: timeZone,
       homeTimeZone: homeTimeZone,
       mode: offsetMode
     )
+  }
+  private var timeZoneAbbreviation: String {
+    WorldTime.timeZoneAbbreviation(at: selectedDate, in: timeZone)
   }
 
   var body: some View {
@@ -298,7 +368,15 @@ struct WorldEntryRow: View {
           HStack(alignment: .firstTextBaseline, spacing: 16) {
             placeColumn(expanded: true)
             Spacer(minLength: 12)
-            ClockTimeText(value: time, primarySize: 40, periodSize: 21)
+            ClockTimeText(
+              value: time,
+              primarySize: 40,
+              periodSize: 16,
+              customFontName: MeridianVisualStyle.clockFontName,
+              periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+              design: .default,
+              weight: .light
+            )
           }
           Text("\(date) · \(relativeDay.label) · \(offset)")
             .font(.title3.weight(.medium))
@@ -317,29 +395,26 @@ struct WorldEntryRow: View {
         standardExpandedBody
       }
     }
-    .padding(.horizontal, 42)
-    .padding(.vertical, 13)
+    .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
+    .padding(.vertical, ExpandedPlacesStyle.rowVerticalInset)
+    .foregroundStyle(MeridianVisualStyle.primary)
     .background {
-      ZStack {
-        WeatherAtmosphericWash(presentation: weather)
-        if isSelected {
-          MeridianPalette.solar.opacity(usesIncreasedContrast ? 0.18 : 0.09)
-        }
+      if isSelected {
+        MeridianVisualStyle.accent.opacity(usesIncreasedContrast ? 0.20 : 0.10)
       }
     }
-    .overlay {
+    .overlay(alignment: .leading) {
       if isSelected {
         Rectangle()
-          .stroke(
-            MeridianPalette.ink.opacity(usesIncreasedContrast ? 0.72 : 0.22),
-            lineWidth: usesIncreasedContrast ? 2 : 1
-          )
-          .allowsHitTesting(false)
+          .fill(MeridianVisualStyle.accent.opacity(usesIncreasedContrast ? 1 : 0.72))
+          .frame(width: usesIncreasedContrast ? 4 : 3)
+          .accessibilityHidden(true)
       }
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: onSelect)
     .focusable()
+    .focusEffectDisabled()
     .focused(focusBinding, equals: entry.id)
     .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { keyPress in
       switch keyPress.key {
@@ -358,28 +433,37 @@ struct WorldEntryRow: View {
   private var standardExpandedBody: some View {
     HStack(alignment: .center, spacing: 18) {
       placeColumn(expanded: true)
-        .frame(width: 180, alignment: .leading)
+        .frame(width: 220, alignment: .leading)
 
-      VStack(alignment: .leading, spacing: 2) {
-        ClockTimeText(value: time, primarySize: 34, periodSize: 18)
-        Text(date)
-          .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
-      }
+      ClockTimeText(
+        value: time,
+        primarySize: 42,
+        periodSize: 16,
+        customFontName: MeridianVisualStyle.clockFontName,
+        periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+        design: .default,
+        weight: .light
+      )
       .frame(width: 145, alignment: .leading)
 
-      Text(relativeDay.label)
-        .font(.body.weight(.medium))
-        .foregroundStyle(relativeDayColor)
-        .frame(width: 72, alignment: .leading)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(relativeDay.label.uppercased())
+          .font(.system(size: 14, weight: .medium, design: .default))
+          .foregroundStyle(relativeDayColor)
 
-      Text(offset)
-        .font(.callout.monospacedDigit().weight(.medium))
-        .foregroundStyle(MeridianPalette.muted)
-        .frame(width: 72, alignment: .leading)
+        HStack(spacing: 6) {
+          Text(timeZoneAbbreviation.uppercased())
+          Text(offset)
+            .monospacedDigit()
+        }
+          .font(.system(size: 12, weight: .medium, design: .default))
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .tracking(0.8)
+      }
+      .frame(width: 120, alignment: .leading)
 
       WeatherReadout(presentation: weather, units: units, style: .expanded)
-        .frame(width: 140, alignment: .leading)
+        .frame(width: 160, alignment: .leading)
 
       DaylightLane(
         snapshot: solarSnapshot,
@@ -403,23 +487,24 @@ struct WorldEntryRow: View {
       }
     }
     .padding(.horizontal, 16)
-    .padding(.vertical, 11)
+    .padding(.vertical, 8)
     .background {
       if isSelected {
-        MeridianPalette.solar.opacity(usesIncreasedContrast ? 0.24 : 0.13)
+        MeridianVisualStyle.accent.opacity(usesIncreasedContrast ? 0.20 : 0.10)
       }
     }
     .overlay(alignment: .leading) {
       if isSelected {
         Rectangle()
-          .fill(usesIncreasedContrast ? MeridianPalette.ink : MeridianPalette.solar)
-          .frame(width: usesIncreasedContrast ? 5 : 3)
+          .fill(MeridianVisualStyle.accent.opacity(usesIncreasedContrast ? 1 : 0.72))
+          .frame(width: usesIncreasedContrast ? 4 : 3)
           .accessibilityHidden(true)
       }
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: onSelect)
     .focusable()
+    .focusEffectDisabled()
     .focused(focusBinding, equals: entry.id)
     .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { keyPress in
       switch keyPress.key {
@@ -436,31 +521,42 @@ struct WorldEntryRow: View {
   }
 
   private var standardCompactBody: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(alignment: .firstTextBaseline, spacing: 9) {
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(alignment: .center, spacing: 10) {
         placeColumn(expanded: false)
+          .frame(width: CompactPanelStyle.placeColumnWidth, alignment: .leading)
 
-        Spacer(minLength: 5)
+        ClockTimeText(
+          value: time,
+          primarySize: 30,
+          periodSize: 11,
+          customFontName: MeridianVisualStyle.clockFontName,
+          periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+          design: .default,
+          weight: .light
+        )
+        .frame(width: 104, alignment: .leading)
 
-        ClockTimeText(value: time, primarySize: 25, periodSize: 13)
+        Spacer(minLength: 2)
 
-        Text(relativeDay.label)
-          .font(.footnote.weight(.medium))
-          .foregroundStyle(relativeDayColor)
+        VStack(alignment: .trailing, spacing: 1) {
+          Text(relativeDay.label.uppercased())
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(relativeDayColor)
 
-        Text(offset)
-          .font(.footnote.monospacedDigit().weight(.medium))
-          .foregroundStyle(MeridianPalette.muted)
-          .frame(minWidth: 38, alignment: .trailing)
+          HStack(spacing: 4) {
+            Text(timeZoneAbbreviation.uppercased())
+            Text(offset).monospacedDigit()
+          }
+          .font(.system(size: 9, weight: .medium))
+          .tracking(0.45)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+        }
+        .frame(width: 104, alignment: .trailing)
       }
 
-      HStack(spacing: 8) {
-        WeatherReadout(presentation: weather, units: units, style: .compact)
-        Spacer(minLength: 8)
-        Text(date)
-          .font(.caption)
-          .foregroundStyle(MeridianPalette.muted)
-      }
+      WeatherReadout(presentation: weather, units: units, style: .compact)
+        .frame(maxWidth: .infinity, alignment: .trailing)
 
       DaylightLane(
         snapshot: solarSnapshot,
@@ -477,10 +573,19 @@ struct WorldEntryRow: View {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         placeColumn(expanded: false)
         Spacer(minLength: 8)
-        ClockTimeText(value: time, primarySize: 30, periodSize: 16)
+        ClockTimeText(
+          value: time,
+          primarySize: 36,
+          periodSize: 15,
+          customFontName: MeridianVisualStyle.clockFontName,
+          periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
+          design: .default,
+          weight: .light
+        )
       }
-      Text("\(relativeDay.label) · \(offset) · \(date)")
+      Text("\(relativeDay.label) · \(timeZoneAbbreviation) \(offset)")
         .font(.headline.weight(.medium))
+        .foregroundStyle(relativeDayColor)
       WeatherReadout(presentation: weather, units: units, style: .compact)
       DaylightLane(
         snapshot: solarSnapshot,
@@ -492,41 +597,66 @@ struct WorldEntryRow: View {
     }
   }
 
+  @ViewBuilder
   private func placeColumn(expanded: Bool) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      HStack(alignment: .center, spacing: 6) {
+    if expanded {
+      VStack(alignment: .leading, spacing: 2) {
         Text(entry.displayName)
-          .font(
-            .system(
-              size: expanded ? 27 : 19,
-              weight: .regular,
-              design: .serif
-            )
-          )
+          .font(.system(size: 25, weight: .medium, design: .default))
+          .textCase(.uppercase)
+          .tracking(0.45)
           .lineLimit(1)
           .truncationMode(.tail)
 
+        if entry.displayName != entry.city {
+          Text(entry.city)
+            .font(.caption)
+            .foregroundStyle(MeridianVisualStyle.secondary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+        }
+      }
+      .overlay(alignment: .leading) {
         if entry.id == homeEntryID {
-          Image(systemName: "house.fill")
-            .font(.system(size: expanded ? 11 : 9, weight: .medium))
-            .foregroundStyle(MeridianPalette.solar)
-            .frame(width: expanded ? 14 : 12, height: expanded ? 14 : 12)
+          Image(systemName: "house")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(MeridianVisualStyle.accent)
+            .frame(width: 15, height: 15)
+            .offset(x: -22)
             .accessibilityHidden(true)
         }
       }
-
-      if entry.displayName != entry.city {
-        Text(entry.city)
-          .font(expanded ? .caption : .footnote)
-          .foregroundStyle(MeridianPalette.muted)
+    } else {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(entry.displayName)
+          .font(.system(size: 16, weight: .semibold, design: .default))
+          .textCase(.uppercase)
+          .tracking(0.45)
           .lineLimit(1)
+          .minimumScaleFactor(0.88)
           .truncationMode(.tail)
+          .help(entry.displayName)
+
+        if entry.displayName != entry.city {
+          Text(entry.city)
+            .font(.system(size: 10, weight: .regular))
+            .foregroundStyle(MeridianVisualStyle.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.88)
+            .truncationMode(.tail)
+            .help(entry.city)
+        }
       }
     }
   }
 
   private var relativeDayColor: Color {
-    relativeDay == .today ? MeridianPalette.today : MeridianPalette.dusk
+    if presentation == .window {
+      return relativeDay == .today
+        ? MeridianVisualStyle.live
+        : MeridianVisualStyle.forecast
+    }
+    return relativeDay == .today ? MeridianVisualStyle.live : MeridianVisualStyle.forecast
   }
 
   private var accessibilityLabel: String {
@@ -540,6 +670,28 @@ struct ClockTimeText: View {
   let value: String
   let primarySize: CGFloat
   let periodSize: CGFloat
+  var customFontName: String?
+  var periodSpacing: CGFloat?
+  var design: Font.Design = .serif
+  var weight: Font.Weight = .regular
+
+  init(
+    value: String,
+    primarySize: CGFloat,
+    periodSize: CGFloat,
+    customFontName: String? = nil,
+    periodSpacing: CGFloat? = nil,
+    design: Font.Design = .serif,
+    weight: Font.Weight = .regular
+  ) {
+    self.value = value
+    self.primarySize = primarySize
+    self.periodSize = periodSize
+    self.customFontName = customFontName
+    self.periodSpacing = periodSpacing
+    self.design = design
+    self.weight = weight
+  }
 
   private var pieces: (clock: String, period: String?) {
     Self.pieces(for: value)
@@ -556,15 +708,34 @@ struct ClockTimeText: View {
   }
 
   var body: some View {
-    HStack(alignment: .lastTextBaseline, spacing: primarySize > 40 ? 8 : 4) {
+    HStack(alignment: .lastTextBaseline, spacing: resolvedPeriodSpacing) {
       Text(pieces.clock)
-        .font(.system(size: primarySize, weight: .regular, design: .serif).monospacedDigit())
+        .font(primaryFont.monospacedDigit())
 
       if let period = pieces.period {
         Text(period)
-          .font(.system(size: periodSize, weight: .regular, design: .serif))
+          .font(periodFont)
+          .textCase(.uppercase)
       }
     }
     .lineLimit(1)
+  }
+
+  private var resolvedPeriodSpacing: CGFloat {
+    periodSpacing ?? (primarySize > 40 ? 8 : 4)
+  }
+
+  private var primaryFont: Font {
+    if let customFontName {
+      return .custom(customFontName, fixedSize: primarySize)
+    }
+    return .system(size: primarySize, weight: weight, design: design)
+  }
+
+  private var periodFont: Font {
+    if customFontName != nil {
+      return .system(size: periodSize, weight: .light, design: .default)
+    }
+    return .system(size: periodSize, weight: .medium, design: design)
   }
 }

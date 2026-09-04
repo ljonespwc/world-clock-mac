@@ -30,6 +30,7 @@ struct WorldSurfaceView: View {
   @State private var isSearching = false
   @State private var isManagingWorlds = false
   @State private var isSharingWorld = false
+  @State private var opensPlacesAfterWorlds = false
 
   let presentation: Presentation
   let onDismiss: () -> Void
@@ -37,6 +38,7 @@ struct WorldSurfaceView: View {
   let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
+  var compactVisibleRowLimit = CompactPanelStyle.preferredVisibleRows
   var reviewOverrides: ClockSurfaceReviewOverrides? = nil
 
   private var effectiveReduceMotion: Bool {
@@ -54,6 +56,7 @@ struct WorldSurfaceView: View {
       switch presentation {
       case .menuBar:
         CompactClockSurface(
+          visibleRowLimit: compactVisibleRowLimit,
           onDismiss: onDismiss,
           onOpenExpanded: onOpenExpanded,
           onOpenAmbient: onOpenAmbient,
@@ -66,10 +69,10 @@ struct WorldSurfaceView: View {
         expandedSurface
       }
     }
-    .background(MeridianPalette.paper)
-    .foregroundStyle(MeridianPalette.ink)
-    .tint(MeridianPalette.solar)
-    .preferredColorScheme(.light)
+    .background(surfaceBackground)
+    .foregroundStyle(surfaceForeground)
+    .tint(surfaceTint)
+    .preferredColorScheme(.dark)
     .environment(
       \.clockSurfaceForcedIncreasedContrast,
       reviewOverrides?.increasedContrast == true
@@ -80,14 +83,20 @@ struct WorldSurfaceView: View {
         isSearching = true
       }
     }
+    .onReceive(NotificationCenter.default.publisher(for: .meridianManagePlaces)) { _ in
+      if presentation == .window { isManagingPlaces = true }
+    }
     .onReceive(NotificationCenter.default.publisher(for: .meridianManageWorlds)) { _ in
       if presentation == .window { isManagingWorlds = true }
     }
     .onReceive(NotificationCenter.default.publisher(for: .meridianShareWorld)) { _ in
       if presentation == .window { isSharingWorld = true }
     }
-    .sheet(isPresented: $isManagingWorlds) {
-      WorldManagementView()
+    .sheet(isPresented: $isManagingWorlds, onDismiss: openPlacesAfterWorldsIfNeeded) {
+      WorldManagementView {
+        opensPlacesAfterWorlds = true
+        isManagingWorlds = false
+      }
         .environmentObject(applicationState)
     }
     .sheet(isPresented: $isSharingWorld) {
@@ -96,19 +105,23 @@ struct WorldSurfaceView: View {
     }
   }
 
+  private func openPlacesAfterWorldsIfNeeded() {
+    guard opensPlacesAfterWorlds else { return }
+    opensPlacesAfterWorlds = false
+    onOpenExpanded()
+    Task { @MainActor in
+      await Task.yield()
+      NotificationCenter.default.post(name: .meridianManagePlaces, object: nil)
+    }
+  }
+
   private var expandedSurface: some View {
     VStack(spacing: 0) {
       expandedToolbar
 
-      Divider()
-        .overlay(MeridianPalette.separator)
-
       ZStack {
         if selectedView == .globe {
-          IntegratedGlobeView(
-            onSearch: { isSearching = true },
-            onManagePlaces: { isManagingPlaces = true }
-          )
+          IntegratedGlobeView()
           .transition(surfaceTransition(insertingFrom: .trailing, removingTo: .leading))
         } else {
           ExpandedClockSurface()
@@ -124,6 +137,7 @@ struct WorldSurfaceView: View {
       idealHeight: 820,
       alignment: .top
     )
+    .background(surfaceBackground)
     .sheet(isPresented: $isManagingPlaces) {
       PlaceManagementView()
         .environmentObject(applicationState)
@@ -146,68 +160,72 @@ struct WorldSurfaceView: View {
           toolbarActions
         }
       } else {
-        HStack(spacing: 18) {
-          worldMenu
-          Spacer(minLength: 12)
-          viewPicker
-          toolbarActions
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 0) {
+            worldMenu
+            Spacer(minLength: 24)
+            HStack(spacing: 4) {
+              viewPicker
+              toolbarActions
+            }
+          }
+
+          HStack(spacing: 12) {
+            worldMenu
+            Spacer(minLength: 8)
+            viewPicker
+            Spacer(minLength: 8)
+            toolbarActions
+          }
         }
       }
     }
-    .padding(.horizontal, 42)
-    .padding(.vertical, 14)
+    .padding(.horizontal, 32)
+    .padding(.vertical, 10)
+    .foregroundStyle(MeridianVisualStyle.primary)
+    .environment(\.colorScheme, .dark)
+    .background(MeridianVisualStyle.surface)
   }
 
   private var toolbarActions: some View {
-    HStack(spacing: 18) {
+    HStack(spacing: 4) {
       Button {
         isSearching = true
       } label: {
-        Label("Search", systemImage: "magnifyingglass")
+        Label("Find Place", systemImage: "magnifyingglass")
       }
+      .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
       .keyboardShortcut("f", modifiers: .command)
-      .help("Search cities, regions, airports, or timezone abbreviations")
+      .help("Find a city, region, airport, or timezone abbreviation")
 
       Button {
         isManagingPlaces = true
       } label: {
-        Label("My places", systemImage: "slider.horizontal.3")
+        Label("Edit Places", systemImage: "square.and.pencil")
       }
+      .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+      .help("Add, rename, reorder, or remove places")
 
       Button {
         isSharingWorld = true
       } label: {
         Label("Share", systemImage: "square.and.arrow.up")
       }
-      .help("Share a World Card and independent .meridianworld snapshot")
+      .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+      .accessibilityLabel("Share World")
+      .help("Share this World")
 
       Button(action: onOpenAmbient) {
-        Label("Ambient", systemImage: "rectangle.inset.filled")
+        Label("Living Clock", systemImage: "display")
       }
-      .help("Open the detachable Ambient Display")
+      .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+      .help("Open Living Clock in a detachable, full-screen-capable window")
     }
+    .fixedSize(horizontal: true, vertical: false)
   }
 
   private var viewPicker: some View {
-    Picker("View", selection: viewBinding) {
-      Label("Places", systemImage: "list.bullet").tag(WorldView.list)
-      Label("Globe", systemImage: "globe.americas.fill").tag(WorldView.globe)
-    }
-    .pickerStyle(.segmented)
-    .labelsHidden()
-    .frame(width: 210)
-    .accessibilityLabel("Meridian view")
-    .background {
-      HStack(spacing: 0) {
-        Button("Places") { _ = applicationState.setWorldView(.list) }
-          .keyboardShortcut("1", modifiers: .command)
-        Button("Globe") { _ = applicationState.setWorldView(.globe) }
-          .keyboardShortcut("2", modifiers: .command)
-      }
-      .frame(width: 0, height: 0)
-      .opacity(0)
-      .accessibilityHidden(true)
-    }
+    MeridianViewSelector(selection: viewBinding)
   }
 
   private var worldMenu: some View {
@@ -226,21 +244,33 @@ struct WorldSurfaceView: View {
       Divider()
       Button("Manage Worlds…") { isManagingWorlds = true }
     } label: {
-      HStack(spacing: 6) {
-        Text(applicationState.activeWorld.name)
-          .font(.title3.weight(.medium))
-        Image(systemName: "chevron.down")
-          .font(.caption2.weight(.semibold))
-      }
+      MeridianWorldMenuLabel(
+        worldName: applicationState.activeWorld.name,
+        compact: false
+      )
     }
     .menuStyle(.borderlessButton)
-    .fixedSize()
+    .meridianWorldMenuChrome(compact: false)
+    .fixedSize(horizontal: true, vertical: false)
+    .help(applicationState.activeWorld.name)
     .accessibilityLabel("Active World, \(applicationState.activeWorld.name)")
     .accessibilityHint("Switch or manage Worlds")
   }
 
   private var selectedView: WorldView {
     applicationState.activeWorld.viewPreferences.lastUsedView == .globe ? .globe : .list
+  }
+
+  private var surfaceBackground: Color {
+    MeridianVisualStyle.surface
+  }
+
+  private var surfaceForeground: Color {
+    MeridianVisualStyle.primary
+  }
+
+  private var surfaceTint: Color {
+    MeridianVisualStyle.accent
   }
 
   private var viewBinding: Binding<WorldView> {

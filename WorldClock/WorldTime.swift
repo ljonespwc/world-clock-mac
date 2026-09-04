@@ -83,11 +83,43 @@ enum WorldTime {
         entryTimeZone: entryTimeZone,
         referenceTimeZone: homeTimeZone
       )
-      return seconds == 0 ? "Home" : signedOffset(seconds, suffix: "h")
+      return signedOffset(seconds, suffix: "h")
     case .utc:
       let seconds = entryTimeZone.secondsFromGMT(for: date)
       return seconds == 0 ? "UTC" : "UTC\(signedOffset(seconds))"
     }
+  }
+
+  static func timeZoneAbbreviation(at date: Date, in timeZone: TimeZone) -> String {
+    let systemAbbreviation = timeZone.abbreviation(for: date) ?? ""
+    let isNumericOffset = systemAbbreviation.hasPrefix("GMT+")
+      || systemAbbreviation.hasPrefix("GMT-")
+      || systemAbbreviation.hasPrefix("UTC+")
+      || systemAbbreviation.hasPrefix("UTC-")
+
+    if !systemAbbreviation.isEmpty, !isNumericOffset {
+      return systemAbbreviation
+    }
+
+    let nameStyle: TimeZone.NameStyle = timeZone.isDaylightSavingTime(for: date)
+      ? .daylightSaving
+      : .standard
+    if let longName = timeZone.localizedName(
+      for: nameStyle,
+      locale: Locale(identifier: "en_CA")
+    ) {
+      let initials = longName
+        .split(whereSeparator: { !$0.isLetter })
+        .compactMap(\.first)
+        .map(String.init)
+        .joined()
+        .uppercased()
+      if (2...6).contains(initials.count) {
+        return initials
+      }
+    }
+
+    return systemAbbreviation.isEmpty ? timeZone.identifier : systemAbbreviation
   }
 
   static func timeString(
@@ -132,6 +164,18 @@ enum WorldTime {
     formatter.locale = locale
     formatter.timeZone = timeZone
     formatter.setLocalizedDateFormatFromTemplate("EEEE MMMM d")
+    return formatter.string(from: date)
+  }
+
+  static func fullDateWithYearString(
+    at date: Date,
+    in timeZone: TimeZone,
+    locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = locale
+    formatter.timeZone = timeZone
+    formatter.setLocalizedDateFormatFromTemplate("EEEE MMMM d y")
     return formatter.string(from: date)
   }
 

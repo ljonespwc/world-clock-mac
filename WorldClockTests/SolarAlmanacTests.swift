@@ -92,6 +92,88 @@ final class SolarAlmanacTests: XCTestCase {
     XCTAssertTrue(snapshot.daylightRanges.isEmpty)
   }
 
+  func testSolarTransitionCopyKeepsCountdownSubordinateAndConcise() throws {
+    let selected = try date("2026-09-03T19:00:00Z")
+    let sunset = selected.addingTimeInterval(3 * 3_600 + 12 * 60)
+    let snapshot = SolarAlmanacSnapshot(
+      day: SolarDay(
+        condition: .regular,
+        events: [SolarEvent(kind: .sunset, date: sunset)],
+        startsInDaylight: true
+      ),
+      daylightRanges: [],
+      markerPosition: 0.5,
+      marker: .sun
+    )
+
+    XCTAssertEqual(
+      SolarTransitionCopy.description(
+        at: selected,
+        snapshot: snapshot,
+        coordinates: WorldCoordinates(latitude: 49.2827, longitude: -123.1207),
+        timeZone: try XCTUnwrap(TimeZone(identifier: "America/Vancouver"))
+      ),
+      "Sunset in 3 hr 12 min"
+    )
+  }
+
+  func testSolarTransitionCopyUsesHonestPolarAndUnavailableStates() throws {
+    let selected = try date("2026-12-21T12:00:00Z")
+    let coordinates = WorldCoordinates(latitude: 69.6492, longitude: 18.9553)
+    let timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Oslo"))
+
+    let polarNight = SolarAlmanac.snapshot(
+      at: selected,
+      coordinates: coordinates,
+      timeZone: timeZone
+    )
+    XCTAssertEqual(
+      SolarTransitionCopy.description(
+        at: selected,
+        snapshot: polarNight,
+        coordinates: coordinates,
+        timeZone: timeZone
+      ),
+      "Sun below the horizon all day"
+    )
+
+    let unavailableCoordinates = WorldCoordinates(latitude: 200, longitude: 0)
+    let unavailable = SolarAlmanac.snapshot(
+      at: selected,
+      coordinates: unavailableCoordinates,
+      timeZone: timeZone
+    )
+    XCTAssertEqual(
+      SolarTransitionCopy.description(
+        at: selected,
+        snapshot: unavailable,
+        coordinates: unavailableCoordinates,
+        timeZone: timeZone
+      ),
+      "Daylight transition unavailable"
+    )
+  }
+
+  func testSolarTransitionCopyFindsTomorrowSunriseAfterSunset() throws {
+    let selected = try date("2026-09-03T23:37:00Z")
+    let coordinates = WorldCoordinates(latitude: 40.7128, longitude: -74.0060)
+    let timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+    let snapshot = SolarAlmanac.snapshot(
+      at: selected,
+      coordinates: coordinates,
+      timeZone: timeZone
+    )
+
+    let description = SolarTransitionCopy.description(
+      at: selected,
+      snapshot: snapshot,
+      coordinates: coordinates,
+      timeZone: timeZone
+    )
+
+    XCTAssertTrue(description.hasPrefix("Sunrise in "), description)
+  }
+
   private func date(_ value: String) throws -> Date {
     try XCTUnwrap(ISO8601DateFormatter().date(from: value))
   }

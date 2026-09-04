@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 
 extension Notification.Name {
   static let meridianOpenSearch = Notification.Name("MeridianOpenSearch")
+  static let meridianManagePlaces = Notification.Name("MeridianManagePlaces")
   static let meridianManageWorlds = Notification.Name("MeridianManageWorlds")
   static let meridianShareWorld = Notification.Name("MeridianShareWorld")
   static let meridianOpenWorldDocument = Notification.Name("MeridianOpenWorldDocument")
@@ -61,13 +62,23 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   func showCompactPanel() {
     guard let button = statusItem.button, compactPanel?.isVisible != true else { return }
     activateApplication()
-    let controller = makeCompactHostingController()
-    controller.view.layoutSubtreeIfNeeded()
     let screen = button.window?.screen ?? NSScreen.main
     guard let screen else { return }
+    let availableHeight = max(screen.visibleFrame.height - 16, 1)
+    let preferredController = makeCompactHostingController(
+      visibleRowLimit: CompactPanelStyle.preferredVisibleRows
+    )
+    let preferredHeight = max(preferredController.view.fittingSize.height, 1)
+    let visibleRowLimit = CompactPanelStyle.visibleRowLimit(
+      preferredPanelHeight: preferredHeight,
+      availablePanelHeight: availableHeight
+    )
+    let controller = visibleRowLimit == CompactPanelStyle.preferredVisibleRows
+      ? preferredController
+      : makeCompactHostingController(visibleRowLimit: visibleRowLimit)
     let fittingHeight = min(
       max(controller.view.fittingSize.height, 1),
-      screen.visibleFrame.height - 16
+      availableHeight
     )
     let panel = compactPanel ?? makeCompactPanel()
     compactPanel = panel
@@ -115,7 +126,16 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       expandedHostingController = controller
       window.contentViewController = controller
     }
+    #if DEBUG
+    if ProcessInfo.processInfo.arguments.contains("-MeridianM10_5Review") {
+      window.setContentSize(StandardWindowPositioning.idealSize)
+      window.center()
+    } else {
+      repairExpandedWindowFrame(window)
+    }
+    #else
     repairExpandedWindowFrame(window)
+    #endif
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
     window.makeKeyAndOrderFront(nil)
@@ -147,6 +167,10 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   func showAmbientWindow(reviewOverrides: AmbientReviewOverrides? = nil) {
     dismissCompactPanel()
     let window = ambientWindow ?? makeAmbientWindow()
+    let wasVisible = window.isVisible
+    if !wasVisible {
+      repairAmbientWindowFrame(window)
+    }
     if ambientHostingController == nil {
       let root = AmbientDisplayView(reviewOverrides: reviewOverrides)
         .environmentObject(applicationState)
@@ -155,12 +179,18 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       ambientHostingController = controller
       window.contentViewController = controller
     }
-    repairAmbientWindowFrame(window)
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
     window.makeKeyAndOrderFront(nil)
     window.orderFrontRegardless()
     window.makeKey()
+    if !wasVisible {
+      Task { @MainActor [weak self, weak window] in
+        await Task.yield()
+        guard let self, let window, window.isVisible else { return }
+        self.repairAmbientWindowFrame(window)
+      }
+    }
   }
 
   var ambientWindowIdentity: ObjectIdentifier? {
@@ -208,12 +238,18 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
 
   func showWorldImport(url: URL) {
     dismissCompactPanel()
+    let isNewWindow = importWindow == nil
     let window = importWindow ?? makeImportWindow()
     let root = WorldImportView(url: url) { [weak self] in self?.closeImportWindow() }
       .environmentObject(applicationState)
     let controller = NSHostingController(rootView: root)
     importHostingController = controller
     window.contentViewController = controller
+    if isNewWindow {
+      window.setContentSize(
+        NSSize(width: WorldImportStyle.idealWidth, height: WorldImportStyle.idealHeight)
+      )
+    }
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
     window.center()
@@ -276,7 +312,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     button.setAccessibilityValue(title ?? "Icon only")
   }
 
-  private func makeCompactHostingController() -> NSViewController {
+  private func makeCompactHostingController(visibleRowLimit: Int) -> NSViewController {
     let root = WorldSurfaceView(
       presentation: .menuBar,
       onDismiss: { [weak self] in self?.dismissCompactPanel() },
@@ -284,6 +320,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
       onSearch: { [weak self] in self?.showSearch() },
+      compactVisibleRowLimit: visibleRowLimit,
       reviewOverrides: clockSurfaceReviewOverrides
     )
     .environmentObject(applicationState)
@@ -357,12 +394,27 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Meridian"
+    window.title = "Meridian World Clock"
+    window.titlebarAppearsTransparent = true
+    window.titlebarSeparatorStyle = .none
+    window.backgroundColor = NSColor(
+      red: CGFloat(MeridianVisualStyle.surfaceRed),
+      green: CGFloat(MeridianVisualStyle.surfaceGreen),
+      blue: CGFloat(MeridianVisualStyle.surfaceBlue),
+      alpha: 1
+    )
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace, .fullScreenPrimary]
     window.setFrameAutosaveName("MeridianExpandedWindow")
+    #if DEBUG
+    let usesM105ReviewFrame = ProcessInfo.processInfo.arguments.contains("-MeridianM10_5Review")
+    let restoredFrame = !usesM105ReviewFrame && window.setFrameUsingName("MeridianExpandedWindow")
+      ? window.frame
+      : nil
+    #else
     let restoredFrame = window.setFrameUsingName("MeridianExpandedWindow") ? window.frame : nil
+    #endif
     if let screen = NSApp.keyWindow?.screen ?? NSScreen.main ?? NSScreen.screens.first {
       window.minSize = StandardWindowPositioning.minimumSize(visibleFrame: screen.visibleFrame)
       window.setFrame(
@@ -375,6 +427,12 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     } else {
       window.minSize = StandardWindowPositioning.preferredMinimumSize
     }
+    #if DEBUG
+    if usesM105ReviewFrame {
+      window.setContentSize(StandardWindowPositioning.idealSize)
+      window.center()
+    }
+    #endif
     window.delegate = self
     expandedWindow = window
     return window
@@ -401,7 +459,10 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
 
   private func makeImportWindow() -> NSWindow {
     let window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 760, height: 640),
+      contentRect: NSRect(
+        origin: .zero,
+        size: NSSize(width: WorldImportStyle.idealWidth, height: WorldImportStyle.idealHeight)
+      ),
       styleMask: [.titled, .closable, .miniaturizable, .resizable],
       backing: .buffered,
       defer: false
@@ -410,7 +471,18 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace]
-    window.minSize = NSSize(width: 700, height: 580)
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.backgroundColor = NSColor(
+      calibratedRed: MeridianVisualStyle.surfaceRed,
+      green: MeridianVisualStyle.surfaceGreen,
+      blue: MeridianVisualStyle.surfaceBlue,
+      alpha: 1
+    )
+    window.titlebarSeparatorStyle = .none
+    window.minSize = NSSize(
+      width: WorldImportStyle.minimumWidth,
+      height: WorldImportStyle.minimumHeight
+    )
     window.delegate = self
     importWindow = window
     return window
@@ -423,7 +495,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Meridian Ambient Display"
+    window.title = "Meridian — Living Clock"
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.titlebarSeparatorStyle = .none
@@ -438,7 +510,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       visibleFrame: preferredFrame ?? visibleFrames.first ?? NSRect(origin: .zero, size: AmbientWindowPositioning.idealSize)
     )
     window.setFrame(
-      AmbientWindowPositioning.frame(
+      AmbientWindowPositioning.largestFrame(
         restoredFrame: restoredFrame,
         visibleFrames: visibleFrames,
         preferredVisibleFrame: preferredFrame
@@ -488,7 +560,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     ) ?? preferredFrame!
     window.minSize = AmbientWindowPositioning.minimumSize(visibleFrame: selectedFrame)
     window.setFrame(
-      AmbientWindowPositioning.frame(
+      AmbientWindowPositioning.largestFrame(
         restoredFrame: window.frame,
         visibleFrames: visibleFrames,
         preferredVisibleFrame: preferredFrame

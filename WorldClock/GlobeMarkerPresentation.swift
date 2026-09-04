@@ -34,6 +34,11 @@ struct GlobeMarkerPlacement: Equatable, Sendable {
   let showsLabelByDefault: Bool
 }
 
+struct GlobeMarkerLayoutDecision: Equatable, Sendable {
+  let labelSide: GlobeMarkerLayout.LabelSide
+  let showsLabelByDefault: Bool
+}
+
 enum GlobeMarkerLayout {
   enum LabelSide: Equatable, Sendable {
     case left
@@ -45,10 +50,13 @@ enum GlobeMarkerLayout {
   static let labelGap: CGFloat = 8
   static let viewportMargin: CGFloat = 8
   static let collisionPadding: CGFloat = 4
+  static let sideSwitchThreshold: CGFloat = 64
 
   static func layout(
     candidates: [GlobeLabelCandidate],
-    viewport: CGSize
+    viewport: CGSize,
+    previousDecisions: [String: GlobeMarkerLayoutDecision] = [:],
+    allowsDecisionChanges: Bool = true
   ) -> [String: GlobeMarkerPlacement] {
     guard viewport.width > 0, viewport.height > 0 else { return [:] }
 
@@ -76,7 +84,9 @@ enum GlobeMarkerLayout {
 
     for candidate in candidates.sorted(by: comesBefore) {
       guard let anchor = anchors[candidate.id] else { continue }
-      let preferredSide: LabelSide = anchor.x > viewport.width / 2 ? .left : .right
+      let previousDecision = previousDecisions[candidate.id]
+      let geometricSide: LabelSide = anchor.x > viewport.width / 2 ? .left : .right
+      let preferredSide = previousDecision?.labelSide ?? geometricSide
       let sides: [LabelSide] = [preferredSide, opposite(preferredSide)]
       let options = sides.map { side in
         let frame = labelFrame(
@@ -97,11 +107,33 @@ enum GlobeMarkerLayout {
         )
       }
       let cleanOption = options.first { $0.score == 0 }
-      let bestOption = cleanOption ?? options.min { $0.score < $1.score }!
+      let bestOption: (side: LabelSide, frame: CGRect, score: CGFloat)
+      if previousDecision != nil, !allowsDecisionChanges {
+        bestOption = options[0]
+      } else if previousDecision != nil {
+        let retained = options[0]
+        let alternative = options[1]
+        bestOption = alternative.score + sideSwitchThreshold < retained.score
+          ? alternative
+          : retained
+      } else {
+        bestOption = cleanOption ?? options.min { $0.score < $1.score }!
+      }
       let isPriorityLabel = candidate.isSelected || candidate.isHome
-      let showsLabel = cleanOption != nil || isPriorityLabel
+      let showsLabel = if let previousDecision, !allowsDecisionChanges {
+        previousDecision.showsLabelByDefault
+      } else if let previousDecision {
+        // Once a front-facing label has earned a visible placement, keep it
+        // visible until the marker leaves the visible hemisphere. Selection
+        // can reveal a crowded label, but must never make a neighbour vanish.
+        previousDecision.showsLabelByDefault || bestOption.score == 0 || isPriorityLabel
+      } else {
+        bestOption.score == 0 || isPriorityLabel
+      }
 
-      if showsLabel {
+      // A selected or Home label may remain visible even when space is tight,
+      // but that forced label must not evict an already valid neighbour.
+      if showsLabel, bestOption.score == 0 {
         acceptedLabelFrames.append(bestOption.frame)
       }
 
@@ -157,9 +189,10 @@ enum GlobeMarkerLayout {
   }
 
   private static func priority(_ candidate: GlobeLabelCandidate) -> Int {
-    if candidate.isSelected { return 0 }
-    if candidate.isHome { return 1 }
-    return 2
+    // Selection is a visual emphasis, not a new collision ordering. Keeping
+    // saved markers in a stable order prevents nearby labels from vanishing
+    // merely because another city became selected.
+    candidate.isHome ? 0 : 1
   }
 
   private static func opposite(_ side: LabelSide) -> LabelSide {
@@ -201,8 +234,8 @@ enum GlobeHomeHaloMode: Equatable, Sendable {
 
 enum GlobeHomeHalo {
   static let duration: TimeInterval = 4
-  static let minimumOpacity: Float = 0.13
-  static let maximumOpacity: Float = 0.26
+  static let minimumOpacity: Float = 0.18
+  static let maximumOpacity: Float = 0.36
   static let minimumScale: CGFloat = 1
   static let maximumScale: CGFloat = 1.14
 
@@ -220,10 +253,12 @@ enum GlobeMarkerMetrics {
   static let labelHorizontalPadding: CGFloat = 9
   static let labelVerticalPadding: CGFloat = 6
 
-  static func labelSize(for name: String, isSelected: Bool) -> CGSize {
+  static func labelSize(for name: String) -> CGSize {
+    // Reserve the emphasized width for every marker. Selecting a city then
+    // changes only its rendering, never the geometry used by collision layout.
     let font = NSFont.systemFont(
       ofSize: labelFontSize,
-      weight: isSelected ? .bold : .semibold
+      weight: .bold
     )
     let textSize = (name as NSString).size(withAttributes: [.font: font])
     return CGSize(
@@ -383,7 +418,7 @@ private final class GlobeHomeHaloNSView: NSView {
       startIfNeeded()
     } else {
       stop()
-      haloLayer.opacity = 0.195
+      haloLayer.opacity = (GlobeHomeHalo.minimumOpacity + GlobeHomeHalo.maximumOpacity) / 2
       haloLayer.setAffineTransform(CGAffineTransform(scaleX: 1.07, y: 1.07))
     }
   }

@@ -73,9 +73,21 @@ struct NativeInteractionSettingsView: View {
           }
         }
       }
+
+      Section("Time differences") {
+        Picker("Compare places", selection: offsetModeBinding) {
+          Text("Relative to home").tag(OffsetMode.relativeToHome)
+          Text("UTC").tag(OffsetMode.utc)
+        }
+        .accessibilityHint("Chooses whether place differences are measured from the home city or Coordinated Universal Time")
+
+        Text("Relative to home is the everyday default. UTC remains available for specialist workflows and applies to the active World.")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
     }
     .formStyle(.grouped)
-    .frame(width: 520, height: 390)
+    .frame(width: 520, height: 470)
     .navigationTitle("Meridian Settings")
   }
 
@@ -95,6 +107,13 @@ struct NativeInteractionSettingsView: View {
     Binding(
       get: { preferences.menuBarSavedPlaceID ?? remotePlaces.first?.id },
       set: { _ = preferences.setMenuBarSavedPlaceID($0) }
+    )
+  }
+
+  private var offsetModeBinding: Binding<OffsetMode> {
+    Binding(
+      get: { applicationState.activeWorld.viewPreferences.offsetMode },
+      set: { _ = applicationState.setOffsetMode($0) }
     )
   }
 }

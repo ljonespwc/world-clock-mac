@@ -4,7 +4,7 @@ Private product and engineering repository for a native macOS world clock with p
 
 ## Current status
 
-Product definition, the two-machine development environment, and M1 through M10 are accepted and complete: the Metal globe proof, application foundation, world-now clock experience, shared time travel, personal place management and search, the integrated living globe, the local-foundation architecture review, place-level WeatherKit, native Mac interaction, the final globe marker and deep ink background treatment, the adaptive Ambient Display, local snapshot-based Worlds sharing, and the accessibility, offline-behaviour, and quality pass. M11 App Store release-candidate work is the single next milestone and has not begun; see `CHECKLIST.md` and `docs/m10-review.md`.
+Product definition, the two-machine development environment, and M1 through M10 are accepted and complete: the Metal globe proof, application foundation, world-now clock experience, shared time travel, personal place management and search, the integrated living globe, the local-foundation architecture review, place-level WeatherKit, native Mac interaction, the final globe marker and deep ink background treatment, the adaptive Living Clock, local snapshot-based Worlds sharing, and the accessibility, offline-behaviour, and quality pass. M10.5 visual identity and interaction refinement is in progress as the single current milestone. M10.6 shared World web viewer and link distribution follows, then M10.7 Living Clock scenes and featured-place rotation, before M11 App Store release-candidate work; see `CHECKLIST.md`, `docs/m10-review.md`, and `docs/m10-5-design-refinement.md`.
 
 ## Start here
 

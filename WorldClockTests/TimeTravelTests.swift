@@ -3,6 +3,35 @@ import XCTest
 @testable import WorldClock
 
 final class TimeTravelTests: XCTestCase {
+  func testExpandedHomeContextLabelsDescribeLivePastAndFuture() throws {
+    let now = try date("2026-08-31T17:00:00Z")
+
+    XCTAssertEqual(
+      HomeClockView.contextLabel(mode: .live, selectedDate: now, referenceDate: now),
+      "NOW IN"
+    )
+    XCTAssertEqual(
+      HomeClockView.contextLabel(
+        mode: .exploring,
+        selectedDate: now.addingTimeInterval(-3_600),
+        referenceDate: now
+      ),
+      "EARLIER IN"
+    )
+    XCTAssertEqual(
+      HomeClockView.contextLabel(
+        mode: .exploring,
+        selectedDate: now.addingTimeInterval(3_600),
+        referenceDate: now
+      ),
+      "LATER IN"
+    )
+    XCTAssertEqual(
+      HomeClockView.contextLabel(mode: .exploring, selectedDate: now, referenceDate: now),
+      "AT THIS TIME IN"
+    )
+  }
+
   func testDragPositionMapsToLocalCivilTime() throws {
     let vancouver = try XCTUnwrap(TimeZone(identifier: "America/Vancouver"))
     let anchor = try date("2026-08-31T17:00:00Z")

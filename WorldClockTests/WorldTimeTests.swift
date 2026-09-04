@@ -115,7 +115,7 @@ final class WorldTimeTests: XCTestCase {
         homeTimeZone: vancouver,
         mode: .relativeToHome
       ),
-      "Home"
+      "+0h"
     )
     XCTAssertEqual(
       WorldTime.offsetLabel(
@@ -135,6 +135,19 @@ final class WorldTimeTests: XCTestCase {
       ),
       "UTC+5:45"
     )
+  }
+
+  func testNamedTimeZonesUseFamiliarAbbreviationsInsteadOfNumericGMTLabels() throws {
+    let summer = try date("2026-09-02T17:18:00Z")
+    let winter = try date("2026-01-15T12:00:00Z")
+    let london = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+    let tokyo = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
+    let auckland = try XCTUnwrap(TimeZone(identifier: "Pacific/Auckland"))
+
+    XCTAssertEqual(WorldTime.timeZoneAbbreviation(at: summer, in: london), "BST")
+    XCTAssertEqual(WorldTime.timeZoneAbbreviation(at: winter, in: london), "GMT")
+    XCTAssertEqual(WorldTime.timeZoneAbbreviation(at: summer, in: tokyo), "JST")
+    XCTAssertEqual(WorldTime.timeZoneAbbreviation(at: winter, in: auckland), "NZDT")
   }
 
   func testExplicitTwelveAndTwentyFourHourFormats() throws {

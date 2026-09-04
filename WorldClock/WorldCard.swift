@@ -76,58 +76,45 @@ struct WorldCardView: View {
 
   var body: some View {
     ZStack {
-      LinearGradient(
-        colors: [
-          MeridianPalette.paper,
-          Color(red: 0.985, green: 0.972, blue: 0.925),
-          Color(red: 0.93, green: 0.89, blue: 0.91),
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-      )
-
-      Circle()
-        .fill(MeridianPalette.solar.opacity(0.14))
-        .frame(width: 430, height: 430)
-        .blur(radius: 2)
-        .offset(x: 340, y: -220)
+      MeridianVisualStyle.surface
+      WorldCardArtwork()
 
       VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .top) {
           VStack(alignment: .leading, spacing: 7) {
-            Text(content.worldName)
-              .font(.system(size: 43, weight: .regular, design: .serif))
+            Text(content.worldName.uppercased())
+              .font(.system(size: 30, weight: .medium))
+              .tracking(1.4)
               .lineLimit(1)
               .minimumScaleFactor(0.72)
             Text(content.instant)
-              .font(.system(size: 15, weight: .medium))
-              .foregroundStyle(MeridianPalette.muted)
+              .font(.system(size: 14, weight: .regular))
+              .foregroundStyle(MeridianVisualStyle.secondary)
           }
 
           Spacer(minLength: 24)
 
-          VStack(alignment: .trailing, spacing: 5) {
+          VStack(alignment: .trailing, spacing: 4) {
             Text("MERIDIAN")
-              .font(.system(size: 13, weight: .semibold))
-              .tracking(2.4)
-            Text("Your world, alive.")
-              .font(.system(size: 15, weight: .regular, design: .serif).italic())
-              .foregroundStyle(MeridianPalette.dusk)
+              .font(.system(size: 12, weight: .semibold))
+              .tracking(2.2)
+              .foregroundStyle(MeridianVisualStyle.primary)
+            Text("YOUR WORLD, ALIVE")
+              .font(.system(size: 9.5, weight: .medium))
+              .tracking(1.1)
+              .foregroundStyle(MeridianVisualStyle.accent)
           }
         }
-        .padding(.bottom, 17)
-
-        Rectangle()
-          .fill(MeridianPalette.ink.opacity(0.17))
-          .frame(height: 1)
+        .padding(.bottom, 14)
 
         VStack(spacing: 0) {
-          ForEach(content.entries) { entry in
+          ForEach(Array(content.entries.enumerated()), id: \.element.id) { index, entry in
             WorldCardEntryView(entry: entry)
-            if entry.id != content.entries.last?.id {
+            if index < content.entries.count - 1 {
               Rectangle()
-                .fill(MeridianPalette.ink.opacity(0.11))
+                .fill(MeridianVisualStyle.separator)
                 .frame(height: 1)
+                .padding(.leading, 35)
             }
           }
         }
@@ -135,25 +122,66 @@ struct WorldCardView: View {
 
         HStack(alignment: .center, spacing: 12) {
           if content.hiddenEntryCount > 0 {
-            Text("+" + String(content.hiddenEntryCount) + " more")
-              .font(.system(size: 13, weight: .medium))
-              .foregroundStyle(MeridianPalette.muted)
+            Text("+" + String(content.hiddenEntryCount) + " MORE")
+              .font(.system(size: 11, weight: .semibold))
+              .tracking(0.7)
+              .foregroundStyle(MeridianVisualStyle.secondary)
           }
           Spacer()
-          Text("Open or get Meridian for Mac")
-            .font(.system(size: 15, weight: .semibold))
-          Image(systemName: "arrow.down.forward.and.arrow.up.backward")
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(MeridianPalette.solar)
+          Text("MERIDIAN FOR MAC")
+            .font(.system(size: 11.5, weight: .semibold))
+            .tracking(0.8)
+            .foregroundStyle(MeridianVisualStyle.primary)
+          Image(systemName: "arrow.up.right")
+            .font(.system(size: 11.5, weight: .semibold))
+            .foregroundStyle(MeridianVisualStyle.accent)
         }
-        .padding(.top, 14)
+        .padding(.top, 11)
       }
-      .padding(.horizontal, 44)
-      .padding(.vertical, 35)
+      .padding(.horizontal, 38)
+      .padding(.vertical, 28)
     }
-    .foregroundStyle(MeridianPalette.ink)
+    .foregroundStyle(MeridianVisualStyle.primary)
     .frame(width: 800, height: 500)
     .clipped()
+  }
+}
+
+private struct WorldCardArtwork: View {
+  var body: some View {
+    GeometryReader { geometry in
+      ZStack {
+        RadialGradient(
+          colors: [
+            MeridianVisualStyle.accent.opacity(0.09),
+            Color.clear,
+          ],
+          center: .topTrailing,
+          startRadius: 0,
+          endRadius: geometry.size.width * 0.7
+        )
+
+        if let earth = worldCardEarthImage() {
+          Image(nsImage: earth)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 420, height: 420)
+            .opacity(0.10)
+            .blendMode(.screen)
+            .position(x: geometry.size.width * 0.88, y: geometry.size.height * 0.24)
+        }
+      }
+    }
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+
+  private func worldCardEarthImage(bundle: Bundle = .main) -> NSImage? {
+    guard let url = bundle.url(forResource: "expanded-places-earth", withExtension: "png") else {
+      return nil
+    }
+    return NSImage(contentsOf: url)
   }
 }
 
@@ -161,46 +189,72 @@ private struct WorldCardEntryView: View {
   let entry: WorldCardContent.Entry
 
   var body: some View {
-    HStack(spacing: 14) {
-      Circle()
-        .fill(phaseColor)
-        .frame(width: 9, height: 9)
-        .overlay {
+    HStack(spacing: 12) {
+      Image(systemName: phaseSymbol)
+        .symbolRenderingMode(.hierarchical)
+        .font(.system(size: 15, weight: .medium))
+        .foregroundStyle(phaseColor)
+        .frame(width: 23)
+        .overlay(alignment: .topTrailing) {
           if entry.isHome {
-            Circle().stroke(MeridianPalette.solar.opacity(0.7), lineWidth: 3).padding(-5)
+            Circle()
+              .fill(MeridianVisualStyle.accent)
+              .frame(width: 5, height: 5)
+              .offset(x: 2, y: -2)
           }
         }
         .accessibilityHidden(true)
 
-      VStack(alignment: .leading, spacing: 1) {
-        Text(entry.displayName)
-          .font(.system(size: 21, weight: .regular, design: .serif))
+      VStack(alignment: .leading, spacing: 2) {
+        Text(entry.displayName.uppercased())
+          .font(.system(size: 15.5, weight: .medium))
+          .tracking(0.55)
           .lineLimit(1)
         Text(entry.displayName == entry.city ? phaseLabel : entry.city + " · " + phaseLabel)
-          .font(.system(size: 11.5, weight: .medium))
-          .foregroundStyle(MeridianPalette.muted)
+          .font(.system(size: 10.5, weight: .regular))
+          .foregroundStyle(MeridianVisualStyle.secondary)
           .lineLimit(1)
       }
 
       Spacer(minLength: 16)
 
-      Text(entry.relativeDay)
-        .font(.system(size: 12.5, weight: .medium))
-        .foregroundStyle(entry.relativeDay == "Today" ? MeridianPalette.today : MeridianPalette.dusk)
-        .frame(width: 78, alignment: .trailing)
+      Text(entry.relativeDay.uppercased())
+        .font(.system(size: 10.5, weight: .semibold))
+        .tracking(0.55)
+        .foregroundStyle(relativeDayColor)
+        .frame(width: 76, alignment: .trailing)
 
-      Text(entry.time)
-        .font(.system(size: 27, weight: .regular, design: .serif).monospacedDigit())
-        .frame(width: 142, alignment: .trailing)
+      ClockTimeText(
+        value: entry.time,
+        primarySize: 27,
+        periodSize: 10.5,
+        customFontName: MeridianVisualStyle.clockFontName,
+        periodSpacing: 1,
+        design: .default,
+        weight: .light
+      )
+      .frame(width: 144, alignment: .trailing)
     }
-    .frame(height: 43)
+    .frame(height: 42)
   }
 
   private var phaseColor: Color {
     switch entry.daylightPhase {
-    case .day: MeridianPalette.solar
-    case .twilight: MeridianPalette.dusk
-    case .night: MeridianPalette.night
+    case .day: MeridianVisualStyle.solar
+    case .twilight: MeridianVisualStyle.forecast
+    case .night: MeridianVisualStyle.lunar
+    }
+  }
+
+  private var relativeDayColor: Color {
+    entry.relativeDay == "Today" ? MeridianVisualStyle.live : MeridianVisualStyle.forecast
+  }
+
+  private var phaseSymbol: String {
+    switch entry.daylightPhase {
+    case .day: "sun.max.fill"
+    case .twilight: "sun.horizon.fill"
+    case .night: "moon.fill"
     }
   }
 

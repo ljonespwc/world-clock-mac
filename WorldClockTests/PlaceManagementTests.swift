@@ -61,6 +61,41 @@ final class PlaceManagementTests: XCTestCase {
   }
 
   @MainActor
+  func testChangingHomePersistsAndRemainsScopedToItsWorld() {
+    let store = PlaceMemoryStore()
+    let persistence = WorldPersistence(store: store)
+    let state = ApplicationState(persistence: persistence, startsLiveClock: false)
+    let personalWorldID = state.activeWorldID
+
+    XCTAssertFalse(state.setHomePlace(id: UUID()))
+    XCTAssertTrue(state.setHomePlace(id: PersistedApplicationData.tokyoID))
+    XCTAssertTrue(state.setHomePlace(id: PersistedApplicationData.tokyoID))
+    XCTAssertEqual(state.activeWorld.homeEntryID, PersistedApplicationData.tokyoID)
+    XCTAssertEqual(state.focusedPlace?.source, .saved(PersistedApplicationData.tokyoID))
+
+    let familyWorldID = UUID(uuidString: "B2000000-0000-4000-8000-000000000001")!
+    let familyHomeID = UUID(uuidString: "B2000000-0000-4000-8000-000000000002")!
+    XCTAssertEqual(
+      state.createWorld(named: "Family", id: familyWorldID, homeEntryID: familyHomeID),
+      familyWorldID
+    )
+    XCTAssertEqual(state.activeWorld.homeEntry?.city, "Tokyo")
+
+    XCTAssertTrue(state.switchWorld(to: personalWorldID))
+    XCTAssertTrue(state.setHomePlace(id: PersistedApplicationData.londonID))
+    XCTAssertEqual(state.activeWorld.homeEntryID, PersistedApplicationData.londonID)
+
+    XCTAssertTrue(state.switchWorld(to: familyWorldID))
+    XCTAssertEqual(state.activeWorld.homeEntryID, familyHomeID)
+    XCTAssertEqual(state.activeWorld.homeEntry?.city, "Tokyo")
+
+    let restored = ApplicationState(persistence: persistence, startsLiveClock: false)
+    XCTAssertEqual(restored.activeWorldID, familyWorldID)
+    XCTAssertEqual(restored.activeWorld.homeEntryID, familyHomeID)
+    XCTAssertEqual(restored.activeWorld.homeEntry?.city, "Tokyo")
+  }
+
+  @MainActor
   func testSavedAndUnsavedSelectionStayCanonicalInApplicationState() {
     let state = ApplicationState(
       persistence: WorldPersistence(store: PlaceMemoryStore()),

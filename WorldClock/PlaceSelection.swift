@@ -23,6 +23,15 @@ struct FocusedPlace: Equatable, Identifiable, Sendable {
     TimeZone(identifier: timeZoneIdentifier)
   }
 
+  var displayTitle: String {
+    switch source {
+    case .saved:
+      name == city ? city : "\(city) (\(name))"
+    case .search:
+      name
+    }
+  }
+
   init(entry: WorldEntry) {
     source = .saved(entry.id)
     name = entry.displayName

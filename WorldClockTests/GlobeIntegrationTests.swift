@@ -2,6 +2,33 @@ import XCTest
 @testable import WorldClock
 
 final class GlobeIntegrationTests: XCTestCase {
+  func testSavedFocusedPlaceUsesCanonicalCityBeforeCustomLabel() {
+    let entry = WorldEntry(
+      id: UUID(),
+      city: "Vancouver",
+      timeZoneIdentifier: "America/Vancouver",
+      coordinates: WorldCoordinates(latitude: 49.2827, longitude: -123.1207),
+      order: 0,
+      personLabel: "Lance",
+      placeLabel: nil
+    )
+
+    XCTAssertEqual(FocusedPlace(entry: entry).displayTitle, "Vancouver (Lance)")
+  }
+
+  func testSearchFocusPreservesSearchResultName() {
+    let result = PlaceSearchResult(
+      id: "yvr",
+      name: "Vancouver International Airport",
+      city: "Vancouver",
+      context: "British Columbia, Canada",
+      timeZoneIdentifier: "America/Vancouver",
+      coordinates: WorldCoordinates(latitude: 49.1947, longitude: -123.1792)
+    )
+
+    XCTAssertEqual(FocusedPlace(searchResult: result).displayTitle, result.name)
+  }
+
   @MainActor
   func testFocusRotationCentersCoordinateProjection() {
     let model = GlobeViewModel()
@@ -128,6 +155,129 @@ final class GlobeIntegrationTests: XCTestCase {
     XCTAssertEqual(try XCTUnwrap(placements["right"]).labelSide, .left)
   }
 
+  func testMarkerLabelSideAndVisibilityStayFixedDuringGlobeMotion() throws {
+    let candidate = GlobeLabelCandidate(
+      id: "vancouver",
+      unitPoint: CGPoint(x: 0.51, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: false,
+      isHome: false
+    )
+    let previous = GlobeMarkerLayoutDecision(
+      labelSide: .right,
+      showsLabelByDefault: true
+    )
+
+    let placement = try XCTUnwrap(
+      GlobeMarkerLayout.layout(
+        candidates: [candidate],
+        viewport: CGSize(width: 1_000, height: 800),
+        previousDecisions: [candidate.id: previous],
+        allowsDecisionChanges: false
+      )[candidate.id]
+    )
+
+    XCTAssertEqual(placement.labelSide, .right)
+    XCTAssertTrue(placement.showsLabelByDefault)
+  }
+
+  func testRepeatedSelectionBetweenNearbyMarkersNeverHidesEitherLabel() throws {
+    let paris = GlobeLabelCandidate(
+      id: "a-paris",
+      unitPoint: CGPoint(x: 0.20, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: false,
+      isHome: false
+    )
+    let london = GlobeLabelCandidate(
+      id: "z-london",
+      unitPoint: CGPoint(x: 0.21, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: true,
+      isHome: false
+    )
+
+    let firstPlacements = GlobeMarkerLayout.layout(
+      candidates: [london, paris],
+      viewport: CGSize(width: 400, height: 300)
+    )
+
+    XCTAssertTrue(try XCTUnwrap(firstPlacements[paris.id]).showsLabelByDefault)
+    XCTAssertTrue(try XCTUnwrap(firstPlacements[london.id]).showsLabelByDefault)
+
+    var decisions = firstPlacements.mapValues {
+      GlobeMarkerLayoutDecision(
+        labelSide: $0.labelSide,
+        showsLabelByDefault: $0.showsLabelByDefault
+      )
+    }
+
+    for selectedID in [paris.id, london.id, paris.id, london.id] {
+      let candidates = [paris, london].map { candidate in
+        GlobeLabelCandidate(
+          id: candidate.id,
+          unitPoint: candidate.unitPoint,
+          labelSize: candidate.labelSize,
+          isSelected: candidate.id == selectedID,
+          isHome: false
+        )
+      }
+      let placements = GlobeMarkerLayout.layout(
+        candidates: candidates,
+        viewport: CGSize(width: 400, height: 300),
+        previousDecisions: decisions
+      )
+
+      XCTAssertTrue(try XCTUnwrap(placements[paris.id]).showsLabelByDefault)
+      XCTAssertTrue(try XCTUnwrap(placements[london.id]).showsLabelByDefault)
+      decisions = placements.mapValues {
+        GlobeMarkerLayoutDecision(
+          labelSide: $0.labelSide,
+          showsLabelByDefault: $0.showsLabelByDefault
+        )
+      }
+    }
+  }
+
+  func testSettledMarkerOnlySwitchesForMateriallyBetterPlacement() throws {
+    let nearMiddle = GlobeLabelCandidate(
+      id: "middle",
+      unitPoint: CGPoint(x: 0.51, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: true,
+      isHome: false
+    )
+    let nearEdge = GlobeLabelCandidate(
+      id: "edge",
+      unitPoint: CGPoint(x: 0.96, y: 0.5),
+      labelSize: CGSize(width: 120, height: 26),
+      isSelected: true,
+      isHome: false
+    )
+    let retained = GlobeMarkerLayoutDecision(
+      labelSide: .right,
+      showsLabelByDefault: true
+    )
+
+    let middlePlacement = try XCTUnwrap(
+      GlobeMarkerLayout.layout(
+        candidates: [nearMiddle],
+        viewport: CGSize(width: 1_000, height: 800),
+        previousDecisions: [nearMiddle.id: retained]
+      )[nearMiddle.id]
+    )
+    let edgePlacement = try XCTUnwrap(
+      GlobeMarkerLayout.layout(
+        candidates: [nearEdge],
+        viewport: CGSize(width: 1_000, height: 800),
+        previousDecisions: [nearEdge.id: retained]
+      )[nearEdge.id]
+    )
+
+    XCTAssertEqual(middlePlacement.labelSide, .right)
+    XCTAssertEqual(edgePlacement.labelSide, .left)
+  }
+
   func testMarkerLabelFlipsToAvoidAnAcceptedLabel() throws {
     let selected = GlobeLabelCandidate(
       id: "selected",
@@ -205,8 +355,8 @@ final class GlobeIntegrationTests: XCTestCase {
 
   func testHomeHaloUsesAQuietFourSecondCycle() {
     XCTAssertEqual(GlobeHomeHalo.duration, 4)
-    XCTAssertEqual(GlobeHomeHalo.minimumOpacity, 0.13)
-    XCTAssertEqual(GlobeHomeHalo.maximumOpacity, 0.26)
+    XCTAssertEqual(GlobeHomeHalo.minimumOpacity, 0.18)
+    XCTAssertEqual(GlobeHomeHalo.maximumOpacity, 0.36)
     XCTAssertEqual(GlobeHomeHalo.minimumScale, 1)
     XCTAssertEqual(GlobeHomeHalo.maximumScale, 1.14)
   }

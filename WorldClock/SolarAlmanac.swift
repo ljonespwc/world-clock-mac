@@ -94,6 +94,71 @@ struct SolarAlmanacSnapshot: Equatable, Sendable {
   var marker: CelestialMarker?
 }
 
+enum SolarTransitionCopy {
+  static func description(
+    at date: Date,
+    snapshot: SolarAlmanacSnapshot,
+    coordinates: WorldCoordinates,
+    timeZone: TimeZone
+  ) -> String {
+    switch snapshot.day.condition {
+    case .polarDay:
+      return "Sun above the horizon all day"
+    case .polarNight:
+      return "Sun below the horizon all day"
+    case .unavailable:
+      return "Daylight transition unavailable"
+    case .regular:
+      if let event = nextEvent(after: date, in: snapshot.day) {
+        return description(of: event, after: date)
+      }
+
+      var calendar = Calendar(identifier: .gregorian)
+      calendar.timeZone = timeZone
+      guard let nextDayDate = calendar.date(byAdding: .day, value: 1, to: date) else {
+        return "Next daylight transition unavailable"
+      }
+      let nextDay = SolarAlmanac.day(
+        containing: nextDayDate,
+        coordinates: coordinates,
+        timeZone: timeZone
+      )
+      if let event = nextEvent(after: date, in: nextDay) {
+        return description(of: event, after: date)
+      }
+      switch nextDay.condition {
+      case .polarDay:
+        return "Sun above the horizon all day tomorrow"
+      case .polarNight:
+        return "Sun below the horizon all day tomorrow"
+      case .regular, .unavailable:
+        return "Next daylight transition unavailable"
+      }
+    }
+  }
+
+  private static func nextEvent(after date: Date, in day: SolarDay) -> SolarEvent? {
+    day.events
+      .filter { $0.date > date }
+      .min { $0.date < $1.date }
+  }
+
+  private static func description(of event: SolarEvent, after date: Date) -> String {
+    let totalMinutes = max(1, Int(ceil(event.date.timeIntervalSince(date) / 60)))
+    let hours = totalMinutes / 60
+    let minutes = totalMinutes % 60
+    let eventName = event.kind == .sunrise ? "Sunrise" : "Sunset"
+
+    if hours == 0 {
+      return "\(eventName) in \(minutes) min"
+    }
+    if minutes == 0 {
+      return "\(eventName) in \(hours) hr"
+    }
+    return "\(eventName) in \(hours) hr \(minutes) min"
+  }
+}
+
 enum SolarAlmanac {
   /// The standard apparent altitude of the Sun's centre at sunrise and sunset.
   private static let apparentHorizonSine = sin(-0.833 * .pi / 180)
@@ -326,12 +391,24 @@ final class SolarAlmanacCache: ObservableObject {
     entry: WorldEntry,
     timeZone: TimeZone
   ) -> SolarAlmanacSnapshot {
+    snapshot(
+      at: date,
+      coordinates: entry.coordinates,
+      timeZone: timeZone
+    )
+  }
+
+  func snapshot(
+    at date: Date,
+    coordinates: WorldCoordinates,
+    timeZone: TimeZone
+  ) -> SolarAlmanacSnapshot {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
     let components = calendar.dateComponents([.year, .month, .day], from: date)
     let key = Key(
-      latitude: entry.coordinates.latitude.bitPattern,
-      longitude: entry.coordinates.longitude.bitPattern,
+      latitude: coordinates.latitude.bitPattern,
+      longitude: coordinates.longitude.bitPattern,
       timeZoneIdentifier: timeZone.identifier,
       year: components.year ?? 0,
       month: components.month ?? 0,
@@ -339,13 +416,13 @@ final class SolarAlmanacCache: ObservableObject {
     )
     let day = days[key] ?? SolarAlmanac.day(
       containing: date,
-      coordinates: entry.coordinates,
+      coordinates: coordinates,
       timeZone: timeZone
     )
     days[key] = day
     return SolarAlmanac.snapshot(
       at: date,
-      coordinates: entry.coordinates,
+      coordinates: coordinates,
       timeZone: timeZone,
       day: day
     )

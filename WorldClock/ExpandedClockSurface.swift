@@ -3,6 +3,7 @@ import SwiftUI
 struct ExpandedClockSurface: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @StateObject private var solarAlmanac = SolarAlmanacCache()
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
@@ -21,65 +22,85 @@ struct ExpandedClockSurface: View {
   }
 
   var body: some View {
-    ScrollView(.vertical) {
-      VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       if let homeEntry = world.homeEntry {
-        HomeClockView(
-          entry: homeEntry,
-          selectedDate: applicationState.selectedDate,
-          clockFormat: world.viewPreferences.clockFormat,
-          presentation: .window,
-          offsetModeBinding: offsetModeBinding,
-          solarSnapshot: snapshot(for: homeEntry),
-          instantMode: applicationState.selectedInstantMode,
-          distanceFromNow: distanceFromNow,
-          weather: weather(for: homeEntry),
-          units: world.viewPreferences.units,
-          onReturnToNow: { applicationState.returnToLive() }
+        ZStack {
+          ExpandedPlacesHeroArtwork()
+
+          HomeClockView(
+            entry: homeEntry,
+            selectedDate: applicationState.selectedDate,
+            referenceDate: applicationState.currentDate,
+            clockFormat: world.viewPreferences.clockFormat,
+            presentation: .window,
+            solarSnapshot: snapshot(for: homeEntry),
+            instantMode: applicationState.selectedInstantMode,
+            distanceFromNow: distanceFromNow,
+            weather: weather(for: homeEntry),
+            units: world.viewPreferences.units
+          )
+        }
+        .frame(
+          height: dynamicTypeSize.isAccessibilitySize
+            ? ExpandedPlacesStyle.accessibilityHeroHeight
+            : ExpandedPlacesStyle.heroHeight
         )
       }
 
-      Divider().overlay(MeridianPalette.separator).padding(.horizontal, 42)
+      Divider()
+        .overlay(MeridianVisualStyle.separator)
+        .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
 
-      VStack(spacing: 0) {
-        ForEach(world.orderedEntries) { entry in
-          expandedRow(entry)
-          if entry.id != world.orderedEntries.last?.id {
-            Divider().overlay(MeridianPalette.separator).padding(.horizontal, 42)
+      ScrollView(.vertical) {
+        LazyVStack(spacing: 0) {
+          ForEach(world.orderedEntries) { entry in
+            expandedRow(entry)
+            if entry.id != world.orderedEntries.last?.id {
+              Divider()
+                .overlay(MeridianVisualStyle.separator)
+                .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
+            }
+          }
+
+          if !world.orderedEntries.isEmpty {
+            Divider()
+              .overlay(MeridianVisualStyle.separator)
+              .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
           }
         }
       }
-
-      Divider().overlay(MeridianPalette.separator).padding(.horizontal, 42)
+      .frame(maxWidth: .infinity)
 
       SharedTimeTravelRuler(
         selectedDate: applicationState.selectedDate,
         now: applicationState.currentDate,
         isExploring: isExploring,
         onSelect: applicationState.explore,
-        onIncrement: incrementSelectedInstant
+        onIncrement: incrementSelectedInstant,
+        onReturnToNow: { applicationState.returnToLive() }
       )
-      .frame(minHeight: 64)
-      .padding(.horizontal, 42)
-      .padding(.vertical, 10)
+      .frame(minHeight: 90)
+      .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
+      .padding(.vertical, ExpandedPlacesStyle.rulerVerticalInset)
 
-      WeatherSurfaceFooter(
-        presentations: weatherPresentations,
-        hasFailedRefresh: weatherLocations.contains {
-          weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
-        },
-        retryState: weatherCoordinator.retryState,
-        attribution: weatherCoordinator.attribution,
-        now: applicationState.currentDate,
-        onRetry: weatherCoordinator.retryActive
-      )
-      .padding(.horizontal, 42)
-      .padding(.bottom, 10)
-
-        Spacer(minLength: 12)
+      if weatherStatusMessage != nil {
+        WeatherSurfaceFooter(
+          presentations: weatherPresentations,
+          hasFailedRefresh: hasFailedWeatherRefresh,
+          retryState: weatherCoordinator.retryState,
+          attribution: weatherCoordinator.attribution,
+          now: applicationState.currentDate,
+          showsAttribution: false,
+          usesMeridianStyle: true,
+          onRetry: weatherCoordinator.retryActive
+        )
+        .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
+        .padding(.bottom, 10)
       }
-      .frame(maxWidth: .infinity, alignment: .topLeading)
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .background(MeridianVisualStyle.surface)
+    .foregroundStyle(MeridianVisualStyle.primary)
     .onAppear {
       isVisible = true
       synchronizeWeatherActivity()
@@ -98,13 +119,6 @@ struct ExpandedClockSurface: View {
       weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
     }
     .onChange(of: applicationState.focusedPlace) { _, _ in focusCanonicalPlace() }
-  }
-
-  private var offsetModeBinding: Binding<OffsetMode> {
-    Binding(
-      get: { world.viewPreferences.offsetMode },
-      set: { applicationState.setOffsetMode($0) }
-    )
   }
 
   private func expandedRow(_ entry: WorldEntry) -> some View {
@@ -145,6 +159,21 @@ struct ExpandedClockSurface: View {
 
   private var weatherLocations: [WeatherLocation] {
     world.orderedEntries.map { WeatherLocation(coordinates: $0.coordinates) }
+  }
+
+  private var hasFailedWeatherRefresh: Bool {
+    weatherLocations.contains {
+      weatherCoordinator.hasFailedRefresh(for: $0.coordinates)
+    }
+  }
+
+  private var weatherStatusMessage: String? {
+    WeatherCopy.surfaceStatusMessage(
+      presentations: weatherPresentations,
+      hasFailedRefresh: hasFailedWeatherRefresh,
+      retryState: weatherCoordinator.retryState,
+      now: applicationState.currentDate
+    )
   }
 
   private var weatherPresentations: [WeatherPresentation] {

@@ -112,50 +112,189 @@ enum PlaceSearchQueryExpansion {
   ]
 }
 
+struct PlaceSearchSuggestion: Equatable, Identifiable, Sendable {
+  let id: String
+  let title: String
+  let subtitle: String
+}
+
+enum PlaceSearchSuggestionFilter {
+  static func includes(title: String, subtitle: String, query: String) -> Bool {
+    let foldedTitle = title.folding(
+      options: [.caseInsensitive, .diacriticInsensitive], locale: .current
+    )
+    let foldedQuery = query.folding(
+      options: [.caseInsensitive, .diacriticInsensitive], locale: .current
+    )
+    let airportWords = ["airport", "airfield", "aerodrome", "terminal"]
+    let looksLikeAirport = airportWords.contains { foldedTitle.localizedCaseInsensitiveContains($0) }
+      || (query == query.uppercased()
+        && (3...4).contains(query.count)
+        && foldedTitle.localizedCaseInsensitiveContains(foldedQuery))
+    if looksLikeAirport { return true }
+
+    if subtitle.trimmingCharacters(in: .whitespacesAndNewlines).first?.isNumber == true {
+      return false
+    }
+
+    let streetSuffixes: Set<String> = [
+      "alley", "ave", "avenue", "blvd", "boulevard", "circle", "court", "crescent",
+      "ct", "dr", "drive", "highway", "hwy", "lane", "ln", "parkway", "pkwy", "pl",
+      "place", "rd", "road", "st", "street", "terr", "terrace", "trail", "way",
+    ]
+    let lastWord = foldedTitle
+      .split(whereSeparator: { !$0.isLetter })
+      .last
+      .map(String.init)
+    return lastWord.map { !streetSuffixes.contains($0) } ?? false
+  }
+}
+
 @MainActor
 protocol PlaceSearchProviding {
-  func search(query: String) async throws -> [PlaceSearchResult]
+  func search(query: String) async throws -> [PlaceSearchSuggestion]
+  func resolve(_ suggestion: PlaceSearchSuggestion) async throws -> PlaceSearchResult?
 }
 
 @MainActor
 final class ApplePlaceSearchProvider: PlaceSearchProviding {
+  private let completionProvider = ApplePlaceSearchCompletionProvider()
   private var currentSearch: MKLocalSearch?
+  private var completionsByID: [String: MKLocalSearchCompletion] = [:]
 
-  func search(query: String) async throws -> [PlaceSearchResult] {
+  func search(query: String) async throws -> [PlaceSearchSuggestion] {
     let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
     guard trimmed.count >= 2 else { return [] }
 
     currentSearch?.cancel()
-    let request = MKLocalSearch.Request()
-    request.naturalLanguageQuery = PlaceSearchQueryExpansion.expandedQuery(for: trimmed)
-    request.resultTypes = [.address, .pointOfInterest]
+    completionProvider.cancel()
 
+    let completions = try await completionProvider.completions(
+      for: PlaceSearchQueryExpansion.expandedQuery(for: trimmed)
+    )
+    var seen = Set<String>()
+    var suggestions: [PlaceSearchSuggestion] = []
+    var retainedCompletions: [String: MKLocalSearchCompletion] = [:]
+
+    for completion in completions where PlaceSearchSuggestionFilter.includes(
+      title: completion.title,
+      subtitle: completion.subtitle,
+      query: trimmed
+    ) {
+      let id = [completion.title, completion.subtitle]
+        .joined(separator: "|")
+        .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+      guard seen.insert(id).inserted else { continue }
+      suggestions.append(
+        PlaceSearchSuggestion(id: id, title: completion.title, subtitle: completion.subtitle)
+      )
+      retainedCompletions[id] = completion
+      if suggestions.count == 10 { break }
+    }
+
+    completionsByID = retainedCompletions
+    return suggestions
+  }
+
+  func resolve(_ suggestion: PlaceSearchSuggestion) async throws -> PlaceSearchResult? {
+    guard let completion = completionsByID[suggestion.id] else { return nil }
+
+    currentSearch?.cancel()
+    let request = MKLocalSearch.Request(completion: completion)
+    request.resultTypes = [.address, .pointOfInterest]
     let search = MKLocalSearch(request: request)
     currentSearch = search
     defer {
-      if currentSearch === search {
-        currentSearch = nil
-      }
+      if currentSearch === search { currentSearch = nil }
     }
 
     let response = try await search.start()
-    let rawResults = response.mapItems.map { item in
-      let placemark = item.placemark
-      return RawPlaceSearchResult(
-        name: item.name,
-        city: placemark.locality ?? placemark.subAdministrativeArea,
-        region: placemark.administrativeArea,
-        country: placemark.country,
-        // MKMapItem owns the resolved time zone. The legacy placemark often
-        // leaves it nil for city-level results even when MapKit found the city.
-        timeZoneIdentifier: item.timeZone?.identifier,
-        latitude: placemark.coordinate.latitude,
-        longitude: placemark.coordinate.longitude
-      )
-    }
-    return PlaceSearchNormalizer.normalize(rawResults)
+    return PlaceSearchNormalizer.normalize(response.mapItems.map(Self.rawResult), limit: 1).first
   }
 
+  private static func rawResult(_ item: MKMapItem) -> RawPlaceSearchResult {
+    let placemark = item.placemark
+    return RawPlaceSearchResult(
+      name: item.name,
+      city: placemark.locality ?? placemark.subAdministrativeArea,
+      region: placemark.administrativeArea,
+      country: placemark.country,
+      // MKMapItem owns the resolved time zone. The legacy placemark often
+      // leaves it nil for city-level results even when MapKit found the city.
+      timeZoneIdentifier: item.timeZone?.identifier,
+      latitude: placemark.coordinate.latitude,
+      longitude: placemark.coordinate.longitude
+    )
+  }
+}
+
+@MainActor
+private final class ApplePlaceSearchCompletionProvider: NSObject,
+  @preconcurrency MKLocalSearchCompleterDelegate
+{
+  private let completer: MKLocalSearchCompleter
+  private var continuation: CheckedContinuation<PlaceSearchCompletions, Error>?
+  private var timeoutTask: Task<Void, Never>?
+
+  override init() {
+    completer = MKLocalSearchCompleter()
+    super.init()
+    completer.delegate = self
+    completer.resultTypes = [.address, .pointOfInterest]
+  }
+
+  func completions(for query: String) async throws -> [MKLocalSearchCompletion] {
+    cancel()
+    let result = try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        self.continuation = continuation
+        completer.queryFragment = query
+        timeoutTask = Task { @MainActor [weak self] in
+          try? await Task.sleep(for: .seconds(5))
+          guard !Task.isCancelled else { return }
+          self?.finish(with: [])
+        }
+      }
+    } onCancel: {
+      Task { @MainActor [weak self] in
+        self?.cancel()
+      }
+    }
+    return result.values
+  }
+
+  func cancel() {
+    completer.cancel()
+    timeoutTask?.cancel()
+    timeoutTask = nil
+    continuation?.resume(throwing: CancellationError())
+    continuation = nil
+  }
+
+  func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
+    finish(with: completer.results)
+  }
+
+  func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+    timeoutTask?.cancel()
+    timeoutTask = nil
+    continuation?.resume(throwing: error)
+    continuation = nil
+  }
+
+  private func finish(with results: [MKLocalSearchCompletion]) {
+    timeoutTask?.cancel()
+    timeoutTask = nil
+    continuation?.resume(returning: PlaceSearchCompletions(values: results))
+    continuation = nil
+  }
+}
+
+// MapKit's completion objects are delivered and consumed on MainActor. The SDK
+// does not declare them Sendable, so this actor-confined carrier bridges the
+// checked continuation without allowing the values to escape that boundary.
+private struct PlaceSearchCompletions: @unchecked Sendable {
+  let values: [MKLocalSearchCompletion]
 }
 
 private extension Array where Element == String {

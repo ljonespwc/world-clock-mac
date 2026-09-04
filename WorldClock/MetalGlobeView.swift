@@ -13,7 +13,12 @@ struct MetalGlobeView: NSViewRepresentable {
     let view = InteractiveMetalView()
     view.device = MTLCreateSystemDefaultDevice()
     view.colorPixelFormat = .bgra8Unorm_srgb
-    view.clearColor = MTLClearColor(red: 0.055, green: 0.071, blue: 0.086, alpha: 1)
+    view.clearColor = MTLClearColor(
+      red: MeridianVisualStyle.surfaceLinearRed,
+      green: MeridianVisualStyle.surfaceLinearGreen,
+      blue: MeridianVisualStyle.surfaceLinearBlue,
+      alpha: 1
+    )
     view.framebufferOnly = true
     view.enableSetNeedsDisplay = true
     view.isPaused = true
@@ -176,6 +181,7 @@ private struct GlobeUniforms {
   var yaw: Float
   var pitch: Float
   var sunDirection: SIMD3<Float>
+  var backgroundColor: SIMD3<Float>
 }
 
 final class GlobeRenderer: NSObject, MTKViewDelegate {
@@ -266,7 +272,12 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
       cameraDistance: Float(rotation.cameraDistance),
       yaw: Float(rotation.yaw),
       pitch: Float(rotation.pitch),
-      sunDirection: sunDirection.asFloat
+      sunDirection: sunDirection.asFloat,
+      backgroundColor: SIMD3(
+        Float(MeridianVisualStyle.surfaceLinearRed),
+        Float(MeridianVisualStyle.surfaceLinearGreen),
+        Float(MeridianVisualStyle.surfaceLinearBlue)
+      )
     )
 
     encoder.setRenderPipelineState(pipelineState)

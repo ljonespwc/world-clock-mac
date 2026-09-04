@@ -5,7 +5,7 @@ import XCTest
 
 final class WorldsSharingTests: XCTestCase {
   @MainActor
-  func testCreateRenameSwitchReorderDeleteAndProtectPersonalWorld() throws {
+  func testCreateRenameSwitchDeleteAndProtectPersonalWorld() throws {
     let state = makeState()
     let familyID = UUID(uuidString: "C1000000-0000-4000-8000-000000000001")!
     let familyHomeID = UUID(uuidString: "C1000000-0000-4000-8000-000000000101")!
@@ -19,13 +19,15 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(state.activeWorld.entries.count, 1)
     XCTAssertEqual(state.activeWorld.homeEntryID, familyHomeID)
     XCTAssertEqual(state.activeWorld.homeEntry?.city, "Vancouver")
+    XCTAssertEqual(
+      state.worlds.map(\.id),
+      [PersistedApplicationData.personalWorldID, familyID]
+    )
 
     XCTAssertTrue(state.renameWorld(id: familyID, name: "Toyo"))
     XCTAssertTrue(state.switchWorld(to: PersistedApplicationData.personalWorldID))
     XCTAssertEqual(state.activeWorld.name, "My World")
 
-    XCTAssertTrue(state.reorderWorlds(ids: [familyID, PersistedApplicationData.personalWorldID]))
-    XCTAssertEqual(state.worlds.map(\.id), [familyID, PersistedApplicationData.personalWorldID])
     XCTAssertFalse(state.deleteWorld(id: PersistedApplicationData.personalWorldID))
     state.focusSearchResult(honoluluResult)
     let focusBeforeDeletingInactiveWorld = state.focusedPlace
@@ -33,6 +35,39 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(state.worlds.map(\.id), [PersistedApplicationData.personalWorldID])
     XCTAssertEqual(state.focusedPlace, focusBeforeDeletingInactiveWorld)
     XCTAssertFalse(state.deleteWorld(id: PersistedApplicationData.personalWorldID))
+  }
+
+  @MainActor
+  func testLegacyWorldOrderRestoresPersonalFirstAndPreservesOtherOrder() throws {
+    let store = SharingWorldStore()
+    var family = PersistedApplicationData.seed.worlds[0]
+    family.id = UUID(uuidString: "C1100000-0000-4000-8000-000000000001")!
+    family.name = "Family"
+    var work = PersistedApplicationData.seed.worlds[0]
+    work.id = UUID(uuidString: "C1100000-0000-4000-8000-000000000002")!
+    work.name = "Work"
+    let snapshot = PersistedApplicationData(
+      version: PersistedApplicationData.currentVersion,
+      worlds: [family, work, PersistedApplicationData.seed.worlds[0]],
+      activeWorldID: work.id
+    )
+    store.data = try JSONEncoder().encode(snapshot)
+
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: store),
+      startsLiveClock: false
+    )
+    XCTAssertEqual(
+      state.worlds.map(\.id),
+      [PersistedApplicationData.personalWorldID, family.id, work.id]
+    )
+    XCTAssertEqual(state.activeWorldID, work.id)
+
+    let restoredAgain = ApplicationState(
+      persistence: WorldPersistence(store: store),
+      startsLiveClock: false
+    )
+    XCTAssertEqual(restoredAgain.worlds.map(\.id), state.worlds.map(\.id))
   }
 
   @MainActor

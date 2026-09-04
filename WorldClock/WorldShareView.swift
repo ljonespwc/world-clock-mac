@@ -1,6 +1,33 @@
 import AppKit
 import SwiftUI
 
+enum WorldShareStyle {
+  static let minimumWidth: CGFloat = 760
+  static let idealWidth: CGFloat = 860
+  static let minimumHeight: CGFloat = 620
+  static let idealHeight: CGFloat = 720
+}
+
+@MainActor
+final class WorldSharePickerDelegate: NSObject, @preconcurrency NSSharingServicePickerDelegate {
+  private let onDismiss: () -> Void
+
+  init(onDismiss: @escaping () -> Void) {
+    self.onDismiss = onDismiss
+  }
+
+  func sharingServicePicker(
+    _ sharingServicePicker: NSSharingServicePicker,
+    didChoose sharingService: NSSharingService?
+  ) {
+    notifyDismissal()
+  }
+
+  func notifyDismissal() {
+    onDismiss()
+  }
+}
+
 struct WorldShareView: View {
   @Environment(\.dismiss) private var dismiss
   @EnvironmentObject private var applicationState: ApplicationState
@@ -8,6 +35,8 @@ struct WorldShareView: View {
   @State private var cardImage: NSImage?
   @State private var errorMessage: String?
   @State private var sharingPicker: NSSharingServicePicker?
+  @State private var sharingPickerDelegate: WorldSharePickerDelegate?
+  @FocusState private var closeButtonFocused: Bool
 
   private var world: World { applicationState.activeWorld }
   private var cardContent: WorldCardContent {
@@ -16,84 +45,160 @@ struct WorldShareView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack(alignment: .firstTextBaseline) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Share \(world.name)")
-            .font(.system(size: 34, weight: .regular, design: .serif))
-          Text("A visual preview and an independent, importable snapshot.")
-            .foregroundStyle(MeridianPalette.muted)
-        }
-        Spacer()
-        Button("Done") { dismiss() }
-          .keyboardShortcut(.cancelAction)
-      }
-      .padding(28)
-
-      Divider().overlay(MeridianPalette.separator)
-
-      Group {
-        if let cardImage {
-          Image(nsImage: cardImage)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .shadow(color: .black.opacity(0.14), radius: 18, y: 7)
-            .padding(30)
-            .accessibilityLabel(cardContent.accessibilitySummary)
-        } else if let errorMessage {
-          ContentUnavailableView(
-            "Couldn’t prepare this World",
-            systemImage: "exclamationmark.triangle",
-            description: Text(errorMessage)
-          )
-        } else {
-          ProgressView("Preparing World Card…")
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-      Divider().overlay(MeridianPalette.separator)
-
-      HStack(spacing: 14) {
-        VStack(alignment: .leading, spacing: 3) {
-          Text("World Card · 1600 × 1000 PNG")
-            .font(.callout.weight(.medium))
-          Text("The attached .meridianworld file contains names, cities, timezones, coordinates, order, home, and view preferences only.")
-            .font(.caption)
-            .foregroundStyle(MeridianPalette.muted)
-        }
-        Spacer()
-        Button {
-          showSharePicker()
-        } label: {
-          Label("Share Card and World…", systemImage: "square.and.arrow.up")
-        }
-        .buttonStyle(.borderedProminent)
-        .disabled(artifacts == nil)
-      }
-      .padding(22)
+      header
+      preview
+      actions
     }
-    .frame(minWidth: 780, minHeight: 650)
-    .background(MeridianPalette.paper)
-    .task(id: world.id) { prepareArtifacts() }
+    .frame(
+      minWidth: WorldShareStyle.minimumWidth,
+      idealWidth: WorldShareStyle.idealWidth,
+      minHeight: WorldShareStyle.minimumHeight,
+      idealHeight: WorldShareStyle.idealHeight
+    )
+    .background(MeridianVisualStyle.surface.ignoresSafeArea())
+    .preferredColorScheme(.dark)
+    .task(id: world.id) {
+      await Task.yield()
+      closeButtonFocused = false
+      prepareArtifacts()
+    }
+    .onReceive(NotificationCenter.default.publisher(for: NSMenu.didEndTrackingNotification)) { _ in
+      guard sharingPicker != nil else { return }
+      clearRestoredPickerFocus(in: NSApp.keyWindow)
+    }
     .onDisappear {
       if let artifacts { WorldShareArtifactBuilder.remove(artifacts) }
       artifacts = nil
       sharingPicker = nil
+      sharingPickerDelegate = nil
     }
+  }
+
+  private var header: some View {
+    HStack(alignment: .center, spacing: 20) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Share World")
+          .font(.system(size: 30, weight: .medium))
+          .tracking(1.4)
+          .foregroundStyle(MeridianVisualStyle.primary)
+
+        Text("Preview what others will receive.")
+          .font(.callout)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+      }
+
+      Spacer(minLength: 24)
+
+      Button { dismiss() } label: {
+        Label("Close", systemImage: "xmark")
+      }
+      .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+      .keyboardShortcut(.cancelAction)
+      .focused($closeButtonFocused)
+    }
+    .padding(.horizontal, 28)
+    .padding(.top, 26)
+    .padding(.bottom, 18)
+  }
+
+  @ViewBuilder
+  private var preview: some View {
+    Group {
+      if let cardImage {
+        Image(nsImage: cardImage)
+          .resizable()
+          .interpolation(.high)
+          .aspectRatio(
+            WorldCardRenderer.pointSize.width / WorldCardRenderer.pointSize.height,
+            contentMode: .fit
+          )
+          .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+              .stroke(MeridianVisualStyle.accent.opacity(0.20), lineWidth: 1)
+          }
+          .shadow(color: .black.opacity(0.32), radius: 22, y: 10)
+          .accessibilityLabel(cardContent.accessibilitySummary)
+      } else if let errorMessage {
+        preparationFailure(errorMessage)
+      } else {
+        VStack(spacing: 14) {
+          ProgressView()
+            .controlSize(.large)
+            .tint(MeridianVisualStyle.accent)
+          Text("Preparing preview…")
+            .font(.callout.weight(.medium))
+            .foregroundStyle(MeridianVisualStyle.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .padding(.horizontal, 28)
+    .padding(.bottom, 20)
+  }
+
+  private func preparationFailure(_ message: String) -> some View {
+    VStack(spacing: 14) {
+      Image(systemName: "square.and.arrow.up.trianglebadge.exclamationmark")
+        .font(.system(size: 38, weight: .light))
+        .foregroundStyle(MeridianVisualStyle.accent)
+        .accessibilityHidden(true)
+
+      Text("This World couldn’t be prepared")
+        .font(.system(size: 21, weight: .medium))
+        .foregroundStyle(MeridianVisualStyle.primary)
+
+      Text(message)
+        .font(.callout)
+        .foregroundStyle(MeridianVisualStyle.secondary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 460)
+
+      Button("Try Again") { prepareArtifacts() }
+        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .padding(32)
+    .accessibilityElement(children: .contain)
+  }
+
+  private var actions: some View {
+    HStack {
+      Spacer(minLength: 24)
+
+      Button {
+        showSharePicker()
+      } label: {
+        Label("Share World…", systemImage: "square.and.arrow.up")
+      }
+      .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+      .keyboardShortcut(.defaultAction)
+      .disabled(artifacts == nil)
+    }
+    .padding(.horizontal, 28)
+    .padding(.top, 2)
+    .padding(.bottom, 22)
   }
 
   @MainActor
   private func prepareArtifacts() {
     if let artifacts { WorldShareArtifactBuilder.remove(artifacts) }
+    artifacts = nil
+    cardImage = nil
+    errorMessage = nil
     do {
       let prepared = try WorldShareArtifactBuilder.build(
         world: world,
         selectedDate: applicationState.selectedDate
       )
+      guard let preparedImage = NSImage(contentsOf: prepared.cardURL) else {
+        WorldShareArtifactBuilder.remove(prepared)
+        errorMessage = WorldShareError.cardRenderingFailed.localizedDescription
+        return
+      }
       artifacts = prepared
-      cardImage = NSImage(contentsOf: prepared.cardURL)
-      errorMessage = nil
+      cardImage = preparedImage
     } catch {
       artifacts = nil
       cardImage = nil
@@ -108,7 +213,25 @@ struct WorldShareView: View {
       let anchor = NSApp.keyWindow?.contentView
     else { return }
     let picker = NSSharingServicePicker(items: artifacts.itemURLs)
+    let pickerDelegate = WorldSharePickerDelegate {
+      Task { @MainActor in
+        // AppKit reports dismissal before its menu has finished restoring the
+        // previous first responder. Clear that restored focus after tracking ends.
+        try? await Task.sleep(for: .milliseconds(120))
+        clearRestoredPickerFocus(in: anchor.window)
+      }
+    }
+    picker.delegate = pickerDelegate
     sharingPicker = picker
+    sharingPickerDelegate = pickerDelegate
     picker.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
+  }
+
+  @MainActor
+  private func clearRestoredPickerFocus(in window: NSWindow?) {
+    closeButtonFocused = false
+    window?.makeFirstResponder(nil)
+    sharingPicker = nil
+    sharingPickerDelegate = nil
   }
 }

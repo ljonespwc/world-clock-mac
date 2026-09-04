@@ -141,6 +141,12 @@ final class WeatherSelectionTests: XCTestCase {
     XCTAssertTrue(imperial.contains("°F"))
     XCTAssertTrue(systemUS.contains("°F"))
     XCTAssertTrue(systemCanada.contains("°C"))
+    XCTAssertFalse(metric.contains(" °"))
+    XCTAssertFalse(metric.contains("\u{00A0}°"))
+    XCTAssertFalse(metric.contains("\u{202F}°"))
+    XCTAssertFalse(imperial.contains(" °"))
+    XCTAssertFalse(imperial.contains("\u{00A0}°"))
+    XCTAssertFalse(imperial.contains("\u{202F}°"))
   }
 
   func testAccessibilityDescriptionsNameEveryWeatherState() {
@@ -166,6 +172,52 @@ final class WeatherSelectionTests: XCTestCase {
     XCTAssertEqual(
       WeatherCopy.accessibilityDescription(for: .unavailable, units: .metric),
       "Weather unavailable for this instant"
+    )
+  }
+
+  func testRoutineStaleWeatherDoesNotCreateATransientSurfaceBanner() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let stale = WeatherPresentation(
+      state: .staleCurrent,
+      reading: weatherReading(date: now.addingTimeInterval(-7_200)),
+      fetchedAt: now.addingTimeInterval(-7_200)
+    )
+
+    XCTAssertNil(
+      WeatherCopy.surfaceStatusMessage(
+        presentations: [stale],
+        hasFailedRefresh: false,
+        retryState: .idle,
+        now: now
+      )
+    )
+  }
+
+  func testSurfaceBannerRemainsAvailableForActionableWeatherFailureAndRetry() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let stale = WeatherPresentation(
+      state: .staleCurrent,
+      reading: weatherReading(date: now.addingTimeInterval(-7_200)),
+      fetchedAt: now.addingTimeInterval(-7_200)
+    )
+
+    let failed = WeatherCopy.surfaceStatusMessage(
+      presentations: [stale],
+      hasFailedRefresh: true,
+      retryState: .failed,
+      now: now
+    )
+    XCTAssertNotNil(failed)
+    XCTAssertTrue(failed?.contains("Weather refresh failed") == true)
+
+    XCTAssertEqual(
+      WeatherCopy.surfaceStatusMessage(
+        presentations: [stale],
+        hasFailedRefresh: false,
+        retryState: .refreshing,
+        now: now
+      ),
+      "Updating weather for visible places. Times remain accurate."
     )
   }
 }

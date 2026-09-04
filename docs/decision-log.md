@@ -279,3 +279,10 @@ Durable decisions for the product and its development environment. The product b
 - Final App Store application-icon and `.meridianworld` document-icon production remains an M11 packaging responsibility. Deferring those deliverables does not leave an M10.5 interface or identity gate open.
 - M10.5 closes on 166 passing tests, a clean universal `x86_64 arm64` warnings-as-errors Release build, installed-product equality, review-launcher removal, settled resource checks, clean diffs, and byte-identical personal-Mac/Hooli changed files.
 - M10.6 shared World web viewer and link distribution is the single next milestone and has not begun. M10.7 and M11 also remain unstarted. This decision authorizes the M10.5 closeout commit but not a push or later-milestone implementation.
+
+## 2026-09-04 — Split M10.6 native authority from isolated web execution
+
+- M10.6 begins with a dedicated GPT-6 Astra task in an isolated worktree. That task owns only `web/shared-world-viewer/**`: the complete local read-only website, its toolchain, fixtures, tests, evidence, and transport investigation.
+- The primary Meridian task retains all Swift/Xcode work, `.meridianworld` and web-envelope authority, native privacy preview and sharing integration, milestone documentation, scope decisions, acceptance, Git integration, hosting, and release operations.
+- The existing `site/landing/` marketing page is not the Shared World viewer and remains untouched. Astra may read native sources and accepted visual anchors, but it must propose rather than make changes outside its owned directory.
+- Local web implementation does not authorize a backend, deployment, domain, public link, account, analytics, browser WeatherKit credentials, commit, push, acceptance, M10.7, or M11. The durable boundary and handoff gate live in `docs/m10-6-web-execution-contract.md`.

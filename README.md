@@ -4,7 +4,7 @@ Private product and engineering repository for **Meridian**, a native macOS worl
 
 ## Current status
 
-Product definition, the two-machine development environment, and M1 through M10.5 are accepted and complete: the functional native product, its accessibility and quality foundation, and Meridian's complete visual and interaction system. M10.6 shared World web viewer and link distribution is the single next milestone and has not begun. M10.7 Living Clock scenes and featured-place rotation follows, then M11 App Store release-candidate work; see `CHECKLIST.md`, `docs/m10-5-design-refinement.md`, and `docs/decision-log.md`.
+Product definition, the two-machine development environment, and M1 through M10.5 are accepted and complete: the functional native product, its accessibility and quality foundation, and Meridian's complete visual and interaction system. M10.6 shared World web viewer and link distribution is in progress under a fenced local-web execution contract; native integration, transport selection, and deployment have not begun. M10.7 Living Clock scenes and featured-place rotation follows, then M11 App Store release-candidate work; see `CHECKLIST.md`, `docs/m10-6-web-execution-contract.md`, and `docs/decision-log.md`.
 
 ## Start here
 

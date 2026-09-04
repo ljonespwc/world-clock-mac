@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current milestone:** M10.6 — Shared World web viewer and link distribution (defined, not begun)
+**Current milestone:** M10.6 — Shared World web viewer and link distribution (in progress; local web lane delegated under the execution contract)
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -312,12 +312,13 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 
 ## M10.6 — Shared World web viewer and link distribution
 
-**Status:** Defined but not begun. M10.5 must be accepted first. M11 remains blocked until M10.6 is accepted.
+**Status:** In progress. The local web-viewer lane begins under [`docs/m10-6-web-execution-contract.md`](docs/m10-6-web-execution-contract.md); native sharing integration, transport selection, deployment, acceptance, M10.7, and M11 have not begun.
 
 **Purpose:** Replace the proven but cumbersome World Card plus document attachment flow with one compelling link that lets a recipient experience a specific World before installing Meridian.
 
 **User stories covered:** US-25–US-30
 
+- [x] Establish a durable ownership and handoff contract: the isolated GPT-6 Astra task owns `web/shared-world-viewer/**`; the primary Meridian task retains native code, schema authority, integration, milestone control, and acceptance.
 - [ ] Choose the smallest viable share transport after testing client-readable URL size, ordinary link previews, privacy, revocation or expiry expectations, and operating cost. Prefer static or client-readable delivery; any host must store only immutable validated snapshots and must not become a general application backend.
 - [ ] Define a bounded, versioned web-share envelope derived from the `.meridianworld` schema so the native preview, browser presentation, downloadable document, and imported local copy cannot disagree.
 - [ ] Replace the native two-attachment Share World action with one ordinary link delivered through the standard macOS share sheet; do not add a Slack SDK or service-specific integration.
@@ -400,4 +401,4 @@ Do not add calendar access, events, meetings, availability scoring, runtime AI f
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/decision-log.md`, `docs/development-runbook.md`, `docs/m10-5-design-refinement.md`, and the accepted native implementation before changing anything. M1 through M10.5 are accepted and complete. M10.6 — Shared World web viewer and link distribution — is the single current milestone and has not begun; M10.7 — Living Clock scenes and featured-place rotation — is defined but not begun; M11 has not begun. Preserve Meridian's accepted native visual system, canonical application state, `.meridianworld` validation/import contracts, privacy boundaries, and Mac acquisition path. Implement only M10.6's immutable read-only shared-World link, responsive Places and Globe views, one synchronized selected instant, exact sender privacy preview, App Store route, and matching snapshot download. Resolve the smallest viable transport from evidence before adding hosting; do not build accounts, editing, synchronization, a general backend, browser WeatherKit credentials, Living Clock scenes, or M11 packaging. Verify the native-to-browser acquisition loop and stop at M10.6's acceptance gate. Do not commit, push, mark M10.6 accepted, begin M10.7 or M11, or change signing/distribution state without Lance's explicit authorization.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/m10-6-web-execution-contract.md`, `docs/visual-system.md`, `docs/decision-log.md`, `docs/development-runbook.md`, and the accepted native implementation before changing anything. M1 through M10.5 are accepted and complete. M10.6 — Shared World web viewer and link distribution — is the single current milestone and its isolated local web lane is underway; native integration, final transport selection, deployment, M10.7, and M11 have not begun. Obey the execution contract's file ownership. Preserve Meridian's accepted native visual system, canonical application state, `.meridianworld` validation/import contracts, privacy boundaries, and Mac acquisition path. Build only the immutable read-only shared-World viewer under `web/shared-world-viewer/**`, with responsive Places and Globe views, one synchronized selected instant, strict validation, a configurable App Store route, matching snapshot download, local fixtures, browser tests, and transport evidence. Do not edit native or authority files, the existing marketing site, or Hooli state; do not build accounts, editing, synchronization, a general backend, browser WeatherKit credentials, Living Clock scenes, or M11 packaging. Stop with an uncommitted local candidate for review. Do not push, deploy, publish, mark M10.6 accepted, or begin M10.7 or M11.

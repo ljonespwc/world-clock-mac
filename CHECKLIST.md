@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current milestone:** M10.6 — Shared World web viewer and link distribution (in progress; local web lane delegated under the execution contract)
+**Current milestone:** M10.6 — Shared World web viewer and link distribution (in progress; local web lane delegated under the execution contract). Quarantined M10.7 visual research may run in parallel without beginning production implementation.
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -336,17 +336,19 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 
 ## M10.7 — Living Clock scenes and featured-place rotation
 
-**Status:** Defined but not begun. M10.5 and M10.6 must be accepted first. M11 remains blocked until M10.7 is accepted.
+**Status:** Defined; quarantined Gate A visual research is running in parallel under [`docs/m10-7-visual-production-contract.md`](docs/m10-7-visual-production-contract.md). M10.7 code, production assets, full catalogue, motion, and acceptance remain blocked until M10.6 is accepted.
 
 **Purpose:** Evolve the visually finished Living Clock into Meridian's most alive and cinematic surface without changing the stable backgrounds of the compact panel, expanded Places view, or Globe.
 
 **User stories covered:** US-22–US-24
 
+- [x] Establish a projectless visual-production quarantine and a three-family proof gate covering clear day, rainy twilight, and cloudy night without repository or production-resource writes.
 - [ ] Preserve M10.5's accepted Living Clock typography, information hierarchy, home/remote weather presentation, controls, resizing, time travel, and accessibility semantics as the foreground contract.
 - [ ] Introduce one featured place at a time. The hero, solar phase, and environmental weather scene derive from that place while the remaining World entries stay visible as smaller time-and-weather readings.
 - [ ] Advance through the active World's places every 60 seconds by default with a restrained dissolve. Provide understated previous/next navigation and unambiguous position context that works for one, five, ten, and maximum-density Worlds.
 - [ ] Pause automatic advance during hover, keyboard focus, manual navigation, and time exploration. Switching the featured place must not create a second selected instant or alter persisted World order.
 - [ ] Define a deterministic 15-state catalogue: clear, cloud or low visibility, rain, storm, and snow crossed with day, twilight, and night. Map every supported WeatherKit condition to one family and provide honest stale, unavailable, and out-of-forecast fallbacks.
+- [ ] Select one coherent visual family from the quarantined three-family, three-state still proof before generating the remaining 12 scenes or any motion.
 - [ ] Generate and approve composition-safe, full-bleed static masters for all 15 states with documented prompts, provenance, transformations, checksums, rights, and release-bundle validation. Background masters are opaque; alpha is reserved for genuine overlay layers.
 - [ ] Keep all generated imagery free of text and interface chrome. Native SwiftUI remains responsible for names, times, dates, weather readings, navigation, time travel, VoiceOver, focus, and controls.
 - [ ] Use aspect-fill with authored focal points and sufficient overscan so every scene survives compact, landscape, panorama, wide-screen, and full-screen crops without obscuring the foreground hierarchy.

@@ -286,3 +286,10 @@ Durable decisions for the product and its development environment. The product b
 - The primary Meridian task retains all Swift/Xcode work, `.meridianworld` and web-envelope authority, native privacy preview and sharing integration, milestone documentation, scope decisions, acceptance, Git integration, hosting, and release operations.
 - The existing `site/landing/` marketing page is not the Shared World viewer and remains untouched. Astra may read native sources and accepted visual anchors, but it must propose rather than make changes outside its owned directory.
 - Local web implementation does not authorize a backend, deployment, domain, public link, account, analytics, browser WeatherKit credentials, commit, push, acceptance, M10.7, or M11. The durable boundary and handoff gate live in `docs/m10-6-web-execution-contract.md`.
+
+## 2026-09-04 — Permit quarantined M10.7 visual research alongside M10.6
+
+- A separate projectless GPT-6 Astra task may run M10.7 Gate A visual research while M10.6 remains the current implementation milestone. It has read-only access to Meridian and owns only its external task workspace; it cannot alter the repository, Hooli, M10.6, or production resources.
+- Gate A produces three coherent visual families, each demonstrated through clear day, rainy twilight, and cloudy night. Lance selects one family before the task may generate the remaining 12 static scenes. Motion remains blocked until the complete static catalogue is accepted.
+- Background plates are opaque, full-bleed, free of text and interface chrome, composition-safe around the accepted native foreground, and must not duplicate the accepted Sun or Moon overlays. Prompts, source generations, crops, provenance, transformations, dimensions, checksums, and file sizes remain preserved.
+- This parallel research exception does not begin M10.7 code or asset integration, change M10.6's priority, authorize a commit of imagery, or allow M10.7 acceptance before M10.6. The full quarantine and selection gates live in `docs/m10-7-visual-production-contract.md`.

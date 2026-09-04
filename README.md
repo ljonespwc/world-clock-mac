@@ -1,10 +1,10 @@
 # World Clock for Mac
 
-Private product and engineering repository for a native macOS world clock with portable, shareable Worlds. The provisional display name is **Meridian**; durable technical names remain `world-clock-mac` and `WorldClock`.
+Private product and engineering repository for **Meridian**, a native macOS world clock with portable, shareable Worlds. Durable technical names remain `world-clock-mac` and `WorldClock`.
 
 ## Current status
 
-Product definition, the two-machine development environment, and M1 through M10 are accepted and complete: the Metal globe proof, application foundation, world-now clock experience, shared time travel, personal place management and search, the integrated living globe, the local-foundation architecture review, place-level WeatherKit, native Mac interaction, the final globe marker and deep ink background treatment, the adaptive Living Clock, local snapshot-based Worlds sharing, and the accessibility, offline-behaviour, and quality pass. M10.5 visual identity and interaction refinement is in progress as the single current milestone. M10.6 shared World web viewer and link distribution follows, then M10.7 Living Clock scenes and featured-place rotation, before M11 App Store release-candidate work; see `CHECKLIST.md`, `docs/m10-review.md`, and `docs/m10-5-design-refinement.md`.
+Product definition, the two-machine development environment, and M1 through M10.5 are accepted and complete: the functional native product, its accessibility and quality foundation, and Meridian's complete visual and interaction system. M10.6 shared World web viewer and link distribution is the single next milestone and has not begun. M10.7 Living Clock scenes and featured-place rotation follows, then M11 App Store release-candidate work; see `CHECKLIST.md`, `docs/m10-5-design-refinement.md`, and `docs/decision-log.md`.
 
 ## Start here
 

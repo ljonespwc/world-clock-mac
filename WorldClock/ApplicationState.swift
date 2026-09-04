@@ -268,6 +268,34 @@ final class ApplicationState: ObservableObject {
   }
 
   @discardableResult
+  func setClockFormat(_ format: ClockFormat) -> Bool {
+    guard
+      let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
+      worlds[worldIndex].viewPreferences.clockFormat != format
+    else {
+      return worlds.first(where: { $0.id == activeWorldID })?.viewPreferences.clockFormat == format
+    }
+
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].viewPreferences.clockFormat = format
+    return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
+  func setMeasurementUnits(_ units: MeasurementUnits) -> Bool {
+    guard
+      let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
+      worlds[worldIndex].viewPreferences.units != units
+    else {
+      return worlds.first(where: { $0.id == activeWorldID })?.viewPreferences.units == units
+    }
+
+    var updatedWorlds = worlds
+    updatedWorlds[worldIndex].viewPreferences.units = units
+    return replaceWorlds(updatedWorlds, activeWorldID: activeWorldID)
+  }
+
+  @discardableResult
   func setWorldView(_ view: WorldView) -> Bool {
     guard let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }) else {
       return false

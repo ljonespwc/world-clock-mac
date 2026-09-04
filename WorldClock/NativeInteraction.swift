@@ -133,6 +133,34 @@ enum MenuBarDisplayMode: String, Codable, CaseIterable, Identifiable, Sendable {
   }
 }
 
+enum MenuBarItemStyle {
+  static let symbolName = "globe.americas.fill"
+  static let symbolPointSize: CGFloat = 17
+  static let titlePointSize: CGFloat = 12
+
+  static func symbolImage() -> NSImage? {
+    guard let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) else {
+      return nil
+    }
+    let size = NSImage.SymbolConfiguration(
+      pointSize: symbolPointSize,
+      weight: .semibold
+    )
+    let palette = NSImage.SymbolConfiguration(paletteColors: [
+      NSColor(
+        calibratedRed: MeridianVisualStyle.accentRed,
+        green: MeridianVisualStyle.accentGreen,
+        blue: MeridianVisualStyle.accentBlue,
+        alpha: 1
+      ),
+      NSColor(calibratedRed: 0.22, green: 0.53, blue: 0.90, alpha: 1),
+    ])
+    let configured = image.withSymbolConfiguration(size.applying(palette))
+    configured?.isTemplate = false
+    return configured
+  }
+}
+
 struct NativeInteractionPreferencesSnapshot: Codable, Equatable, Sendable {
   static let currentVersion = 2
 
@@ -403,7 +431,14 @@ enum StandardWindowPositioning {
 }
 
 enum SettingsWindowPositioning {
-  static let size = NSSize(width: 520, height: 390)
+  static let size = NSSize(
+    width: SettingsAboutStyle.idealWidth,
+    height: SettingsAboutStyle.idealHeight
+  )
+  static let minimumSize = NSSize(
+    width: SettingsAboutStyle.minimumWidth,
+    height: SettingsAboutStyle.minimumHeight
+  )
 
   static func frame(
     restoredFrame: NSRect?,
@@ -411,14 +446,31 @@ enum SettingsWindowPositioning {
     margin: CGFloat = 16
   ) -> NSRect {
     let available = visibleFrame.insetBy(dx: margin, dy: margin)
-    let width = min(size.width, max(available.width, 1))
-    let height = min(size.height, max(available.height, 1))
-    let candidate = restoredFrame ?? NSRect(
-      x: available.midX - width / 2,
-      y: available.midY - height / 2,
-      width: width,
-      height: height
-    )
+    let minimumWidth = min(minimumSize.width, max(available.width, 1))
+    let minimumHeight = min(minimumSize.height, max(available.height, 1))
+    let usableRestoredFrame = restoredFrame.flatMap { frame in
+      frame.width >= 1 && frame.height >= 1 ? frame : nil
+    }
+    let candidate: NSRect
+    if let usableRestoredFrame {
+      let openingWidth = max(usableRestoredFrame.width, size.width)
+      let openingHeight = max(usableRestoredFrame.height, size.height)
+      candidate = NSRect(
+        x: usableRestoredFrame.minX,
+        y: usableRestoredFrame.maxY - openingHeight,
+        width: openingWidth,
+        height: openingHeight
+      )
+    } else {
+      candidate = NSRect(
+        x: available.midX - size.width / 2,
+        y: available.midY - size.height / 2,
+        width: size.width,
+        height: size.height
+      )
+    }
+    let width = min(max(candidate.width, minimumWidth), max(available.width, 1))
+    let height = min(max(candidate.height, minimumHeight), max(available.height, 1))
     let x = min(max(candidate.minX, available.minX), available.maxX - width)
     let y = min(max(candidate.minY, available.minY), available.maxY - height)
     return NSRect(x: x, y: y, width: width, height: height)

@@ -202,6 +202,28 @@ final class WorldPersistenceTests: XCTestCase {
     XCTAssertEqual(restored.activeWorld.viewPreferences.offsetMode, .utc)
   }
 
+  @MainActor
+  func testClockAndMeasurementPreferencesPersistThroughApplicationState() {
+    let store = MemoryWorldDataStore()
+    let persistence = WorldPersistence(store: store)
+    let state = ApplicationState(
+      persistence: persistence,
+      startsLiveClock: false
+    )
+
+    XCTAssertTrue(state.setClockFormat(.twentyFourHour))
+    XCTAssertTrue(state.setMeasurementUnits(.imperial))
+    XCTAssertEqual(state.activeWorld.viewPreferences.clockFormat, .twentyFourHour)
+    XCTAssertEqual(state.activeWorld.viewPreferences.units, .imperial)
+
+    let restored = ApplicationState(
+      persistence: persistence,
+      startsLiveClock: false
+    )
+    XCTAssertEqual(restored.activeWorld.viewPreferences.clockFormat, .twentyFourHour)
+    XCTAssertEqual(restored.activeWorld.viewPreferences.units, .imperial)
+  }
+
   func testPersonalLabelRemainsPrimaryWhileCityStaysAvailable() {
     var london = PersistedApplicationData.seed.worlds[0].entries[2]
     london.personLabel = "Mum"

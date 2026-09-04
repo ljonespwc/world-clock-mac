@@ -91,6 +91,12 @@ final class WeatherCoordinator: ObservableObject {
     }
   }
 
+  /// Loads the provider's required legal attribution without activating a
+  /// weather-reading consumer or starting location requests.
+  func prepareAttribution() {
+    ensureAttribution(allowsNoConsumers: true)
+  }
+
   func presentation(
     for coordinates: WorldCoordinates,
     mode: SelectedInstantMode,
@@ -190,8 +196,8 @@ final class WeatherCoordinator: ObservableObject {
     retryHadFailure = false
   }
 
-  private func ensureAttribution(force: Bool = false) {
-    guard !consumers.isEmpty, attributionTask == nil else { return }
+  private func ensureAttribution(force: Bool = false, allowsNoConsumers: Bool = false) {
+    guard (allowsNoConsumers || !consumers.isEmpty), attributionTask == nil else { return }
     if attribution != nil, !force { return }
 
     let provider = provider

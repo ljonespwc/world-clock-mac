@@ -205,6 +205,16 @@ final class NativeInteractionTests: XCTestCase {
     )
   }
 
+  func testMenuBarItemUsesTheAcceptedProminentColourSymbolTreatment() {
+    XCTAssertEqual(MenuBarItemStyle.symbolName, "globe.americas.fill")
+    XCTAssertEqual(MenuBarItemStyle.symbolPointSize, 17)
+    XCTAssertEqual(MenuBarItemStyle.titlePointSize, 12)
+
+    let image = MenuBarItemStyle.symbolImage()
+    XCTAssertNotNil(image)
+    XCTAssertFalse(image?.isTemplate ?? true)
+  }
+
   func testKeyboardPlaceAndSearchNavigationClampAtVisibleEdges() {
     let ids = [UUID(), UUID(), UUID()]
     XCTAssertEqual(KeyboardPlaceNavigation.adjacentID(in: ids, from: nil, direction: 1), ids[0])
@@ -331,6 +341,18 @@ final class NativeInteractionTests: XCTestCase {
     XCTAssertEqual(frame.size, SettingsWindowPositioning.size)
     XCTAssertEqual(frame.midX, visible.midX, accuracy: 0.001)
     XCTAssertEqual(frame.midY, visible.midY, accuracy: 0.001)
+  }
+
+  func testSettingsWindowExpandsAnOlderSmallRestoredFrame() {
+    let visible = NSRect(x: 0, y: 25, width: 2_560, height: 1_415)
+    let restored = NSRect(x: 740, y: 720, width: 520, height: 390)
+    let frame = SettingsWindowPositioning.frame(
+      restoredFrame: restored,
+      visibleFrame: visible
+    )
+
+    XCTAssertEqual(frame.size, SettingsWindowPositioning.size)
+    XCTAssertEqual(frame.maxY, restored.maxY, accuracy: 0.001)
   }
 
   func testPanelClickDismissalKeepsEveryInsideClickAlive() {

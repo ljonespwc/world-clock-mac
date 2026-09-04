@@ -406,3 +406,21 @@ The current M9 export behavior is intentionally preserved behind the candidate. 
 The share picker return path is also part of the visual contract. A retained picker delegate plus the picker menu's end-of-tracking notification clears macOS's restored first-responder state after the picker has actually closed, including Escape cancellation. Close therefore stays quiet both on initial sheet presentation and after opening and cancelling the picker. This does not suppress the standard blue indicator when the user deliberately reaches Close with the keyboard.
 
 Focused verification passed 28 tests; the complete suite passed 162 tests; and the clean warnings-as-errors universal Release passed for `x86_64 arm64` with only the expected App Intents metadata skip. Windowed Hooli review covered representative and dense Worlds, close/reopen focus behavior, native picker presentation, Escape cancellation, the quiet returned Close control, and deliberate Tab focus. On September 4, 2026, Lance completed hands-on review and accepted the Share World checkpoint. S09 Final QA is complete. Nothing was committed, pushed, accepted for M10.5 as a whole, or advanced into a later milestone.
+
+---
+
+# M10.5 Settings/About candidate
+
+The prior Settings surface was a small light grouped form that no longer belonged to the accepted Meridian system. The current candidate uses one deep-ink native window and limits itself to three necessary setting groups: Menu Bar, active-World Time & Weather, and Keyboard. The About destination owns the product name, version, promise, and the single Apple Weather attribution/legal link.
+
+The setting controls write through their existing canonical owners. Menu-bar display and the global shortcut remain app-wide. Clock format, temperature units, and time-difference mode remain persisted per World and update every surface that observes the active World. Keyboard shows the current shortcut once in its recorder; the redundant Disable/Restore row is absent. Native focus effects are suppressed throughout Settings and About so returning from the Option–Space panel does not leave blue focus surrounds, while the controls remain keyboard-operable.
+
+Windowed native QA on Hooli covered the final default geometry, both destinations, Weather attribution, and a reversible 12/24-hour change reflected immediately in Expanded Places. Final automated verification passed 50 focused tests, the complete 165-test suite, and the universal Release build. Lance accepted the Settings/About checkpoint on September 4, 2026.
+
+# M10.5 final interface integration
+
+The status item now uses a filled, semibold, 17-point Americas globe with Meridian cyan and blue native symbol layers. This is the largest treatment that remains balanced within the macOS menu bar; the system still owns spacing, hover/pressed feedback, and the full click target. The optional local-time and saved-place labels use 12-point medium monospaced digits, so adding useful context does not weaken the icon. Windowed inspection covered all three modes and the compact-panel-open state, then restored icon-only as the default.
+
+The final pass did not redesign native alerts for their own sake. Loading, empty, unavailable, retry, Undo, confirmation, share-picker, sheet, activation, and transition states use the accepted deep-ink hierarchy where Meridian owns the surface and remain recognizably native where macOS owns the interaction. The time/daylight system was rechecked across live and explored moments, dawn/day/dusk/night, polar/unavailable solar results, forecast selection, 12/24-hour formatting, keyboard increments, and Return to Now. The cross-state suite passed 126 tests with zero failures. The recurring AppKit layout warning emitted when XCTest creates the SwiftUI test host predates this pass and is not emitted as a Swift compiler warning or Release-build warning.
+
+The M10.5-only automatic review launcher and its forced standard-window geometry are removed. The complete suite passes 166 tests with zero failures, followed by a clean universal `x86_64 arm64` warnings-as-errors Release build. The installed product is byte-identical to that build and its visible compact panel settles at 0.0% CPU, about 119 MiB RSS, five threads, and zero Internet sockets. Current native evidence and logs are under `.build/review/m10-5/final-pass/`.

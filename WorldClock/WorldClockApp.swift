@@ -61,11 +61,6 @@ struct WorldClockApp: App {
         await Task.yield()
         presentation.showAmbientWindow(reviewOverrides: ambientReview.overrides)
       }
-    } else if ProcessInfo.processInfo.arguments.contains("-MeridianM10_5Review") {
-      Task { @MainActor in
-        await Task.yield()
-        presentation.showExpandedWindow()
-      }
     }
     #endif
 
@@ -82,6 +77,7 @@ struct WorldClockApp: App {
         .environmentObject(applicationState)
         .environmentObject(interactionPreferences)
         .environmentObject(shortcutController)
+        .environmentObject(weatherCoordinator)
         .environmentObject(presentationCoordinator)
     }
     .commands {
@@ -122,6 +118,12 @@ private struct MeridianCommands: Commands {
         presentationCoordinator.showSettings()
       }
       .keyboardShortcut(",", modifiers: .command)
+    }
+
+    CommandGroup(replacing: .appInfo) {
+      Button("About Meridian") {
+        presentationCoordinator.showSettings(section: .about)
+      }
     }
 
     CommandMenu("Navigate") {

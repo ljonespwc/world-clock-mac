@@ -179,4 +179,15 @@ final class MeridianVisualStyleTests: XCTestCase {
 
     XCTAssertEqual(dismissalCount, 1)
   }
+
+  func testSettingsAboutGeometryAndLegalDestinationRemainExplicit() {
+    XCTAssertEqual(SettingsAboutStyle.minimumWidth, 620)
+    XCTAssertEqual(SettingsAboutStyle.idealWidth, 680)
+    XCTAssertEqual(SettingsAboutStyle.minimumHeight, 540)
+    XCTAssertEqual(SettingsAboutStyle.idealHeight, 640)
+    XCTAssertEqual(
+      SettingsAboutStyle.appleWeatherLegalURL.absoluteString,
+      "https://weather.apple.com/legal-attribution.html"
+    )
+  }
 }

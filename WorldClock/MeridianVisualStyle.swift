@@ -24,7 +24,10 @@ enum MeridianVisualStyle {
   static let tertiary = Color.white.opacity(0.42)
   static let separator = Color.white.opacity(0.11)
 
-  static let accent = Color(red: 0.48, green: 0.84, blue: 0.86)
+  static let accentRed = 0.48
+  static let accentGreen = 0.84
+  static let accentBlue = 0.86
+  static let accent = Color(red: accentRed, green: accentGreen, blue: accentBlue)
   static let live = Color(red: 0.58, green: 0.80, blue: 0.38)
   static let forecast = Color(red: 0.69, green: 0.74, blue: 0.95)
   static let solar = Color(red: 1.0, green: 0.72, blue: 0.22)

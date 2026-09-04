@@ -126,16 +126,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       expandedHostingController = controller
       window.contentViewController = controller
     }
-    #if DEBUG
-    if ProcessInfo.processInfo.arguments.contains("-MeridianM10_5Review") {
-      window.setContentSize(StandardWindowPositioning.idealSize)
-      window.center()
-    } else {
-      repairExpandedWindowFrame(window)
-    }
-    #else
     repairExpandedWindowFrame(window)
-    #endif
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
     window.makeKeyAndOrderFront(nil)
@@ -143,19 +134,18 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     window.makeKey()
   }
 
-  func showSettings() {
+  func showSettings(section: NativeSettingsSection = .settings) {
     guard let shortcutController else { return }
     dismissCompactPanel()
     let window = settingsWindow ?? makeSettingsWindow()
-    if settingsHostingController == nil {
-      let root = NativeInteractionSettingsView()
-        .environmentObject(applicationState)
-        .environmentObject(preferences)
-        .environmentObject(shortcutController)
-      let controller = NSHostingController(rootView: root)
-      settingsHostingController = controller
-      window.contentViewController = controller
-    }
+    let root = NativeInteractionSettingsView(initialSection: section)
+      .environmentObject(applicationState)
+      .environmentObject(preferences)
+      .environmentObject(shortcutController)
+      .environmentObject(weatherCoordinator)
+    let controller = NSHostingController(rootView: root)
+    settingsHostingController = controller
+    window.contentViewController = controller
     repairSettingsWindowFrame(window)
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
@@ -267,6 +257,10 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     button.action = #selector(statusItemPressed)
     button.toolTip = "Meridian — open the world clock"
     button.setAccessibilityLabel("Meridian world clock")
+    button.font = NSFont.monospacedDigitSystemFont(
+      ofSize: MenuBarItemStyle.titlePointSize,
+      weight: .medium
+    )
     updateMenuBarLabel()
   }
 
@@ -297,9 +291,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
 
   private func updateMenuBarLabel() {
     guard let button = statusItem.button else { return }
-    let image = NSImage(systemSymbolName: "globe.americas.fill", accessibilityDescription: nil)
-    image?.isTemplate = true
-    button.image = image
+    button.image = MenuBarItemStyle.symbolImage()
     button.imageScaling = .scaleProportionallyDown
     let title = MenuBarLabelFormatter.title(
       mode: preferences.menuBarDisplayMode,
@@ -407,14 +399,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace, .fullScreenPrimary]
     window.setFrameAutosaveName("MeridianExpandedWindow")
-    #if DEBUG
-    let usesM105ReviewFrame = ProcessInfo.processInfo.arguments.contains("-MeridianM10_5Review")
-    let restoredFrame = !usesM105ReviewFrame && window.setFrameUsingName("MeridianExpandedWindow")
-      ? window.frame
-      : nil
-    #else
     let restoredFrame = window.setFrameUsingName("MeridianExpandedWindow") ? window.frame : nil
-    #endif
     if let screen = NSApp.keyWindow?.screen ?? NSScreen.main ?? NSScreen.screens.first {
       window.minSize = StandardWindowPositioning.minimumSize(visibleFrame: screen.visibleFrame)
       window.setFrame(
@@ -427,12 +412,6 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     } else {
       window.minSize = StandardWindowPositioning.preferredMinimumSize
     }
-    #if DEBUG
-    if usesM105ReviewFrame {
-      window.setContentSize(StandardWindowPositioning.idealSize)
-      window.center()
-    }
-    #endif
     window.delegate = self
     expandedWindow = window
     return window
@@ -441,14 +420,22 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private func makeSettingsWindow() -> NSWindow {
     let window = NSWindow(
       contentRect: NSRect(origin: .zero, size: SettingsWindowPositioning.size),
-      styleMask: [.titled, .closable],
+      styleMask: [.titled, .closable, .miniaturizable, .resizable],
       backing: .buffered,
       defer: false
     )
-    window.title = "Meridian Settings"
+    window.title = "Meridian"
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace]
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.backgroundColor = NSColor(
+      calibratedRed: MeridianVisualStyle.surfaceRed,
+      green: MeridianVisualStyle.surfaceGreen,
+      blue: MeridianVisualStyle.surfaceBlue,
+      alpha: 1
+    )
+    window.titlebarSeparatorStyle = .none
     window.setFrameAutosaveName("MeridianSettingsWindow")
     _ = window.setFrameUsingName("MeridianSettingsWindow")
     repairSettingsWindowFrame(window)
@@ -537,8 +524,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private func repairSettingsWindowFrame(_ window: NSWindow) {
     guard let screen = window.screen ?? NSApp.keyWindow?.screen ?? NSScreen.main else { return }
     window.minSize = NSSize(
-      width: min(SettingsWindowPositioning.size.width, screen.visibleFrame.width),
-      height: min(SettingsWindowPositioning.size.height, screen.visibleFrame.height)
+      width: min(SettingsWindowPositioning.minimumSize.width, screen.visibleFrame.width),
+      height: min(SettingsWindowPositioning.minimumSize.height, screen.visibleFrame.height)
     )
     window.setFrame(
       SettingsWindowPositioning.frame(

@@ -271,3 +271,11 @@ Durable decisions for the product and its development environment. The product b
 - The protected Personal World is always presented first. Additional Worlds retain stable local creation or import order; creating or importing a World appends it after existing non-Personal Worlds.
 - Existing persisted collections are normalized by moving Personal to the front while preserving the relative order of all other Worlds. World switching, naming, deletion, contents, Home, view preferences, sharing, and keyboard selection remain unchanged.
 - This M10.5 simplification supersedes M9's manual World-ordering interface without reopening M9 acceptance or affecting place reordering inside a World.
+
+## 2026-09-04 — M10.5 visual identity and interaction refinement accepted
+
+- Lance accepts the complete M10.5 native result: Expanded Places, compact panel, Globe, Find Place, Edit Places, Worlds, World Import, Share World, Living Clock foreground, Settings/About, menu-bar presentation, information graphics, transient states, responsive behavior, and cross-state integration.
+- **Meridian** is the accepted product name. Its native menu-bar signature is the restrained cyan-blue filled Americas globe; the deep ink visual system, Rajdhani clock face, system-sans hierarchy, semantic colour, row-only dividers, quiet controls, and native interaction language remain the baseline for all subsequent work.
+- Final App Store application-icon and `.meridianworld` document-icon production remains an M11 packaging responsibility. Deferring those deliverables does not leave an M10.5 interface or identity gate open.
+- M10.5 closes on 166 passing tests, a clean universal `x86_64 arm64` warnings-as-errors Release build, installed-product equality, review-launcher removal, settled resource checks, clean diffs, and byte-identical personal-Mac/Hooli changed files.
+- M10.6 shared World web viewer and link distribution is the single next milestone and has not begun. M10.7 and M11 also remain unstarted. This decision authorizes the M10.5 closeout commit but not a push or later-milestone implementation.

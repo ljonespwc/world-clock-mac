@@ -189,6 +189,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
   private let pipelineState: MTLRenderPipelineState
   private let dayTexture: MTLTexture
   private let nightTexture: MTLTexture
+  private let normalTexture: MTLTexture
+  private let roughnessTexture: MTLTexture
   private let samplerState: MTLSamplerState
 
   var rotation = GlobeRotation()
@@ -204,22 +206,50 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
       let commandQueue = device.makeCommandQueue(),
       let library = device.makeDefaultLibrary(),
       let vertex = library.makeFunction(name: "globeVertex"),
-      let fragment = library.makeFunction(name: "globeFragment")
+      let fragment = library.makeFunction(name: "enamelGlobeFragment")
     else {
       preconditionFailure("Metal is required for Meridian globe rendering")
     }
 
     let textureLoader = MTKTextureLoader(device: device)
-    let textureOptions: [MTKTextureLoader.Option: Any] = [
+    let colorTextureOptions: [MTKTextureLoader.Option: Any] = [
       .SRGB: true,
       .origin: MTKTextureLoader.Origin.topLeft,
       .generateMipmaps: true,
     ]
+    let dataTextureOptions: [MTKTextureLoader.Option: Any] = [
+      .SRGB: false,
+      .origin: MTKTextureLoader.Origin.topLeft,
+      .generateMipmaps: true,
+    ]
     guard
-      let dayURL = bundle.url(forResource: "earth-day-4k", withExtension: "jpg"),
-      let nightURL = bundle.url(forResource: "earth-night-4k", withExtension: "jpg"),
-      let dayTexture = try? textureLoader.newTexture(URL: dayURL, options: textureOptions),
-      let nightTexture = try? textureLoader.newTexture(URL: nightURL, options: textureOptions)
+      let dayURL = bundle.url(
+        forResource: "basecolor-4k",
+        withExtension: "png",
+        subdirectory: "EnamelGlobe"
+      ),
+      let nightURL = bundle.url(
+        forResource: "night-emission-4k",
+        withExtension: "png",
+        subdirectory: "EnamelGlobe"
+      ),
+      let normalURL = bundle.url(
+        forResource: "normal-4k",
+        withExtension: "png",
+        subdirectory: "EnamelGlobe"
+      ),
+      let roughnessURL = bundle.url(
+        forResource: "roughness-4k",
+        withExtension: "png",
+        subdirectory: "EnamelGlobe"
+      ),
+      let dayTexture = try? textureLoader.newTexture(URL: dayURL, options: colorTextureOptions),
+      let nightTexture = try? textureLoader.newTexture(URL: nightURL, options: colorTextureOptions),
+      let normalTexture = try? textureLoader.newTexture(URL: normalURL, options: dataTextureOptions),
+      let roughnessTexture = try? textureLoader.newTexture(
+        URL: roughnessURL,
+        options: dataTextureOptions
+      )
     else {
       preconditionFailure("The bundled Meridian globe textures are required")
     }
@@ -249,6 +279,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     self.commandQueue = commandQueue
     self.dayTexture = dayTexture
     self.nightTexture = nightTexture
+    self.normalTexture = normalTexture
+    self.roughnessTexture = roughnessTexture
     self.samplerState = samplerState
     super.init()
   }
@@ -284,6 +316,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     encoder.setFragmentBytes(&uniforms, length: MemoryLayout<GlobeUniforms>.stride, index: 0)
     encoder.setFragmentTexture(dayTexture, index: 0)
     encoder.setFragmentTexture(nightTexture, index: 1)
+    encoder.setFragmentTexture(normalTexture, index: 2)
+    encoder.setFragmentTexture(roughnessTexture, index: 3)
     encoder.setFragmentSamplerState(samplerState, index: 0)
     encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     encoder.endEncoding()

@@ -350,3 +350,12 @@ Durable decisions for the product and its development environment. The product b
 - Gate C video motion is omitted from V1. The static catalogue and native transitions provide sufficient life without video size, looping, or energy cost. Motion may be reconsidered after V1 only as a separate product decision.
 - M10.7 closes on 69 focused integration tests, 177 complete tests, a clean universal `x86_64 arm64` warnings-as-errors Release build, a 65 MB bundle, 0.0% settled CPU, approximately 120 MB RSS, three threads, zero Internet sockets, clean diffs, and byte-identical personal-Mac/Hooli changed files.
 - M10.6 remains paused with its isolated local candidate preserved and is the single next milestone to resume. M11 has not begun.
+
+## 2026-09-05 — Resume M10.6 and lock the simplified native daylight lane
+
+- Lance resumed M10.6 from its preserved isolated Shared World viewer candidate. M10.6 is again the single current milestone; M11 has not begun.
+- Expanded and compact native Places views now use the same restrained daylight-lane grammar selected in the web study: one current celestial marker directly on the track, short hourly ticks through day and night, and no duplicate sunrise, sunset, endpoint-moon, or vertical-needle markers.
+- The night marker is a consistent lunar-blue crescent. The solar marker retains solar amber and receives a tiny deep-ink circular knockout so it remains legible while crossing the amber daylight span; the crescent receives no knockout against the darker night span.
+- The lane remains presentation over the existing canonical selected instant and solar calculations. Exact sunrise, sunset, lunar phase, and time information remain available through the surrounding interface and accessibility descriptions; no new state, timer, or renderer was introduced.
+- Lance accepted the native result after reviewing both expanded and compact Places views on Hooli. Final verification passed 177 tests and a warnings-as-errors universal `x86_64 arm64` Release build, with matching changed-file hashes between the personal and Hooli checkouts.
+- This acceptance locks only the native lane refinement and resumes M10.6. It does not accept M10.6, authorize deployment, begin M11, or change the accepted M10.7 Living Clock boundary.

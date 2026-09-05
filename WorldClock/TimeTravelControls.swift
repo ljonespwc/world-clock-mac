@@ -262,17 +262,22 @@ struct DaylightLane: View {
                 let isDaylight = snapshot.daylightRanges.contains { range in
                   fraction >= range.start && fraction <= range.end
                 }
-                guard !isDaylight else { continue }
-                let dotSize: CGFloat = hour.isMultiple(of: 3) ? 2.0 : 1.4
-                let dot = CGRect(
-                  x: lane.minX + lane.width * fraction - dotSize / 2,
-                  y: laneMidY - dotSize / 2,
-                  width: dotSize,
-                  height: dotSize
+                let tickHeight: CGFloat = hour.isMultiple(of: 3)
+                  ? (style == .expanded ? 5 : 3.5)
+                  : (style == .expanded ? 3 : 2)
+                let tick = CGRect(
+                  x: lane.minX + lane.width * fraction - 0.5,
+                  y: laneMidY - tickHeight / 2,
+                  width: 1,
+                  height: tickHeight
                 )
                 context.fill(
-                  Path(ellipseIn: dot),
-                  with: .color(MeridianVisualStyle.lunar.opacity(0.72))
+                  Path(tick),
+                  with: .color(
+                    isDaylight
+                      ? MeridianVisualStyle.surface.opacity(0.38)
+                      : MeridianVisualStyle.lunar.opacity(0.58)
+                  )
                 )
               }
             }
@@ -289,43 +294,11 @@ struct DaylightLane: View {
             }
           }
 
-          ForEach(snapshot.day.events, id: \.date) { event in
-            SolarBoundaryMarker(
-              event: event,
-              timeZone: timeZone,
-              expanded: style == .expanded
-            )
-            .position(
-              x: horizontalInset
-                + laneWidth * SolarAlmanac.civilDayFraction(at: event.date, in: timeZone),
-              y: laneMidY
-            )
-          }
-
-          if snapshot.day.condition != .unavailable {
-            Image(systemName: "moon.fill")
-              .font(.system(size: style == .expanded ? 13 : 9, weight: .medium))
-              .foregroundStyle(MeridianVisualStyle.lunar)
-              .padding(2)
-              .background(MeridianVisualStyle.surface, in: Circle())
-              .position(x: horizontalInset - 1, y: laneMidY)
-              .accessibilityHidden(true)
-
-            Image(systemName: "moon.fill")
-              .font(.system(size: style == .expanded ? 13 : 9, weight: .medium))
-              .foregroundStyle(MeridianVisualStyle.lunar)
-              .padding(2)
-              .background(MeridianVisualStyle.surface, in: Circle())
-              .scaleEffect(x: -1, y: 1)
-              .position(x: horizontalInset + laneWidth + 1, y: laneMidY)
-              .accessibilityHidden(true)
-          }
-
           if let marker = snapshot.marker {
             CelestialMarkerView(marker: marker, expanded: style == .expanded)
               .position(
                 x: horizontalInset + laneWidth * min(max(snapshot.markerPosition, 0), 1),
-                y: geometryHeight / 2
+                y: laneMidY
               )
           }
         }
@@ -392,53 +365,32 @@ struct DaylightLane: View {
   }
 }
 
-struct SolarBoundaryMarker: View {
-  let event: SolarEvent
-  let timeZone: TimeZone
-  let expanded: Bool
-
-  var body: some View {
-    Image(systemName: "sun.max.fill")
-      .font(.system(size: expanded ? 13 : 9, weight: .semibold))
-      .foregroundStyle(MeridianVisualStyle.solar)
-      .padding(expanded ? 3 : 2)
-      .background(MeridianVisualStyle.surface, in: Circle())
-      .help("\(label) \(SolarCopy.time(event.date, in: timeZone))")
-      .accessibilityHidden(true)
-  }
-
-  private var label: String {
-    event.kind == .sunrise ? "Sunrise" : "Sunset"
-  }
-}
-
 struct CelestialMarkerView: View {
   let marker: CelestialMarker
   let expanded: Bool
 
   var body: some View {
-    VStack(spacing: 1) {
-      Image(systemName: symbolName)
-        .font(.system(size: expanded ? 10 : 8, weight: .bold))
-        .foregroundStyle(
-          marker == .sun
-            ? MeridianVisualStyle.solar
-            : MeridianVisualStyle.lunar
-        )
-        .frame(height: expanded ? 11 : 8)
-
-      Rectangle()
-        .fill(MeridianVisualStyle.primary.opacity(0.9))
-        .frame(width: expanded ? 2 : 1.5, height: expanded ? 28 : 19)
-    }
-    .frame(width: expanded ? 16 : 13, height: expanded ? 40 : 28, alignment: .top)
-    .accessibilityHidden(true)
+    Image(systemName: symbolName)
+      .font(.system(size: expanded ? 15 : 11, weight: .semibold))
+      .foregroundStyle(
+        marker == .sun
+          ? MeridianVisualStyle.solar
+          : MeridianVisualStyle.lunar
+      )
+      .padding(marker == .sun ? (expanded ? 2 : 1.5) : 0)
+      .background(
+        marker == .sun ? MeridianVisualStyle.surface : .clear,
+        in: Circle()
+      )
+      .shadow(color: MeridianVisualStyle.surface.opacity(0.9), radius: 1)
+      .frame(width: expanded ? 20 : 15, height: expanded ? 20 : 15)
+      .accessibilityHidden(true)
   }
 
   private var symbolName: String {
     switch marker {
     case .sun: "sun.max.fill"
-    case .moon(let phase): phase.symbolName
+    case .moon: "moon.fill"
     }
   }
 }

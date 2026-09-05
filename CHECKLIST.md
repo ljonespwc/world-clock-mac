@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current authorized work:** M10.7 is accepted and complete at the static V1 boundary. Its 30 Deep Vapour scenes, deterministic WeatherKit mapping, 60-second featured-place rotation, direct place selection, pause rules, native dissolve, accessibility behavior, and honest neutral fallback are locked. M10.6 — Shared World web viewer and link distribution — remains paused with its isolated local candidate preserved and is the single next milestone to resume. M11 will inspect scene resolution on final target displays and prepare higher-resolution versions only if visibly worthwhile; video motion is deferred beyond V1. M10.6 has not resumed and M11 has not begun.
+**Current authorized work:** M10.7 is accepted and complete at the static V1 boundary. Its 30 Deep Vapour scenes, deterministic WeatherKit mapping, 60-second featured-place rotation, direct place selection, pause rules, native dissolve, accessibility behavior, and honest neutral fallback are locked. M10.6 — Shared World web viewer and link distribution — has resumed from its preserved isolated candidate and is the single current milestone. The accepted native Places daylight-lane refinement is locked as its visual reference: one moving sun or lunar-blue crescent on the track, restrained hourly ticks, a sun-only deep-ink knockout, and no duplicate endpoint icons or position needle. M11 will inspect scene resolution on final target displays and prepare higher-resolution versions only if visibly worthwhile; video motion is deferred beyond V1. M11 has not begun.
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -312,7 +312,7 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 
 ## M10.6 — Shared World web viewer and link distribution
 
-**Status:** Paused by Lance on September 4, 2026 with the isolated local candidate preserved for later review and continuation. Native sharing integration, transport selection, live-weather integration, deployment, and acceptance have not begun.
+**Status:** Resumed by Lance on September 5, 2026 from the preserved isolated local candidate. Local live WeatherKit REST data is working through the private development configuration; browser weather-glyph presentation and the remaining integration, transport, deployment, and acceptance gates remain open.
 
 **Purpose:** Replace the proven but cumbersome World Card plus document attachment flow with one compelling link that lets a recipient experience a specific World before installing Meridian.
 

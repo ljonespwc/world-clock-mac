@@ -123,7 +123,7 @@ Place rows have a separator above the first row, between rows, and below the fin
 ## Time and weather graphics
 
 - Every place lane and the shared ruler consume the same canonical selected instant.
-- Expanded lanes use lunar endpoints, restrained night-hour dots, solar sunrise and sunset markers, and one clear current-position marker.
+- Expanded and compact lanes use one sun-or-moon marker directly on the 24-hour track. Restrained hourly ticks texture the night and day spans; the coloured span itself communicates sunrise and sunset boundaries without repeating endpoint icons or adding a separate position needle. Exact solar times remain available in the surrounding presentation, hover summary, and accessibility value.
 - Shared Time Travel stays spatially stable between live and exploring states. Return to Now overlays the centre above Now and does not shift the ruler.
 - Use direct distance language: `3 hours ago` or `3 hours from now`.
 - Weather condition, temperature, and stale or forecast state remain explicit; weather must never imply invented precision.

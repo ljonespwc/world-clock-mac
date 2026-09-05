@@ -377,3 +377,10 @@ Durable decisions for the product and its development environment. The product b
 - The old satellite day/night pair and comparison switch do not ship beside the adopted native assets. The web viewer uses optimized 2K derivatives and may simplify material fidelity without requiring pixel identity with Metal.
 - Local integration verification passed all 177 native tests and the universal signed Hooli Release review, plus all 81 browser tests across Chrome, Firefox, and WebKit and actual in-app-browser review with real WeatherKit. Lance's final cross-surface visual acceptance remains open.
 - This decision does not accept M10.6, authorize a commit, push or deployment, change the bounded sharing/service contract, or begin M11.
+
+## 2026-09-05 — Give native Places and Globe one fixed time-travel footer
+
+- The expanded Meridian window owns one `SharedTimeTravelRuler` below the animated Places/Globe content switch. Both views therefore use the exact same component, padding, height, keyboard behavior, accessibility semantics, and physical window position without duplicating layout or state.
+- Globe scrubbing changes the existing canonical selected instant, which already drives its lighting, marker daylight state, detail time, solar data, and forecast presentation. Return to Now is provided once by the shared ruler; the former duplicate Globe-rail action is removed.
+- The visible “Drag to turn · Scroll to zoom” note is removed from the Globe canvas. Its VoiceOver hint remains on the interactive globe, including rotation, zoom, and marker-selection guidance.
+- Native verification passed 45 focused Globe, time-travel, and visual-system tests; all 177 tests; a warnings-as-errors universal `x86_64 arm64` Release build; and a signed Hooli interaction pass covering Globe scrub, lighting change, Places/Globe switching, and Return to Now. Lance accepted this native refinement and authorized its scoped commit and push. M10.6 itself remains open, and M11 has not begun.

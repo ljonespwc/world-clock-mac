@@ -71,18 +71,6 @@ struct ExpandedClockSurface: View {
       }
       .frame(maxWidth: .infinity)
 
-      SharedTimeTravelRuler(
-        selectedDate: applicationState.selectedDate,
-        now: applicationState.currentDate,
-        isExploring: isExploring,
-        onSelect: applicationState.explore,
-        onIncrement: incrementSelectedInstant,
-        onReturnToNow: { applicationState.returnToLive() }
-      )
-      .frame(minHeight: 90)
-      .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
-      .padding(.vertical, ExpandedPlacesStyle.rulerVerticalInset)
-
       if weatherStatusMessage != nil {
         WeatherSurfaceFooter(
           presentations: weatherPresentations,

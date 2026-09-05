@@ -129,6 +129,20 @@ struct WorldSurfaceView: View {
         }
       }
       .animation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.38), value: selectedView)
+
+      SharedTimeTravelRuler(
+        selectedDate: applicationState.selectedDate,
+        now: applicationState.currentDate,
+        isExploring: applicationState.selectedInstantMode == .exploring,
+        onSelect: applicationState.explore,
+        onIncrement: { direction, amount in
+          applicationState.incrementExploredInstant(direction: direction, amount: amount)
+        },
+        onReturnToNow: { applicationState.returnToLive() }
+      )
+      .frame(minHeight: 90)
+      .padding(.horizontal, ExpandedPlacesStyle.horizontalInset)
+      .padding(.vertical, ExpandedPlacesStyle.rulerVerticalInset)
     }
     .frame(
       minWidth: 900,

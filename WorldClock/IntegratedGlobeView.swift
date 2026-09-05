@@ -22,12 +22,6 @@ struct IntegratedGlobeView: View {
   private var world: World { applicationState.activeWorld }
   private var focusedPlace: FocusedPlace? { applicationState.focusedPlace }
   private var isExploring: Bool { applicationState.selectedInstantMode == .exploring }
-  private var distanceFromNow: String {
-    TimeTravel.distanceDescription(
-      from: applicationState.currentDate,
-      to: applicationState.selectedDate
-    )
-  }
 
   var body: some View {
     HStack(spacing: 0) {
@@ -121,18 +115,6 @@ struct IntegratedGlobeView: View {
         }
       }
 
-      VStack {
-        Spacer()
-        HStack {
-          Label("Drag to turn · Scroll to zoom", systemImage: "hand.draw")
-          Spacer()
-        }
-        .font(.caption.weight(.medium))
-        .foregroundStyle(.white.opacity(0.72))
-        .padding(16)
-        .accessibilityHidden(true)
-      }
-      .allowsHitTesting(false)
     }
     .clipped()
   }
@@ -185,23 +167,6 @@ struct IntegratedGlobeView: View {
                   clockFormat: world.viewPreferences.clockFormat
                 )
               }
-            }
-
-            if isExploring {
-              VStack(alignment: .leading, spacing: 10) {
-                Label(
-                  "Exploring · \(distanceFromNow)",
-                  systemImage: "clock.arrow.2.circlepath"
-                )
-                .font(.callout.weight(.medium))
-                .foregroundStyle(MeridianVisualStyle.forecast)
-
-                Button("Return to Now") { applicationState.returnToLive() }
-                  .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
-                  .keyboardShortcut("r", modifiers: .command)
-                  .help("Return the entire World to the live instant (Command–R)")
-              }
-              .accessibilityElement(children: .contain)
             }
 
             if case .search(let searchID) = focusedPlace.source {

@@ -1,0 +1,72 @@
+{
+  "verifiedAt": "2026-09-05T06:58:57.276Z",
+  "providerStatus": 200,
+  "source": "Signed Apple WeatherKit REST via local real-provider runner",
+  "locations": [
+    {
+      "location": "Vancouver",
+      "observedAt": "2026-09-05T06:58:56Z",
+      "fetchedAt": "2026-09-05T06:58:56.781Z",
+      "expiresAt": "2026-09-05T07:03:56Z",
+      "celsius": 15.48,
+      "condition": "Cloudy",
+      "hourlyCount": 48,
+      "hourlyStart": "2026-09-05T06:00:00Z",
+      "hourlyEnd": "2026-09-07T05:00:00Z",
+      "attributionURL": "https://developer.apple.com/weatherkit/data-source-attribution/"
+    },
+    {
+      "location": "New York",
+      "observedAt": "2026-09-05T06:58:56Z",
+      "fetchedAt": "2026-09-05T06:58:56.778Z",
+      "expiresAt": "2026-09-05T07:03:56Z",
+      "celsius": 21.41,
+      "condition": "MostlyClear",
+      "hourlyCount": 48,
+      "hourlyStart": "2026-09-05T06:00:00Z",
+      "hourlyEnd": "2026-09-07T05:00:00Z",
+      "attributionURL": "https://developer.apple.com/weatherkit/data-source-attribution/"
+    },
+    {
+      "location": "London",
+      "observedAt": "2026-09-05T06:58:56Z",
+      "fetchedAt": "2026-09-05T06:58:56.776Z",
+      "expiresAt": "2026-09-05T07:03:56Z",
+      "celsius": 13.51,
+      "condition": "MostlyClear",
+      "hourlyCount": 48,
+      "hourlyStart": "2026-09-05T06:00:00Z",
+      "hourlyEnd": "2026-09-07T05:00:00Z",
+      "attributionURL": "https://developer.apple.com/weatherkit/data-source-attribution/"
+    },
+    {
+      "location": "Tokyo",
+      "observedAt": "2026-09-05T06:58:56Z",
+      "fetchedAt": "2026-09-05T06:58:56.781Z",
+      "expiresAt": "2026-09-05T07:03:56Z",
+      "celsius": 25.21,
+      "condition": "Cloudy",
+      "hourlyCount": 48,
+      "hourlyStart": "2026-09-05T06:00:00Z",
+      "hourlyEnd": "2026-09-07T05:00:00Z",
+      "attributionURL": "https://developer.apple.com/weatherkit/data-source-attribution/"
+    },
+    {
+      "location": "Sydney",
+      "observedAt": "2026-09-05T06:58:56Z",
+      "fetchedAt": "2026-09-05T06:58:56.829Z",
+      "expiresAt": "2026-09-05T07:03:56Z",
+      "celsius": 26.91,
+      "condition": "Drizzle",
+      "hourlyCount": 48,
+      "hourlyStart": "2026-09-05T06:00:00Z",
+      "hourlyEnd": "2026-09-07T05:00:00Z",
+      "attributionURL": "https://developer.apple.com/weatherkit/data-source-attribution/"
+    }
+  ],
+  "weatherRequests": 1,
+  "forecastSelection": true,
+  "returnToNow": true,
+  "exactDownload": true,
+  "pageErrors": []
+}

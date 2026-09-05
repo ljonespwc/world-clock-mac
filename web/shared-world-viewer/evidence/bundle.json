@@ -1,0 +1,80 @@
+[
+  {
+    "file": "dist/assets/ENAMEL-SOURCES.txt",
+    "bytes": 1064,
+    "gzipBytes": 678,
+    "sha256": "c62750b34042c3b67d7f86367603b25e6b789ae73d73dad7101e98287692c045"
+  },
+  {
+    "file": "dist/assets/Rajdhani-Light.woff2",
+    "bytes": 99448,
+    "gzipBytes": 99495,
+    "sha256": "f0cf2ae93e2368150c98c919e3a391d241880934eb2a8aad1af5743bda5a6451"
+  },
+  {
+    "file": "dist/assets/Rajdhani-OFL.txt",
+    "bytes": 4372,
+    "gzipBytes": 1956,
+    "sha256": "793bdd8538a0c03afb5bc10906be27ad1dc76f143cfeac8c55cd9075a5b3a55c"
+  },
+  {
+    "file": "dist/assets/THIRD-PARTY-LICENSES.txt",
+    "bytes": 10951,
+    "gzipBytes": 3985,
+    "sha256": "65fd83754c6d0bc83352fd072ab8163e9685155f6979f7354250d69b4402ac55"
+  },
+  {
+    "file": "dist/assets/apple-weather.png",
+    "bytes": 3114,
+    "gzipBytes": 2557,
+    "sha256": "93a85eb9dbab1b7fae43f3ad7a212a228f2f7fc0f9b45e108ee950941b822b0e"
+  },
+  {
+    "file": "dist/assets/earth-day.webp",
+    "bytes": 154618,
+    "gzipBytes": 154686,
+    "sha256": "9805ac8735b81b96b4b1c86dcf687f033c0f1741c7b3bbe64adf3207e49f089d"
+  },
+  {
+    "file": "dist/assets/earth-night.webp",
+    "bytes": 90240,
+    "gzipBytes": 88406,
+    "sha256": "5dc839ab8e96e49f825857c603cd688246b7716d5303420d6e650c5d77fe6692"
+  },
+  {
+    "file": "dist/assets/earth-normal.png",
+    "bytes": 1407484,
+    "gzipBytes": 1405891,
+    "sha256": "e1b8ca1a4136259de5ec41652247779320b3acab916505e332577d93bec190e1"
+  },
+  {
+    "file": "dist/assets/earth-roughness.png",
+    "bytes": 202496,
+    "gzipBytes": 201869,
+    "sha256": "99115119508bb12321581f2bc179ea9f5da1ddc98e0af73a5aa166248d1b5e01"
+  },
+  {
+    "file": "dist/assets/hero-earth.webp",
+    "bytes": 112992,
+    "gzipBytes": 112278,
+    "sha256": "47de4e597894851a3f0a00eb1461b4b075a730b489db53d892ba19904bb9bb69"
+  },
+  {
+    "file": "dist/assets/index-B8Cv_BDN.css",
+    "bytes": 14381,
+    "gzipBytes": 4188,
+    "sha256": "aece2ee53d08695e5a4cbe042482d807fed26f3b36ab5e6d10f0457f4e0bd6e5"
+  },
+  {
+    "file": "dist/assets/index-DqCRyk65.js",
+    "bytes": 197494,
+    "gzipBytes": 61393,
+    "sha256": "38b1aa7baaf393acd5230bddcac14dbf0bdf32c7491377959ee00b2c1045fc94"
+  },
+  {
+    "file": "dist/index.html",
+    "bytes": 858,
+    "gzipBytes": 473,
+    "sha256": "2ffc0eba793c16fe66822de65c8dfd9b77226d931b38b7fba775a8736f2815d6"
+  }
+]

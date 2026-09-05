@@ -1,0 +1,150 @@
+{
+  "verifiedAt": "2026-09-05T07:34:22.366Z",
+  "source": "real Apple WeatherKit via local live runner; no mocks or clock overrides",
+  "url": "http://127.0.0.1:4180/?fixture=five",
+  "browserStatus": 200,
+  "weatherRequests": 1,
+  "pageErrors": [],
+  "servedScripts": [
+    "/assets/index-BQvDBYej.js"
+  ],
+  "servedStyles": [
+    "/assets/index-B8Cv_BDN.css"
+  ],
+  "rows": [
+    {
+      "city": "Vancouver",
+      "condition": "Cloudy",
+      "celsius": 15.35,
+      "observedAt": "2026-09-05T07:34:12Z",
+      "fetchedAt": "2026-09-05T07:34:12.579Z",
+      "expiresAt": "2026-09-05T07:39:12Z",
+      "hourlyCount": 48,
+      "glyph": {
+        "kind": "cloud",
+        "phase": "night",
+        "width": 22,
+        "height": 22,
+        "paints": [
+          {
+            "fill": "none",
+            "stroke": "rgb(130, 156, 175)"
+          },
+          {
+            "fill": "rgb(174, 199, 217)",
+            "stroke": "rgb(215, 229, 237)"
+          }
+        ]
+      }
+    },
+    {
+      "city": "New York",
+      "condition": "MostlyClear",
+      "celsius": 21.74,
+      "observedAt": "2026-09-05T07:34:12Z",
+      "fetchedAt": "2026-09-05T07:34:12.580Z",
+      "expiresAt": "2026-09-05T07:39:12Z",
+      "hourlyCount": 48,
+      "glyph": {
+        "kind": "mostly-clear",
+        "phase": "night",
+        "width": 22,
+        "height": 22,
+        "paints": [
+          {
+            "fill": "rgb(185, 206, 244)",
+            "stroke": "rgb(211, 223, 249)"
+          },
+          {
+            "fill": "rgb(174, 199, 217)",
+            "stroke": "rgb(215, 229, 237)"
+          }
+        ]
+      }
+    },
+    {
+      "city": "London",
+      "condition": "MostlyClear",
+      "celsius": 14.26,
+      "observedAt": "2026-09-05T07:34:12Z",
+      "fetchedAt": "2026-09-05T07:34:12.578Z",
+      "expiresAt": "2026-09-05T07:39:12Z",
+      "hourlyCount": 48,
+      "glyph": {
+        "kind": "mostly-clear",
+        "phase": "day",
+        "width": 22,
+        "height": 22,
+        "paints": [
+          {
+            "fill": "none",
+            "stroke": "rgb(255, 203, 98)"
+          },
+          {
+            "fill": "rgb(255, 203, 98)",
+            "stroke": "rgb(255, 216, 139)"
+          },
+          {
+            "fill": "rgb(174, 199, 217)",
+            "stroke": "rgb(215, 229, 237)"
+          }
+        ]
+      }
+    },
+    {
+      "city": "Tokyo",
+      "condition": "Cloudy",
+      "celsius": 25.23,
+      "observedAt": "2026-09-05T07:34:12Z",
+      "fetchedAt": "2026-09-05T07:34:12.593Z",
+      "expiresAt": "2026-09-05T07:39:12Z",
+      "hourlyCount": 48,
+      "glyph": {
+        "kind": "cloud",
+        "phase": "day",
+        "width": 22,
+        "height": 22,
+        "paints": [
+          {
+            "fill": "none",
+            "stroke": "rgb(130, 156, 175)"
+          },
+          {
+            "fill": "rgb(174, 199, 217)",
+            "stroke": "rgb(215, 229, 237)"
+          }
+        ]
+      }
+    },
+    {
+      "city": "Sydney",
+      "condition": "Windy",
+      "celsius": 23.61,
+      "observedAt": "2026-09-05T07:34:12Z",
+      "fetchedAt": "2026-09-05T07:34:12.651Z",
+      "expiresAt": "2026-09-05T07:39:12Z",
+      "hourlyCount": 48,
+      "glyph": {
+        "kind": "wind",
+        "phase": "day",
+        "width": 22,
+        "height": 22,
+        "paints": [
+          {
+            "fill": "none",
+            "stroke": "rgb(168, 191, 206)"
+          }
+        ]
+      }
+    }
+  ],
+  "checks": [
+    "five visible painted inline SVGs",
+    "solar phase for each location",
+    "Globe current and forecast glyph",
+    "Return to Now",
+    "one weather request across view switches and time exploration",
+    "five existing daylight markers",
+    "no page errors"
+  ]
+}

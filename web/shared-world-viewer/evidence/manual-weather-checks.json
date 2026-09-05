@@ -1,0 +1,23 @@
+{
+  "date": "2026-09-04",
+  "versions": {
+    "Safari": "26.6.2",
+    "Firefox": "154.0.1",
+    "Google Chrome": "152.0.7977.76"
+  },
+  "provider": "Deterministic local mock, not Apple",
+  "Safari": [
+    "Places current 18 C",
+    "Globe current",
+    "plus one hour: 20 C forecast, valid 19:00 UTC",
+    "Return to Now: 18 C current"
+  ],
+  "Firefox": [
+    "Places current 18 C",
+    "Globe forecast after plus one hour",
+    "Return to Now: 18 C current"
+  ],
+  "Edge": "Not installed",
+  "VoiceOver": "Spoken review not performed",
+  "tabs": "Only review-created tabs closed"
+}

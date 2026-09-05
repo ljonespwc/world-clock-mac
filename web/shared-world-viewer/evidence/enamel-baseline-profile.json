@@ -1,0 +1,30 @@
+{
+  "browser": "152.0.7977.76",
+  "viewport": [
+    1280,
+    900
+  ],
+  "readyMs": 156.122708,
+  "textures": [],
+  "payloadBytes": 0,
+  "manipulation": {
+    "frames": 90,
+    "medianMs": 16,
+    "p95Ms": 18
+  },
+  "visible": {
+    "drawsBefore": "91",
+    "drawsAfter": "91",
+    "elapsedMs": 5008.172500000001,
+    "taskMs": 7.274,
+    "heapBytes": 4794452
+  },
+  "hidden": {
+    "drawsBefore": "91",
+    "drawsAfter": "91",
+    "elapsedMs": 5011.0385,
+    "taskMs": 17.011,
+    "heapBytes": 3918020
+  },
+  "note": "Local Chrome cold browser context with real WeatherKit endpoint and fixed displayed time. Ready timing includes browser automation. RAF intervals are frame scheduling, not GPU timing. Heap excludes GPU allocations. Hidden means Globe hidden by the Places view."
+}

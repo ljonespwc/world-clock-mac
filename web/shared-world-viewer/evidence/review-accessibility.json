@@ -1,0 +1,14 @@
+{
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "aria-prohibited-attr",
+      "help": "Elements must only use permitted ARIA attributes"
+    },
+    {
+      "id": "color-contrast",
+      "help": "Elements must meet minimum color contrast ratio thresholds"
+    }
+  ],
+  "note": "Region rule covered without exclusions by production browser suite."
+}

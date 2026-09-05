@@ -1,0 +1,72 @@
+{
+  "format": "com.lancejones.meridian.world",
+  "version": 1,
+  "world": {
+    "id": "A1000000-0000-4000-8000-000000000001",
+    "name": "Five Places Across the Day",
+    "entries": [
+      {
+        "id": "A1000000-0000-4000-8000-000000000101",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 0,
+        "personLabel": "Lance"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000102",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 1,
+        "personLabel": "Maya"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000103",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 2,
+        "personLabel": "Mum"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000104",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 3,
+        "personLabel": "Kenji"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000105",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 4,
+        "personLabel": "Ava"
+      }
+    ],
+    "homeEntryID": "A1000000-0000-4000-8000-000000000101",
+    "viewPreferences": {
+      "clockFormat": "twentyFourHour",
+      "units": "metric",
+      "offsetMode": "utc",
+      "lastUsedView": "list"
+    }
+  }
+}

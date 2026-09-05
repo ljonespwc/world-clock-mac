@@ -1,0 +1,721 @@
+{
+  "format": "com.lancejones.meridian.world",
+  "version": 1,
+  "world": {
+    "id": "A1000000-0000-4000-8000-000000000001",
+    "name": "Around the World · 64 People",
+    "entries": [
+      {
+        "id": "A1000000-0000-4000-8000-000000000101",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 0,
+        "personLabel": "Lance"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000102",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 1,
+        "personLabel": "Maya"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000103",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 2,
+        "personLabel": "Mum"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000104",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 3,
+        "personLabel": "Kenji"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000105",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 4,
+        "personLabel": "Ava"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000106",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 5,
+        "personLabel": "Lance 6"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000107",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 6,
+        "personLabel": "Maya 7"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000108",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 7,
+        "personLabel": "Mum 8"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000109",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 8,
+        "personLabel": "Kenji 9"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000110",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 9,
+        "personLabel": "Ava 10"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000111",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 10,
+        "personLabel": "Lance 11"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000112",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 11,
+        "personLabel": "Maya 12"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000113",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 12,
+        "personLabel": "Mum 13"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000114",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 13,
+        "personLabel": "Kenji 14"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000115",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 14,
+        "personLabel": "Ava 15"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000116",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 15,
+        "personLabel": "Lance 16"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000117",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 16,
+        "personLabel": "Maya 17"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000118",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 17,
+        "personLabel": "Mum 18"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000119",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 18,
+        "personLabel": "Kenji 19"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000120",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 19,
+        "personLabel": "Ava 20"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000121",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 20,
+        "personLabel": "Lance 21"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000122",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 21,
+        "personLabel": "Maya 22"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000123",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 22,
+        "personLabel": "Mum 23"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000124",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 23,
+        "personLabel": "Kenji 24"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000125",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 24,
+        "personLabel": "Ava 25"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000126",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 25,
+        "personLabel": "Lance 26"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000127",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 26,
+        "personLabel": "Maya 27"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000128",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 27,
+        "personLabel": "Mum 28"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000129",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 28,
+        "personLabel": "Kenji 29"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000130",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 29,
+        "personLabel": "Ava 30"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000131",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 30,
+        "personLabel": "Lance 31"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000132",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 31,
+        "personLabel": "Maya 32"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000133",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 32,
+        "personLabel": "Mum 33"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000134",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 33,
+        "personLabel": "Kenji 34"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000135",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 34,
+        "personLabel": "Ava 35"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000136",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 35,
+        "personLabel": "Lance 36"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000137",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 36,
+        "personLabel": "Maya 37"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000138",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 37,
+        "personLabel": "Mum 38"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000139",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 38,
+        "personLabel": "Kenji 39"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000140",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 39,
+        "personLabel": "Ava 40"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000141",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 40,
+        "personLabel": "Lance 41"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000142",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 41,
+        "personLabel": "Maya 42"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000143",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 42,
+        "personLabel": "Mum 43"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000144",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 43,
+        "personLabel": "Kenji 44"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000145",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 44,
+        "personLabel": "Ava 45"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000146",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 45,
+        "personLabel": "Lance 46"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000147",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 46,
+        "personLabel": "Maya 47"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000148",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 47,
+        "personLabel": "Mum 48"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000149",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 48,
+        "personLabel": "Kenji 49"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000150",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 49,
+        "personLabel": "Ava 50"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000151",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 50,
+        "personLabel": "Lance 51"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000152",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 51,
+        "personLabel": "Maya 52"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000153",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 52,
+        "personLabel": "Mum 53"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000154",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 53,
+        "personLabel": "Kenji 54"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000155",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 54,
+        "personLabel": "Ava 55"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000156",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 55,
+        "personLabel": "Lance 56"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000157",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 56,
+        "personLabel": "Maya 57"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000158",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 57,
+        "personLabel": "Mum 58"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000159",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 58,
+        "personLabel": "Kenji 59"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000160",
+        "city": "Sydney",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 59,
+        "personLabel": "Ava 60"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000161",
+        "city": "Vancouver",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 60,
+        "personLabel": "Lance 61"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000162",
+        "city": "New York",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 61,
+        "personLabel": "Maya 62"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000163",
+        "city": "London",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 62,
+        "personLabel": "Mum 63"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000164",
+        "city": "Tokyo",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 63,
+        "personLabel": "Kenji 64"
+      }
+    ],
+    "homeEntryID": "A1000000-0000-4000-8000-000000000101",
+    "viewPreferences": {
+      "clockFormat": "twelveHour",
+      "units": "metric",
+      "offsetMode": "relativeToHome",
+      "lastUsedView": "list"
+    }
+  }
+}

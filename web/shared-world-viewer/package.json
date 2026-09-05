@@ -1,0 +1,36 @@
+{
+  "name": "meridian-shared-world-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4176 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4176 --strictPort",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "fixtures": "tsx scripts/fixtures.ts",
+    "verify": "npm test && npm run build && npm run test:browser",
+    "link": "tsx scripts/link.ts",
+    "evidence": "tsx scripts/evidence.ts",
+    "inventory": "tsx scripts/inventory.ts",
+    "weather:review": "npm run weather:live",
+    "weather:live": "tsx scripts/weather-live.ts",
+    "weather:canary": "tsx scripts/weather-canary.ts",
+    "weather:fixtures": "VITE_MERIDIAN_WEATHER_MODE=live VITE_MERIDIAN_WEATHER_URL=/api/weather vite build --mode review --outDir .browser-cache/weather-dist && tsx tests/weather-server.ts",
+    "format": "prettier --write src shared server tests scripts *.ts *.json index.html",
+    "format:check": "prettier --check src shared server tests scripts *.ts *.json index.html"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.62.1",
+    "@types/node": "22.18.0",
+    "prettier": "3.6.2",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vite": "7.3.6"
+  }
+}

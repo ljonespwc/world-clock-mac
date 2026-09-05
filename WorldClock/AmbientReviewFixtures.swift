@@ -71,7 +71,8 @@ struct AmbientReviewConfiguration {
     overrides = AmbientReviewOverrides(
       reduceMotion: scenario == .accessibility,
       increasedContrast: scenario == .accessibility,
-      accessibilityText: scenario == .accessibility
+      accessibilityText: scenario == .accessibility,
+      scene: Self.scene(arguments: arguments)
     )
   }
 
@@ -81,6 +82,16 @@ struct AmbientReviewConfiguration {
       arguments.indices.contains(index + 1)
     else { return nil }
     return AmbientReviewScenario(rawValue: arguments[index + 1])
+  }
+
+  static func scene(arguments: [String]) -> LivingClockScene? {
+    guard
+      let index = arguments.firstIndex(of: "-MeridianLivingClockScene"),
+      arguments.indices.contains(index + 1)
+    else {
+      return nil
+    }
+    return LivingClockScene(identifier: arguments[index + 1])
   }
 
   private static func date(_ value: String) -> Date {

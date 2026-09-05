@@ -49,6 +49,8 @@ Production values live in `MeridianVisualStyle.swift`. Hex values below describe
 
 Do not use solar yellow as a generic accent. Do not use cyan for weather simply because it is available. Weather symbols keep Apple's semantic multicolour layers.
 
+Small day/night status glyphs in Living Clock use the active scene's neutral supporting colour. They communicate phase by shape without competing with nearby weather symbols. Cyan remains the selection/control role; solar amber and lunar blue are reserved for actual sunrise, sunset, daylight-lane, and other celestial data.
+
 ## Typography
 
 ### Clock
@@ -133,6 +135,7 @@ Place rows have a separator above the first row, between rows, and below the fin
 - Earth textures, day/night lighting, grid, rim light, marker geometry, home halo, label placement, rotation, zoom, selection, and render-on-demand behaviour retain their accepted M7.1 contracts.
 - Saved identities lead with geographic truth and retain custom meaning parenthetically, such as `VANCOUVER (LANCE)`. Unsaved search-result names remain intact.
 - The identity block contains the local clock with one quiet timezone abbreviation, full date, relative day and relationship to home, and latitude/longitude. Weather and Daylight are the only titled detail groups; full timezone names, IANA identifiers, duplicate place metadata, and a redundant live `Current weather` label are absent.
+- The complete detail hierarchy is vertically centred beside Earth when it fits. In constrained-height windows it returns to its safe inset and scrolls as one rail, so centring never clips information or removes access to the last solar row.
 - Daylight uses `In daylight` or `In darkness`, followed by one subordinate relative transition such as `Sunset in 3 hr 16 min` or `Sunrise in 5 hr 41 min`. Exact sunrise and sunset times remain visible beneath it. Polar and unavailable conditions use honest non-countdown language.
 - Find Place and Edit Places belong to the shared toolbar and are not duplicated at the bottom of the detail rail. Apple Weather attribution remains absent from this operational surface under the same product-level Settings/About obligation.
 
@@ -142,6 +145,7 @@ Place rows have a separator above the first row, between rows, and below the fin
 - Each opening fills the selected display's usable windowed area with a restrained outer margin. Native full screen remains optional rather than automatic, and deliberately resizing an open window remains supported.
 - Panorama presents one dominant home reading plus as many as five complete remote readings. The minimum-height ultrawide strip uses the same five-remote cap; landscape and ordinary compact forms keep their smaller responsive limits.
 - Home and remote weather use the existing `WeatherCoordinator`, canonical selected instant, and honest current, forecast, stale, loading, and unavailable semantics. The later M10.7 scene catalogue and featured-place rotation remain separate work.
+- Supporting-place day/night glyphs remain adaptive neutral, WeatherKit symbols retain their natural multicolour rendering, and the scene accent is reserved for the active-place underline. This prevents the same Sun or Moon from changing semantic colour as the featured scene changes.
 
 ## Navigation and controls
 
@@ -182,7 +186,7 @@ Do not add a theme protocol, user-selectable palette, environment-wide style obj
 1. Preserve Expanded Places as the first visual regression anchor. Accepted.
 2. Apply the shared system to the compact panel and validate constrained geometry, stale weather, time travel, footer actions, and keyboard access. Accepted.
 3. Reconcile the Globe chrome and detail panel without changing its accepted atmosphere, background, marker geometry, or home halo. Accepted.
-4. Finish Living Clock's foreground typography, information hierarchy, controls, responsive geometry, and home/remote weather presentation over its existing day, twilight, night, Sun, and Moon foundation. Accepted. M10.7—not this visual-system rollout—owns the final 15-state environmental catalogue, featured-place rotation, and optional video loops.
+4. Finish Living Clock's foreground typography, information hierarchy, controls, responsive geometry, and home/remote weather presentation over its existing day, twilight, night, Sun, and Moon foundation. Accepted. M10.7—not this visual-system rollout—owns the final 30-state environmental catalogue, featured-place rotation, and optional video loops.
 5. Refine Find Place, Edit Places, Worlds, sharing, import, Settings, and native transient surfaces.
 6. Revisit shared ownership only after repeated native evidence; update this contract only after Lance accepts a deliberate change.
 

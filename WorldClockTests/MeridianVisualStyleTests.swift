@@ -31,6 +31,12 @@ final class MeridianVisualStyleTests: XCTestCase {
     XCTAssertEqual(ExpandedPlacesStyle.rulerVerticalInset, 6)
   }
 
+  func testGlobeDetailsCenterWhenTheyFitAndRetainScrollableInsetsWhenTheyDoNot() {
+    XCTAssertEqual(GlobeDetailLayout.contentInset, 30)
+    XCTAssertEqual(GlobeDetailLayout.minimumContentHeight(for: 900), 840)
+    XCTAssertEqual(GlobeDetailLayout.minimumContentHeight(for: 40), 0)
+  }
+
   func testCompactPanelPrefersFiveRowsAndFallsBackToFour() {
     XCTAssertEqual(CompactPanelStyle.width, 460)
     XCTAssertEqual(CompactPanelStyle.preferredVisibleRows, 5)

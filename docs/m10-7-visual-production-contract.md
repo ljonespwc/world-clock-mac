@@ -1,18 +1,18 @@
 # M10.7 Living Clock visual-production contract
 
-**Status:** Active quarantine for pre-production visual research running alongside M10.6. M10.7 production implementation has not begun.
+**Status:** M10.7 is accepted and complete at the static V1 boundary. **C — Deep Vapour** supplies all 30 accepted 1672×941 scenes, including the protected clear-day, rainy-twilight, and cloudy-night anchors. M11 will reconsider resolution only from final-target visual evidence; Gate C video motion is deferred beyond V1. M10.6 remains paused.
 
 **Accepted native baseline:** M10.5 commit `7ba3b1dbd30ece0289dc0b851cd466aae50ce4df` and the accepted Living Clock foreground recorded in `docs/m10-5-design-refinement.md`.
 
 ## Purpose
 
-This contract permits a narrow visual head start on M10.7 without mixing experimental imagery into the native product, M10.6, or the repository. The task proves a coherent cinematic scene family before anyone generates the complete 15-state catalogue or changes Swift.
+This contract began as a narrow visual head start on M10.7 without mixing experimental imagery into the native product, M10.6, or the repository. It now records the accepted 30-scene source catalogue, its native integration boundary, and the final static V1 decision.
 
-The visual task is research and asset exploration, not milestone implementation. `docs/product-brief.md` and `CHECKLIST.md` remain authoritative. Any conflict must be raised rather than resolved by expanding scope.
+The projectless visual task remains research and source-asset production rather than native milestone authority. `docs/product-brief.md`, `CHECKLIST.md`, and `docs/m10-7-review.md` are authoritative for the current native state.
 
-## Quarantine boundary
+## Historical quarantine boundary
 
-The GPT-6 Astra visual task runs as a **projectless local task** with its own output directory. It may read the Meridian repository at `/Users/lancejones/projects/world-clock-mac`, but the repository and Hooli are read-only to that task.
+The GPT-6 Astra visual task ran as a **projectless local task** with its own output directory. It could read the Meridian repository at `/Users/lancejones/projects/world-clock-mac`, but the repository and Hooli remained read-only to that task. The primary Meridian task later copied only the accepted, manifest-verified catalogue into production resources after Lance separately authorized native integration.
 
 The task must not:
 
@@ -20,7 +20,7 @@ The task must not:
 - place experimental imagery in `WorldClock/Resources`, `.build`, `docs/design`, or the M10.6 web worktree;
 - modify Swift, tests, Xcode, native fixtures, authority documents, or accepted screenshots;
 - change the accepted Living Clock foreground, information hierarchy, controls, time travel, accessibility, Sun, or Moon assets;
-- generate the remaining 12 catalogue scenes before Lance selects one visual family;
+- generate more than one review group of nine without the primary task approving the preceding group's quality and family coherence;
 - generate video, animation loops, or motion tests before the still-image gate closes;
 - commit, push, deploy, publish, select a domain, mark M10.7 accepted, or begin M11.
 
@@ -63,17 +63,40 @@ For each plate, provide:
 
 Present the three families clearly for Lance's selection and include Astra's candid recommendation. Stop at Gate A. Do not generate the remaining catalogue or motion until the primary task records Lance's selection and sends a follow-up.
 
-## Later gates — defined, not authorized
+## Production and motion gates
 
 ### Gate B — complete static catalogue
 
-After one family is accepted, generate the remaining 12 states to complete clear, cloud or low visibility, rain, storm, and snow crossed with day, twilight, and night. Verify family coherence, crop safety, foreground contrast, truthful distinctions, stale/unavailable fallback suitability, and practical bundle size.
+Gate B is complete inside the projectless visual quarantine. The selected Deep Vapour clear-day, rainy-twilight, and cloudy-night anchors were preserved while the remaining 27 states were produced in reviewed solar-phase groups. The complete catalogue crosses ten weather families with day, twilight, and night:
 
-### Gate C — three-state motion proof
+| Visual family | WeatherKit conditions |
+|---|---|
+| Clear | `clear`, `mostlyClear` |
+| Partial cloud | `partlyCloudy` |
+| Overcast | `cloudy`, `mostlyCloudy` |
+| Low visibility | `blowingDust`, `foggy`, `haze`, `smoky` |
+| Wind | `breezy`, `windy` |
+| Rain | `drizzle`, `heavyRain`, `rain`, `sunShowers` |
+| Storm | `hail`, `hurricane`, `isolatedThunderstorms`, `scatteredThunderstorms`, `strongStorms`, `thunderstorms`, `tropicalStorm` |
+| Snow | `blizzard`, `blowingSnow`, `flurries`, `heavySnow`, `snow`, `sunFlurries` |
+| Ice or wintry conditions | `freezingDrizzle`, `freezingRain`, `frigid`, `sleet`, `wintryMix` |
+| Extreme heat | `hot` |
 
-Only after the complete still catalogue is accepted, test silent local motion for clear day, rainy twilight, and cloudy night against their accepted stills. Motion must be seamless, restrained, compression-safe, and paired with the still poster for Reduce Motion, loading, and failure. It must demonstrate material value before any larger video set is considered.
+This maps all 34 currently supported WeatherKit conditions explicitly. An unknown future condition or unavailable weather uses the neutral scene for the correct solar phase; it must never be mislabeled as a known condition. Verify family coherence, meaningful separation among adjacent states, crop safety, foreground contrast, truthful distinctions, stale/unavailable fallback suitability, and practical bundle size.
 
-Neither Gate B nor Gate C begins under the initial task prompt.
+The phase groups contain:
+
+- **Day:** partial cloud, overcast, low visibility, wind, rain, storm, snow, ice or wintry conditions, and extreme heat. Clear day is the protected anchor.
+- **Twilight:** clear, partial cloud, overcast, low visibility, wind, storm, snow, ice or wintry conditions, and extreme heat. Rainy twilight is the protected anchor.
+- **Night:** clear, partial cloud, low visibility, wind, rain, storm, snow, ice or wintry conditions, and extreme heat. Cloudy night is the protected overcast anchor.
+
+The three anchors remain the approved visual references, and the complete 1672×941 catalogue is accepted for V1 after native crop, contrast, performance, and bundle verification. M11 will inspect the assets on final target displays and may faithfully prepare higher-resolution versions only when a visible improvement justifies the added bundle cost; it must not silently redesign them.
+
+### Gate C — post-V1 motion option
+
+Gate C is deliberately omitted from V1. The accepted static catalogue, 60-second featured-place rotation, direct selection, and restrained native dissolve provide the intended motion language without video size, looping, or energy cost. A three-state local-motion proof may be reconsidered after V1 only as a separate product decision; any future proof must remain seamless, restrained, compression-safe, and paired with still posters for Reduce Motion, loading, and failure.
+
+Gate B's catalogue and bounded native static integration are accepted and complete.
 
 ## Review evidence
 
@@ -89,6 +112,6 @@ The Gate A handoff must include:
 
 ## Ownership and acceptance
 
-The visual task owns only Gate A creation and evidence. The primary Meridian task owns product interpretation, native compositing, scene mapping, code, performance, accessibility, final asset preparation, repository integration, and all milestone documents. Lance alone selects a family and authorizes later gates.
+The projectless visual task owns source creation and catalogue evidence. The primary Meridian task owns product interpretation, native compositing, scene mapping, code, performance, accessibility, final asset preparation, repository integration, and all milestone documents. Lance alone accepts the native result and authorizes later gates.
 
-Parallel Gate A research does not make M10.7 the current implementation milestone. M10.6 remains current; M10.7 code integration and acceptance remain blocked until M10.6 is accepted.
+Lance explicitly paused M10.6 and authorized M10.7 static integration before M10.6 acceptance. Lance then accepted M10.7 at the static V1 boundary on September 4, 2026. M10.6 remains paused and is the next milestone to resume; M11 has not begun.

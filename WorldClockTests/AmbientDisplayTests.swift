@@ -180,6 +180,31 @@ final class AmbientDisplayTests: XCTestCase {
       AmbientWeatherCopy.remoteDescription(for: .unavailable, units: .metric),
       "Weather unavailable"
     )
+
+    XCTAssertEqual(
+      AmbientWeatherCopy.components(
+        for: current,
+        units: .metric,
+        includesUnavailableContext: true
+      ),
+      AmbientWeatherCopy.Components(temperature: "17°C", detail: "Rain")
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.components(
+        for: forecast,
+        units: .metric,
+        includesUnavailableContext: false
+      ),
+      AmbientWeatherCopy.Components(temperature: "17°C", detail: "Forecast · Rain")
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.components(
+        for: .unavailable,
+        units: .metric,
+        includesUnavailableContext: false
+      ),
+      AmbientWeatherCopy.Components(temperature: nil, detail: "Weather unavailable")
+    )
   }
 
   func testRemoteAccessibilityLabelIncludesWeatherAndDaylight() {
@@ -237,6 +262,28 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertEqual(wideCompact.kind, .compact)
     XCTAssertEqual(wideCompact.remotePlaceLimit, 5)
     XCTAssertTrue(wideCompact.usesHorizontalRemotePlaces)
+  }
+
+  func testEnvironmentalScenesUseOneStableLeadingHeroAnchorAcrossEveryPhase() {
+    for phase in AmbientDaylightPhase.allCases {
+      XCTAssertEqual(
+        AmbientHeroPlacement.resolve(phase: phase, usesEnvironmentalScene: true),
+        .leading
+      )
+    }
+
+    XCTAssertEqual(
+      AmbientHeroPlacement.resolve(phase: .day, usesEnvironmentalScene: false),
+      .leading
+    )
+    XCTAssertEqual(
+      AmbientHeroPlacement.resolve(phase: .twilight, usesEnvironmentalScene: false),
+      .centered
+    )
+    XCTAssertEqual(
+      AmbientHeroPlacement.resolve(phase: .night, usesEnvironmentalScene: false),
+      .trailing
+    )
   }
 
   func testHomeIdentityPrefersSavedLabelWithoutDuplicatingAnUnlabelledCity() {
@@ -391,15 +438,31 @@ final class AmbientDisplayTests: XCTestCase {
       AmbientReviewConfiguration.scenario(arguments: ["-MeridianAmbientReview", "night"]),
       .night
     )
+    XCTAssertNil(AmbientReviewConfiguration.scene(arguments: []))
+    XCTAssertNil(
+      AmbientReviewConfiguration.scene(
+        arguments: ["-MeridianLivingClockScene", "not-a-scene"]
+      )
+    )
+    XCTAssertEqual(
+      AmbientReviewConfiguration.scene(
+        arguments: ["-MeridianLivingClockScene", "night-ice-wintry"]
+      ),
+      LivingClockScene(phase: .night, family: .iceWintry)
+    )
     let accessibility = AmbientReviewConfiguration(
-      arguments: ["-MeridianAmbientReview", "accessibility"]
+      arguments: [
+        "-MeridianAmbientReview", "accessibility",
+        "-MeridianLivingClockScene", "day-clear",
+      ]
     )
     XCTAssertEqual(
       accessibility?.overrides,
       AmbientReviewOverrides(
         reduceMotion: true,
         increasedContrast: true,
-        accessibilityText: true
+        accessibilityText: true,
+        scene: LivingClockScene(phase: .day, family: .clear)
       )
     )
   }

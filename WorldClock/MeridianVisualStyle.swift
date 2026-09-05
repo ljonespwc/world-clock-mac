@@ -30,6 +30,11 @@ enum MeridianVisualStyle {
   static let accent = Color(red: accentRed, green: accentGreen, blue: accentBlue)
   static let live = Color(red: 0.58, green: 0.80, blue: 0.38)
   static let forecast = Color(red: 0.69, green: 0.74, blue: 0.95)
+
+  // Accent identifies interaction and selection. Solar and lunar identify
+  // actual time/daylight data. Weather symbols retain their native semantic
+  // multicolour rendering; decorative phase glyphs use their surface palette's
+  // neutral supporting colour rather than borrowing any of these roles.
   static let solar = Color(red: 1.0, green: 0.72, blue: 0.22)
   static let lunar = Color(red: 0.63, green: 0.77, blue: 0.91)
   static let daylight = Color(red: 0.82, green: 0.78, blue: 0.64)

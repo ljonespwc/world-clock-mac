@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-enum AmbientDaylightPhase: String, Equatable, Sendable {
+enum AmbientDaylightPhase: String, CaseIterable, Equatable, Sendable {
   case day
   case twilight
   case night
@@ -47,10 +47,29 @@ enum AmbientLayoutKind: Equatable, Sendable {
   case compact
 }
 
+enum AmbientHeroPlacement: Equatable, Sendable {
+  case leading
+  case centered
+  case trailing
+
+  static func resolve(
+    phase: AmbientDaylightPhase,
+    usesEnvironmentalScene: Bool
+  ) -> AmbientHeroPlacement {
+    if usesEnvironmentalScene { return .leading }
+    switch phase {
+    case .day: return .leading
+    case .twilight: return .centered
+    case .night: return .trailing
+    }
+  }
+}
+
 struct AmbientReviewOverrides: Equatable, Sendable {
   var reduceMotion = false
   var increasedContrast = false
   var accessibilityText = false
+  var scene: LivingClockScene?
 }
 
 struct AmbientLayoutDecision: Equatable, Sendable {
@@ -108,24 +127,65 @@ struct AmbientHomeIdentity: Equatable, Sendable {
 }
 
 enum AmbientWeatherCopy {
-  static func visibleDescription(
+  struct Components: Equatable, Sendable {
+    let temperature: String?
+    let detail: String
+  }
+
+  static func components(
     for presentation: WeatherPresentation,
-    units: MeasurementUnits
-  ) -> String {
+    units: MeasurementUnits,
+    includesUnavailableContext: Bool
+  ) -> Components {
     guard let reading = presentation.reading else {
+      let detail: String
       switch presentation.state {
-      case .loading: return "Weather loading"
-      default: return "Weather unavailable · time and daylight remain live"
+      case .loading:
+        detail = "Weather loading"
+      default:
+        detail = includesUnavailableContext
+          ? "Weather unavailable · time and daylight remain live"
+          : "Weather unavailable"
       }
+      return Components(temperature: nil, detail: detail)
     }
+
     let temperature = WeatherTemperatureFormatter.string(
       celsius: reading.temperatureCelsius,
       units: units
     )
     let condition = WeatherCopy.condition(for: reading)
+    let detail = switch presentation.state {
+    case .current:
+      condition
+    case .forecast:
+      "Forecast · \(condition)"
+    case .staleCurrent:
+      "Last weather · \(condition)"
+    case .staleForecast:
+      "Stale forecast · \(condition)"
+    case .loading, .unavailable:
+      includesUnavailableContext
+        ? "Weather unavailable · time and daylight remain live"
+        : "Weather unavailable"
+    }
+    return Components(temperature: temperature, detail: detail)
+  }
+
+  static func visibleDescription(
+    for presentation: WeatherPresentation,
+    units: MeasurementUnits
+  ) -> String {
+    let parts = components(
+      for: presentation,
+      units: units,
+      includesUnavailableContext: true
+    )
+    guard let temperature = parts.temperature else { return parts.detail }
+    let condition = presentation.reading.map(WeatherCopy.condition(for:)) ?? parts.detail
     switch presentation.state {
     case .current:
-      return "\(temperature) · \(condition)"
+      return "\(temperature) · \(parts.detail)"
     case .forecast:
       return "Forecast · \(temperature) · \(condition)"
     case .staleCurrent:
@@ -133,7 +193,7 @@ enum AmbientWeatherCopy {
     case .staleForecast:
       return "Stale forecast · \(temperature) · \(condition)"
     case .loading, .unavailable:
-      return "Weather unavailable · time and daylight remain live"
+      return parts.detail
     }
   }
 
@@ -141,20 +201,16 @@ enum AmbientWeatherCopy {
     for presentation: WeatherPresentation,
     units: MeasurementUnits
   ) -> String {
-    guard let reading = presentation.reading else {
-      switch presentation.state {
-      case .loading: return "Weather loading"
-      default: return "Weather unavailable"
-      }
-    }
-    let temperature = WeatherTemperatureFormatter.string(
-      celsius: reading.temperatureCelsius,
-      units: units
+    let parts = components(
+      for: presentation,
+      units: units,
+      includesUnavailableContext: false
     )
-    let condition = WeatherCopy.condition(for: reading)
+    guard let temperature = parts.temperature else { return parts.detail }
+    let condition = presentation.reading.map(WeatherCopy.condition(for:)) ?? parts.detail
     switch presentation.state {
     case .current:
-      return "\(temperature) · \(condition)"
+      return "\(temperature) · \(parts.detail)"
     case .forecast:
       return "Forecast · \(temperature) · \(condition)"
     case .staleCurrent:
@@ -162,7 +218,7 @@ enum AmbientWeatherCopy {
     case .staleForecast:
       return "Stale forecast · \(temperature) · \(condition)"
     case .loading, .unavailable:
-      return "Weather unavailable"
+      return parts.detail
     }
   }
 }
@@ -241,8 +297,9 @@ enum AmbientDrift {
 }
 
 enum AmbientAccessibility {
-  static func homeLabel(
+  static func featuredLabel(
     entry: WorldEntry,
+    isHome: Bool,
     selectedDate: Date,
     clockFormat: ClockFormat,
     phase: AmbientDaylightPhase,
@@ -257,8 +314,9 @@ enum AmbientAccessibility {
     let location = entry.displayName == entry.city
       ? entry.city
       : "\(entry.displayName), \(entry.city)"
+    let role = isHome ? "Home" : "Featured place"
     return [
-      "Home, \(location)",
+      "\(role), \(location)",
       WorldTime.timeString(at: selectedDate, in: timeZone, clockFormat: clockFormat),
       WorldTime.fullDateString(at: selectedDate, in: timeZone),
       instant,
@@ -270,6 +328,31 @@ enum AmbientAccessibility {
       ),
       WeatherCopy.accessibilityDescription(for: weather, units: units),
     ].joined(separator: ", ")
+  }
+
+  static func homeLabel(
+    entry: WorldEntry,
+    selectedDate: Date,
+    clockFormat: ClockFormat,
+    phase: AmbientDaylightPhase,
+    solar: SolarAlmanacSnapshot,
+    weather: WeatherPresentation,
+    units: MeasurementUnits,
+    mode: SelectedInstantMode,
+    distanceFromNow: String
+  ) -> String {
+    featuredLabel(
+      entry: entry,
+      isHome: true,
+      selectedDate: selectedDate,
+      clockFormat: clockFormat,
+      phase: phase,
+      solar: solar,
+      weather: weather,
+      units: units,
+      mode: mode,
+      distanceFromNow: distanceFromNow
+    )
   }
 
   static func remoteLabel(

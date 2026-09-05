@@ -9,7 +9,10 @@ struct AmbientPalette {
   let accent: Color
   let celestial: Color
 
-  static func resolve(phase: AmbientDaylightPhase, increasedContrast: Bool) -> AmbientPalette {
+  static func resolve(
+    phase: AmbientDaylightPhase,
+    increasedContrast: Bool
+  ) -> AmbientPalette {
     switch phase {
     case .day:
       return AmbientPalette(
@@ -47,54 +50,65 @@ struct AmbientPalette {
 
 struct AmbientBackground: View {
   let phase: AmbientDaylightPhase
+  let scene: LivingClockScene?
   let palette: AmbientPalette
   let increasedContrast: Bool
 
   var body: some View {
     GeometryReader { proxy in
       ZStack {
-        LinearGradient(
-          colors: [palette.backgroundTop, palette.backgroundBottom],
-          startPoint: .topLeading,
-          endPoint: .bottomTrailing
-        )
+        if let image = scene?.image() {
+          Image(nsImage: image)
+            .resizable()
+            .scaledToFill()
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
+        } else {
+          LinearGradient(
+            colors: [palette.backgroundTop, palette.backgroundBottom],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+          )
+        }
 
-        AmbientCelestialArtwork(
-          phase: phase,
-          increasedContrast: increasedContrast
-        )
+        if scene == nil {
+          AmbientCelestialArtwork(
+            phase: phase,
+            increasedContrast: increasedContrast
+          )
 
-        switch phase {
-        case .day:
-          Ellipse()
-            .stroke(palette.accent.opacity(0.24), lineWidth: 1)
-            .frame(width: proxy.size.width * 1.08, height: proxy.size.height * 0.74)
-            .offset(x: proxy.size.width * 0.15, y: proxy.size.height * 0.31)
+          switch phase {
+          case .day:
+            Ellipse()
+              .stroke(palette.accent.opacity(0.24), lineWidth: 1)
+              .frame(width: proxy.size.width * 1.08, height: proxy.size.height * 0.74)
+              .offset(x: proxy.size.width * 0.15, y: proxy.size.height * 0.31)
 
-        case .twilight:
-          Rectangle()
-            .fill(
-              LinearGradient(
-                colors: [.clear, palette.celestial.opacity(0.16), .clear],
-                startPoint: .leading,
-                endPoint: .trailing
+          case .twilight:
+            Rectangle()
+              .fill(
+                LinearGradient(
+                  colors: [.clear, palette.celestial.opacity(0.16), .clear],
+                  startPoint: .leading,
+                  endPoint: .trailing
+                )
               )
-            )
-            .frame(height: 2)
-            .offset(y: proxy.size.height * 0.29)
+              .frame(height: 2)
+              .offset(y: proxy.size.height * 0.29)
 
-        case .night:
-          Ellipse()
-            .stroke(
-              LinearGradient(
-                colors: [.clear, palette.accent.opacity(0.54), .clear],
-                startPoint: .leading,
-                endPoint: .trailing
-              ),
-              lineWidth: 1
-            )
-            .frame(width: proxy.size.width * 1.05, height: proxy.size.height * 0.58)
-            .offset(x: proxy.size.width * 0.33, y: proxy.size.height * 0.23)
+          case .night:
+            Ellipse()
+              .stroke(
+                LinearGradient(
+                  colors: [.clear, palette.accent.opacity(0.54), .clear],
+                  startPoint: .leading,
+                  endPoint: .trailing
+                ),
+                lineWidth: 1
+              )
+              .frame(width: proxy.size.width * 1.05, height: proxy.size.height * 0.58)
+              .offset(x: proxy.size.width * 0.33, y: proxy.size.height * 0.23)
+          }
         }
       }
     }

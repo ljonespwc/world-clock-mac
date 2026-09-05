@@ -1,5 +1,13 @@
 import SwiftUI
 
+enum GlobeDetailLayout {
+  static let contentInset: CGFloat = 30
+
+  static func minimumContentHeight(for viewportHeight: CGFloat) -> CGFloat {
+    max(0, viewportHeight - contentInset * 2)
+  }
+}
+
 struct IntegratedGlobeView: View {
   @EnvironmentObject private var applicationState: ApplicationState
   @EnvironmentObject private var weatherCoordinator: WeatherCoordinator
@@ -130,105 +138,113 @@ struct IntegratedGlobeView: View {
   }
 
   private var detailPanel: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 30) {
-        if let focusedPlace, let timeZone = focusedPlace.timeZone {
-          globeIdentity(focusedPlace, timeZone: timeZone)
+    GeometryReader { geometry in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 30) {
+          if let focusedPlace, let timeZone = focusedPlace.timeZone {
+            globeIdentity(focusedPlace, timeZone: timeZone)
 
-          GlobeDetailSection(title: "Weather") {
-            WeatherReadout(
-              presentation: focusedWeather,
-              units: world.viewPreferences.units,
-              style: .expanded
-            )
+            GlobeDetailSection(title: "Weather") {
+              WeatherReadout(
+                presentation: focusedWeather,
+                units: world.viewPreferences.units,
+                style: .expanded
+              )
+
+              if isExploring {
+                WeatherModeSummary(
+                  mode: applicationState.selectedInstantMode,
+                  style: .expandedPlaces
+                )
+              }
+
+              WeatherSurfaceFooter(
+                presentations: [focusedWeather],
+                hasFailedRefresh: weatherCoordinator.hasFailedRefresh(
+                  for: focusedPlace.coordinates
+                ),
+                retryState: weatherCoordinator.retryState,
+                attribution: weatherCoordinator.attribution,
+                now: applicationState.currentDate,
+                showsAttribution: false,
+                usesMeridianStyle: true,
+                onRetry: weatherCoordinator.retryActive
+              )
+            }
+
+            GlobeDetailSection(title: "Daylight") {
+              if let snapshot = focusedSolarSnapshot {
+                daylightStatus(
+                  snapshot: snapshot,
+                  coordinates: focusedPlace.coordinates,
+                  timeZone: timeZone
+                )
+                HomeSolarSummary(
+                  snapshot: snapshot,
+                  timeZone: timeZone,
+                  clockFormat: world.viewPreferences.clockFormat
+                )
+              }
+            }
 
             if isExploring {
-              WeatherModeSummary(
-                mode: applicationState.selectedInstantMode,
-                style: .expandedPlaces
-              )
-            }
-
-            WeatherSurfaceFooter(
-              presentations: [focusedWeather],
-              hasFailedRefresh: weatherCoordinator.hasFailedRefresh(
-                for: focusedPlace.coordinates
-              ),
-              retryState: weatherCoordinator.retryState,
-              attribution: weatherCoordinator.attribution,
-              now: applicationState.currentDate,
-              showsAttribution: false,
-              usesMeridianStyle: true,
-              onRetry: weatherCoordinator.retryActive
-            )
-          }
-
-          GlobeDetailSection(title: "Daylight") {
-            if let snapshot = focusedSolarSnapshot {
-              daylightStatus(
-                snapshot: snapshot,
-                coordinates: focusedPlace.coordinates,
-                timeZone: timeZone
-              )
-              HomeSolarSummary(
-                snapshot: snapshot,
-                timeZone: timeZone,
-                clockFormat: world.viewPreferences.clockFormat
-              )
-            }
-          }
-
-          if isExploring {
-            VStack(alignment: .leading, spacing: 10) {
-              Label(
-                "Exploring · \(distanceFromNow)",
-                systemImage: "clock.arrow.2.circlepath"
-              )
-              .font(.callout.weight(.medium))
-              .foregroundStyle(MeridianVisualStyle.forecast)
-
-              Button("Return to Now") { applicationState.returnToLive() }
-                .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
-                .keyboardShortcut("r", modifiers: .command)
-                .help("Return the entire World to the live instant (Command–R)")
-            }
-            .accessibilityElement(children: .contain)
-          }
-
-          if case .search(let searchID) = focusedPlace.source {
-            VStack(alignment: .leading, spacing: 10) {
-              Text("This place is focused but not yet saved.")
-                .font(.callout)
-                .foregroundStyle(MeridianVisualStyle.secondary)
-              Button {
-                let result = PlaceSearchResult(
-                  id: searchID,
-                  name: focusedPlace.name,
-                  city: focusedPlace.city,
-                  context: "",
-                  timeZoneIdentifier: focusedPlace.timeZoneIdentifier,
-                  coordinates: focusedPlace.coordinates
+              VStack(alignment: .leading, spacing: 10) {
+                Label(
+                  "Exploring · \(distanceFromNow)",
+                  systemImage: "clock.arrow.2.circlepath"
                 )
-                _ = applicationState.addPlace(result)
-              } label: {
-                Label("Add Place", systemImage: "plus")
+                .font(.callout.weight(.medium))
+                .foregroundStyle(MeridianVisualStyle.forecast)
+
+                Button("Return to Now") { applicationState.returnToLive() }
+                  .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+                  .keyboardShortcut("r", modifiers: .command)
+                  .help("Return the entire World to the live instant (Command–R)")
               }
-              .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+              .accessibilityElement(children: .contain)
             }
+
+            if case .search(let searchID) = focusedPlace.source {
+              VStack(alignment: .leading, spacing: 10) {
+                Text("This place is focused but not yet saved.")
+                  .font(.callout)
+                  .foregroundStyle(MeridianVisualStyle.secondary)
+                Button {
+                  let result = PlaceSearchResult(
+                    id: searchID,
+                    name: focusedPlace.name,
+                    city: focusedPlace.city,
+                    context: "",
+                    timeZoneIdentifier: focusedPlace.timeZoneIdentifier,
+                    coordinates: focusedPlace.coordinates
+                  )
+                  _ = applicationState.addPlace(result)
+                } label: {
+                  Label("Add Place", systemImage: "plus")
+                }
+                .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+              }
+            }
+          } else {
+            Text("Your world")
+              .font(.system(size: 27, weight: .medium, design: .default))
+              .textCase(.uppercase)
+              .tracking(1.2)
+            Text("Select a saved marker or find anywhere in the world.")
+              .foregroundStyle(MeridianVisualStyle.secondary)
           }
-        } else {
-          Text("Your world")
-            .font(.system(size: 27, weight: .medium, design: .default))
-            .textCase(.uppercase)
-            .tracking(1.2)
-          Text("Select a saved marker or find anywhere in the world.")
-            .foregroundStyle(MeridianVisualStyle.secondary)
         }
+        .frame(
+          maxWidth: .infinity,
+          minHeight: GlobeDetailLayout.minimumContentHeight(
+            for: geometry.size.height
+          ),
+          alignment: Alignment(horizontal: .leading, vertical: .center)
+        )
+        .padding(GlobeDetailLayout.contentInset)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(30)
+      .scrollIndicators(.hidden)
     }
-    .scrollIndicators(.hidden)
     .background(MeridianVisualStyle.surface)
   }
 

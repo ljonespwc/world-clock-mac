@@ -326,7 +326,7 @@ struct GlobePlaceMarker: View {
 
       if isSelected {
         Circle()
-          .stroke(MeridianPalette.solar.opacity(0.82), lineWidth: 2)
+          .stroke(MeridianVisualStyle.accent.opacity(0.88), lineWidth: 2)
           .frame(width: 22, height: 22)
       } else if isKeyboardFocused {
         Circle()
@@ -335,7 +335,7 @@ struct GlobePlaceMarker: View {
       }
 
       Circle()
-        .fill(isDaylight ? MeridianPalette.solar : .white)
+        .fill(isDaylight ? MeridianVisualStyle.solar : MeridianVisualStyle.lunar)
         .frame(width: isSelected ? 11 : 8, height: isSelected ? 11 : 8)
     }
     .frame(width: GlobeMarkerLayout.targetSize, height: GlobeMarkerLayout.targetSize)

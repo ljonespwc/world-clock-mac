@@ -1,6 +1,6 @@
 # M10.6 web execution contract
 
-**Status:** Active implementation boundary for the local Shared World web viewer.
+**Status:** Paused by Lance on September 4, 2026 with the isolated local candidate preserved. Live web weather remains the approved direction for later continuation, but no further M10.6 implementation, integration, deployment, acceptance, or release work is currently authorized.
 
 **Accepted native baseline:** `7ba3b1dbd30ece0289dc0b851cd466aae50ce4df` — Complete M10.5 visual identity refinement.
 
@@ -23,11 +23,11 @@ Do not treat the older `site/landing/` marketing page or the original studies un
 
 ## Product boundary
 
-The Shared World viewer is Meridian's read-only distribution and acquisition companion. It presents one immutable World snapshot through exactly two views: **Places** and **Globe**.
+The Shared World viewer is Meridian's read-only distribution and acquisition companion. It presents one immutable World snapshot through exactly two views: **Places** and **Globe**. The World definition remains frozen, while current time, daylight, globe lighting, and place-level weather may continue to update.
 
 A recipient may:
 
-- understand the World name, people, cities, local times, dates, relative days, offsets, daylight, and any honest time-stamped weather snapshot;
+- understand the World name, people, cities, local times, dates, relative days, offsets, daylight, and clearly sourced current or forecast weather;
 - select a place;
 - move one synchronized selected instant through time and return to Now;
 - rotate and zoom the globe and select its saved markers;
@@ -82,7 +82,35 @@ The web task must:
 - never silently repair data in a way that makes the displayed World disagree with the downloaded document;
 - keep one selected instant as the only mutable product state in the viewer.
 
-Astra may prototype a bounded versioned web-share envelope within its owned directory. Any field beyond the accepted `.meridianworld` semantics—such as a captured-at timestamp or optional weather snapshot—is provisional until the primary task approves it and mirrors it natively. Astra must not redefine the Swift document format.
+Astra may prototype a bounded versioned web-share envelope within its owned directory. Any field beyond the accepted `.meridianworld` semantics is provisional until the primary task approves it and mirrors the required contract natively. Captured-weather fields from the first local pass are transitional fixtures, not part of the production share envelope. Astra must not redefine the Swift document format.
+
+Weather is not part of the World definition or the downloadable `.meridianworld` document. The approved production direction is live Apple Weather data obtained through WeatherKit REST behind a narrowly scoped Meridian service. Weather responses remain ephemeral presentation data keyed only by the validated places already present in the shared World.
+
+## Live web weather boundary
+
+M10.6 may add one small server-side weather capability. This is a deliberate exception to the no-general-backend rule, not permission to create a broader application service.
+
+The production implementation must:
+
+- use Apple WeatherKit REST so the web viewer and native Mac app share one provider and condition vocabulary;
+- keep the WeatherKit private key, signing key, developer identifiers, and generated tokens entirely outside browser code, public repositories, fixtures, logs, and shared payloads;
+- expose only a bounded weather operation for places in one validated shared World, never an unrestricted WeatherKit proxy;
+- accept no World name, personal label, account identity, device location, or other data that WeatherKit does not require;
+- enforce the native maximum of 64 entries, deduplicate identical coordinates, validate finite coordinate ranges, bound request and response sizes, and add rate or abuse controls before public deployment;
+- request only the current and hourly fields Meridian actually presents, normalize them into a small versioned response, and preserve provider timestamps and expiration metadata;
+- cache conservatively—provisionally 20–30 minutes—by the minimum provider-relevant inputs so ordinary reloads do not repeat upstream calls;
+- make current, forecast, stale, out-of-range, loading, and unavailable states honest. Time, daylight, downloads, and Globe interaction must remain complete when weather fails;
+- display the required Apple Weather trademark and legal data-sources link once in a restrained but clearly visible viewer-level location rather than repeating attribution in every row;
+- disclose before link creation that opening the shared page may send the already-shared place coordinates to Apple Weather through Meridian's weather service;
+- document provider quota, cost, caching, privacy, observability, failure, abuse, key rotation, and rollback behavior before deployment.
+
+The browser may select the appropriate current or hourly entry for its one selected instant from a recent normalized response. It must not invent historical weather, extend a forecast beyond its provider window, silently retain weather as World data, or imply that unavailable or expired data is live.
+
+The service may be implemented as a small serverless or edge function if deployment evidence supports that choice. It must remain stateless apart from bounded response caching: no account system, editable World store, recipient profile, analytics pipeline, general API, or continuing sender-recipient relationship.
+
+### Sequencing for the already-running Astra task
+
+Do not interrupt or retroactively expand the first isolated Astra build. That task should finish its current local candidate with captured-weather fixtures, no-weather behavior, and a clean provider seam. After the primary task reviews the handoff, a bounded follow-up may replace the fixture provider with the approved WeatherKit REST service and live browser client while preserving the accepted local UI and validation work.
 
 ## Local website deliverable
 
@@ -95,7 +123,7 @@ The local candidate must be a self-contained, reproducible web application with:
 - correct IANA timezone, daylight-saving, date-boundary, relative-day, offset, and solar calculations in the browser;
 - a prominent but centrally configurable **Get Meridian for Mac** destination that does not falsely claim a live App Store listing during local development;
 - an exact `.meridianworld` download derived from the displayed validated snapshot;
-- graceful optional-weather and no-weather states without WeatherKit credentials, live-weather claims, or invented data;
+- a focused weather-provider seam with deterministic fixture coverage, plus graceful loading, stale, out-of-range, and unavailable states without browser credentials or invented data;
 - keyboard operation, visible focus, useful accessible names and state, reduced-motion handling, contrast, and responsive reflow;
 - honest invalid, unsupported, oversized, loading, and unavailable states;
 - no writable World store, cookies, accounts, analytics, ads, trackers, or service-specific sharing SDK.
@@ -111,7 +139,7 @@ Keep deterministic, review-only fixtures inside the web directory for at least:
 3. long but valid World, city, and personal labels;
 4. both 12- and 24-hour preferences and relative-to-Home versus UTC offsets;
 5. DST transitions, International Date Line boundaries, polar daylight, and ordinary day/night states;
-6. optional captured weather, stale captured weather, and no weather;
+6. current, forecast, stale, out-of-range, unavailable, and no-weather provider responses;
 7. malformed JSON, unsupported format/version, oversize input, duplicate IDs/orders, invalid Home, invalid timezone, and invalid coordinates.
 
 Fixtures and review modes must never masquerade as production data or enter the native Release product.
@@ -126,6 +154,8 @@ Local website implementation does not authorize deployment. Astra must separatel
 
 Compare realistic and maximum payload size, ordinary browser URL handling, social link-preview behavior, privacy exposure, expiry/revocation expectations, abuse surface, operating cost, caching, rollback, and solo-developer maintainability. Do not create a cloud service, account, domain, database, deployment, or public URL. Clearly separate local evidence from checks that require a future public endpoint.
 
+The transport recommendation must also explain how a public weather request is limited to a validated shared World rather than becoming an open proxy. It should compare the consequences of client-readable versus hosted snapshots for authorization, cache reuse, coordinate privacy, revocation, and link-preview rendering.
+
 ## Verification and evidence
 
 Before handoff, Astra must provide:
@@ -136,11 +166,12 @@ Before handoff, Astra must provide:
 - current Safari, Chrome, Firefox, and Edge evidence when those browsers are actually available, with unavailable coverage stated honestly;
 - screenshots at representative desktop, laptop, narrow, dense, long-label, no-weather, and accessibility states;
 - dependency and licence inventory, bundle-size results, production-console cleanliness, and settled CPU/network observations;
+- deterministic weather-provider tests and evidence that provider failure cannot compromise the clock, Globe, download, or selected-instant behavior;
 - a transport recommendation with unresolved public-endpoint tests called out;
 - a complete list of changed files and explicit confirmation that no file outside `web/shared-world-viewer/**` changed.
 
 ## Acceptance and handoff gate
 
-Astra stops with a complete local candidate. It does not commit, push, deploy, publish, choose or purchase a domain, change the native application, mark M10.6 accepted, or begin M10.7 or M11.
+Astra stops its first pass with a complete local candidate. It does not commit, push, deploy, publish, choose or purchase a domain, create WeatherKit credentials or a live service, change the native application, mark M10.6 accepted, or begin M10.7 or M11.
 
 The primary task reviews the local candidate and may send bounded corrections. Only Lance can accept the visual and product result and authorize integration, commit, push, hosting, or later milestones.

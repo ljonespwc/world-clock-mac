@@ -246,7 +246,7 @@ Durable decisions for the product and its development environment. The product b
 
 - M10.5 finishes Living Clock's native foreground: accepted typography, information hierarchy, controls, responsive geometry, time travel, accessibility, and weather readings for the featured home and smaller remote places. Its current day, twilight, night, Sun, and Moon compositions remain a working visual foundation rather than the final weather-reactive scene catalogue.
 - The regular compact panel, expanded Places view, and Globe keep their stable deep backgrounds. Whole-surface weather-reactive colour, imagery, and motion belong only to Living Clock.
-- **M10.7 — Living Clock scenes and featured-place rotation** follows M10.6 and precedes M11. It owns the 15-state clear/cloud/rain/storm/snow by day/twilight/night catalogue, calm automatic place rotation, manual navigation, environmental transitions, generated-asset provenance, and any accepted AI-generated video loops.
+- **M10.7 — Living Clock scenes and featured-place rotation** follows M10.6 and precedes M11. It owns the 30-state ten-weather-family by day/twilight/night catalogue, calm automatic place rotation, manual navigation, environmental transitions, generated-asset provenance, and any accepted AI-generated video loops.
 - One place is featured at a time. Its local solar phase and weather drive the hero and environment while the remaining World entries stay visible with their own times and weather. The provisional automatic interval is 60 seconds; direct interaction or time exploration pauses it, and rotation never creates another selected instant or changes persisted order.
 - Full-window static background masters are opaque. Transparency is reserved for independently composited atmospheric or celestial overlays. All names, times, weather readings, controls, focus, and accessibility semantics remain native content above the scene.
 - Static scenes are the required foundation. Video remains evidence-gated: first prove clear day, rainy twilight, and cloudy night at representative native sizes. Accepted loops must be local, silent, seamless, paused while hidden, and paired with still posters for loading, failure, and Reduce Motion; runtime generation and downloaded scene media remain out of scope.
@@ -287,9 +287,66 @@ Durable decisions for the product and its development environment. The product b
 - The existing `site/landing/` marketing page is not the Shared World viewer and remains untouched. Astra may read native sources and accepted visual anchors, but it must propose rather than make changes outside its owned directory.
 - Local web implementation does not authorize a backend, deployment, domain, public link, account, analytics, browser WeatherKit credentials, commit, push, acceptance, M10.7, or M11. The durable boundary and handoff gate live in `docs/m10-6-web-execution-contract.md`.
 
+## 2026-09-04 — Keep Shared World weather live through WeatherKit REST
+
+- This decision supersedes the September 3 assumption that M10.6 would show only a weather snapshot captured at share time.
+- M10.6 uses live Apple Weather for the Shared World viewer rather than freezing weather at share time. The World definition, share snapshot, and downloadable `.meridianworld` document remain immutable; weather is ephemeral presentation data obtained for the places already contained in that World.
+- Apple WeatherKit REST is the approved provider so native and web presentations share one source and condition vocabulary. A narrowly scoped Meridian service holds the private signing material, normalizes only the current/hourly fields the viewer needs, and caches responses provisionally for 20–30 minutes. No Apple credential enters browser code, a shared payload, fixtures, logs, or Git.
+- The service is an explicit exception to the no-general-backend rule. It is stateless apart from bounded caching and may serve only validated places from one shared World, with a 64-entry maximum, coordinate validation and deduplication, request and response limits, and public abuse controls. It does not create accounts, editable storage, profiles, analytics, synchronization, or a continuing sender-recipient relationship.
+- Current, forecast, stale, out-of-range, loading, and unavailable states remain explicit. Weather failure never compromises time, daylight, Globe interaction, Return to Now, App Store acquisition, or the matching World download. The viewer never invents historical weather or extends a provider forecast beyond its honest window.
+- The web presentation carries one restrained but visible Apple Weather trademark and legal data-sources link. Before link creation, the native privacy preview explains that the World name, display names, cities, and coordinates leave the Mac and that opening the link may send those shared-place coordinates to Apple Weather through Meridian's service.
+- The already-running first Astra task is not interrupted or retroactively expanded. It completes the local no-backend viewer, deterministic weather fixtures, no-weather behavior, and provider seam. Live service work begins only as a bounded follow-up after primary review; this decision does not authorize credentials, deployment, domain purchase, acceptance, commit, push, M10.7 implementation, or M11.
+
 ## 2026-09-04 — Permit quarantined M10.7 visual research alongside M10.6
 
 - A separate projectless GPT-6 Astra task may run M10.7 Gate A visual research while M10.6 remains the current implementation milestone. It has read-only access to Meridian and owns only its external task workspace; it cannot alter the repository, Hooli, M10.6, or production resources.
-- Gate A produces three coherent visual families, each demonstrated through clear day, rainy twilight, and cloudy night. Lance selects one family before the task may generate the remaining 12 static scenes. Motion remains blocked until the complete static catalogue is accepted.
+- Gate A produces three coherent visual families, each demonstrated through clear day, rainy twilight, and cloudy night. Lance selected **C — Deep Vapour** and retained its refined three-state family lock as catalogue anchors. The task may generate the remaining 27 static scenes only after M10.6 is accepted and Lance separately authorizes Gate B. Motion remains blocked until the complete static catalogue is accepted.
 - Background plates are opaque, full-bleed, free of text and interface chrome, composition-safe around the accepted native foreground, and must not duplicate the accepted Sun or Moon overlays. Prompts, source generations, crops, provenance, transformations, dimensions, checksums, and file sizes remain preserved.
 - This parallel research exception does not begin M10.7 code or asset integration, change M10.6's priority, authorize a commit of imagery, or allow M10.7 acceptance before M10.6. The full quarantine and selection gates live in `docs/m10-7-visual-production-contract.md`.
+
+## 2026-09-04 — Expand the M10.7 static catalogue to 30 scenes
+
+- The earlier five-family, 15-scene plan is superseded. It compressed visibly different WeatherKit conditions too aggressively and did not explicitly handle `blowingDust`, `breezy`, `windy`, `hail`, or `frigid` in the existing five-case atmosphere mapping.
+- M10.7 now uses ten visual families—clear, partial cloud, overcast, low visibility, wind, rain, storm, snow, ice or wintry conditions, and extreme heat—each crossed with day, twilight, and night. The resulting 30 static scenes explicitly cover all 34 current WeatherKit conditions without requiring a separate background for every enum value.
+- Exact weather names, temperatures, and WeatherKit symbols remain native foreground information. The generated scene communicates the broader environmental character; it never relabels or replaces the provider's precise condition.
+- **C — Deep Vapour** remains the selected visual foundation. Its refined clear-day, rainy-twilight, and cloudy-night images are retained as the clear/day, rain/twilight, and overcast/night anchors, leaving 27 catalogue scenes to generate. Their proof-resolution files require faithful production-resolution preparation and native full-screen crop and contrast review rather than creative replacement.
+- This scope correction changes only the future M10.7 catalogue contract. It does not authorize Gate B, motion, Swift integration, repository asset insertion, M10.7 implementation, or work ahead of M10.6 acceptance.
+
+## 2026-09-04 — Pause M10.6 and authorize M10.7 Gate B static production
+
+- Lance paused the separate M10.6 Shared World viewer stream with its local candidate preserved for later continuation. Its product direction and ownership contract remain intact; no M10.6 acceptance, integration, deployment, or release claim follows from the pause.
+- Gate B may now proceed only inside the existing projectless M10.7 visual quarantine. This sequencing exception does not authorize Swift changes, repository asset insertion, Hooli work, motion, M11, commit, push, publication, or deployment.
+- Freeze and review all 27 remaining prompts before generation. Produce three solar-phase groups of nine: remaining day states against clear day, remaining twilight states against rainy twilight, and remaining night states against cloudy night. Stop after each group for primary-task quality review before beginning the next.
+- The three selected Deep Vapour anchors remain unchanged. Every new plate must match their realism, atmospheric depth, colour science, cinematic restraint, foreground-safe composition, and clean full-bleed no-UI contract while truthfully differentiating its assigned weather family.
+
+## 2026-09-04 — Integrate the complete M10.7 static catalogue and rotate featured places
+
+- Lance deferred faithful production-resolution upscaling and authorized the complete 30-scene proof-resolution Deep Vapour catalogue to be wired into native Living Clock now. Repository copies remain byte-identical to the accepted projectless catalogue sources; no regenerated or approximate replacements are used.
+- Scene selection is deterministic: the featured place's canonical solar phase is crossed with one of ten explicitly mapped WeatherKit families. All 34 currently supported condition codes are covered. Missing, unavailable, or unknown weather keeps M10.5's neutral phase composition rather than inventing a condition.
+- Living Clock starts from the active World's canonical home, advances through every saved place in stable order every 60 seconds, and uses a restrained 1.2-second dissolve. Every visible supporting place is a direct button; manual selection immediately makes it the feature and restarts its full interval.
+- Automatic advance pauses while the Living Clock is hidden, hovered, keyboard-focused, or exploring time. Reduce Motion changes scenes without an animated dissolve. Rotation never changes the canonical selected instant, persists a selection, or alters World order.
+- The full-bleed environmental plate replaces the old standalone celestial artwork and ornamental phase lines only while a known scene is active. The accepted Sun/Moon neutral compositions remain the honest weather-unavailable fallback.
+- This is a static native implementation checkpoint awaiting Lance's hands-on acceptance. It does not accept M10.7, authorize production-resolution asset replacement, begin Gate C video, resume or alter M10.6, begin M11, or authorize commit, push, publication, or deployment.
+
+## 2026-09-04 — Preserve Living Clock scene colour with type-level contrast
+
+- Every known environmental scene keeps the featured reading on one stable leading anchor. Solar phase no longer moves the hero between left, centre, and right; the older phase-specific placement remains only for the honest weather-unavailable fallback.
+- Broad gradient or opacity scrims are rejected because they flatten the clear-day colour and create a foggy lower rail. Day scenes instead use deep-ink type. Twilight and night use warm ivory with a restrained two-point glyph shadow. No canvas-level legibility layer is added.
+- Weather and solar words use the neutral foreground hierarchy while their small native symbols carry semantic colour. Hero and supporting weather readings use one temperature-first order: temperature, weather symbol, separator, then the exact condition or state description.
+- This refinement does not accept M10.7, change the 30 catalogue assets, authorize production-resolution upscaling or motion, resume M10.6, begin M11, or authorize commit, push, publication, or deployment.
+
+## 2026-09-04 — Separate icon colour by meaning and balance the Globe rail
+
+- WeatherKit symbols retain Apple's native multicolour layers. Real sunrise, sunset, daylight-lane, and celestial data retain Meridian's solar amber and lunar blue. Cyan remains the control and selection role.
+- Living Clock's small supporting-place day, twilight, and night glyphs are adaptive neutral status marks rather than solar-data graphics. They do not inherit the currently featured scene's accent/celestial pair; the active-place underline alone carries the scene accent.
+- The Globe marker expresses selection with the accent ring and real daylight state with a solar or lunar centre. Home identity in import and management surfaces uses accent rather than borrowing solar amber.
+- The main Globe's complete detail rail centres vertically beside Earth when it fits. Shorter windows retain a 30-point safe inset and scroll the natural-height hierarchy rather than clipping or compressing it.
+- This refinement does not accept M10.7, alter the globe renderer or 30 scene assets, authorize upscaling or motion, resume M10.6, begin M11, or authorize commit, push, publication, or deployment.
+
+## 2026-09-04 — Accept M10.7 at the static V1 boundary
+
+- Lance accepts the complete M10.7 native result: the 30-scene Deep Vapour catalogue, deterministic mapping of all supported WeatherKit conditions, honest neutral fallback, 60-second saved-place rotation, direct manual selection, pause behavior, restrained native dissolve, responsive composition, accessibility behavior, stable supporting-place rail, semantic icon colours, and vertically balanced Globe detail rail.
+- The current 1672×941 assets are accepted for V1 after native crop, contrast, performance, and Release-bundle verification. M11 will inspect them on final target displays and prepare faithful higher-resolution versions only if a visible improvement justifies the added bundle cost; this is not a mandatory redesign or automatic upscale.
+- Gate C video motion is omitted from V1. The static catalogue and native transitions provide sufficient life without video size, looping, or energy cost. Motion may be reconsidered after V1 only as a separate product decision.
+- M10.7 closes on 69 focused integration tests, 177 complete tests, a clean universal `x86_64 arm64` warnings-as-errors Release build, a 65 MB bundle, 0.0% settled CPU, approximately 120 MB RSS, three threads, zero Internet sockets, clean diffs, and byte-identical personal-Mac/Hooli changed files.
+- M10.6 remains paused with its isolated local candidate preserved and is the single next milestone to resume. M11 has not begun.

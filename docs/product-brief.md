@@ -41,7 +41,7 @@ The intended acquisition loop is deliberately simple:
 4. A prominent App Store invitation leads the teammate to Meridian for Mac.
 5. The teammate installs Meridian and imports the World as an independent local copy.
 
-This is not a collaboration suite. Version 1.0 shares an immutable, thoughtfully designed snapshot through a living web presentation, not a live workspace. The page may keep current time, local dates, daylight, and globe lighting moving in the browser, but the World definition does not change. Each imported World becomes the recipient’s own local copy.
+This is not a collaboration suite. Version 1.0 shares an immutable, thoughtfully designed snapshot through a living web presentation, not a live workspace. The page may keep current time, local dates, daylight, globe lighting, and place-level weather moving, but the World definition does not change. Each imported World becomes the recipient’s own local copy.
 
 ## Intended users
 
@@ -86,7 +86,7 @@ An interactive geographic view of the same saved places and selected instant. Th
 
 A detachable, resizable, full-screen-capable display intended to remain visible. This is the spiritual connection to Bauhaus Clock: very little interface, exceptional typography and motion, and a composition that evolves with time, daylight, and weather. One place is featured at a time; its local solar phase and weather shape the entire environment while the other places remain visible as smaller time-and-weather readings.
 
-The Living Clock advances calmly through the active World's places at a provisional 60-second interval, with understated manual previous/next navigation and position context. Changing the featured place changes the hero and environment, not the World's canonical selected instant. Automatic advance pauses during direct interaction or time exploration.
+The Living Clock advances calmly through the active World's places every 60 seconds. Each visible supporting place is a direct manual destination; selecting it changes the hero and environment immediately and restarts its full interval. Changing the featured place never changes the World's canonical selected instant or persisted order. Automatic advance pauses during direct interaction, keyboard focus, or time exploration.
 
 ### 5. Worlds
 
@@ -321,8 +321,10 @@ These screens show how Meridian can make the people and places in someone’s wo
 - Current time, local dates, offsets, relative-day labels, daylight, solar transitions, and globe lighting continue to calculate in the browser from the snapshot's IANA timezones, coordinates, and one selected instant.
 - The viewer is read-only. It has no Find Place, Edit Places, World management, Settings, persistence, or Living Clock controls.
 - The page always offers a prominent **Get Meridian for Mac** action and a clear route to download the `.meridianworld` snapshot for import after Meridian is installed.
-- Any weather shown is an explicitly time-stamped snapshot from the moment of sharing and may become stale. The browser must not contain a WeatherKit private key or imply that snapshot weather is live; time, daylight, and globe behaviour remain complete without it.
-- Sharing remains explicit. Before creating the link, Meridian shows exactly which World name, display names, cities, and optional weather snapshot will leave the Mac.
+- Weather is live, explicitly sourced place-level information obtained from Apple Weather through a narrowly scoped Meridian WeatherKit REST service. It is not stored in the World definition or downloadable document.
+- The browser never contains a WeatherKit private key, signing key, or reusable provider credential. Responses retain provider timestamps and expiration metadata, refresh conservatively, and distinguish current, forecast, stale, out-of-range, loading, and unavailable states.
+- One restrained viewer-level Apple Weather trademark and legal data-sources link satisfies attribution without repeating it in every row. Time, daylight, downloads, and Globe behaviour remain complete when weather is unavailable.
+- Sharing remains explicit. Before creating the link, Meridian shows exactly which World name, display names, cities, and coordinates will leave the Mac and explains that opening the page may send those shared-place coordinates to Apple Weather through Meridian's weather service.
 
 ### Shared time travel
 
@@ -433,7 +435,7 @@ These are useful ideas from existing products, not commitments.
 - Live team workspaces, shared editing, continuous synchronization, roles, permissions, administration, presence, status monitoring, or employee availability.
 - Slack OAuth, a Slack app, Slack-directory import, bot commands, or any other Slack API integration in version 1.0.
 - A hosted World builder or general-purpose editable web application.
-- User accounts, profiles, or a general application backend. A narrowly scoped immutable-snapshot host is allowed only if the shared-link transport requires it.
+- User accounts, profiles, or a general application backend. M10.6 permits only a narrowly scoped immutable-snapshot host if the shared-link transport requires it and a bounded cached WeatherKit REST service for live place-level weather.
 - Advertising or behavioural analytics.
 - iPhone, iPad, or Apple Watch applications at launch.
 - A conventional forecast dashboard with precipitation charts and ten-day forecasts.
@@ -476,7 +478,9 @@ This is a product constraint, not a complete technical design.
 - Maintain one selected instant in the browser so Places, daylight lanes, local dates, and Globe lighting remain synchronized during time travel.
 - Reproduce the accepted visual system and interaction intent with appropriate web technology; do not attempt to run SwiftUI or ship the Metal renderer to the browser.
 - Keep shared Worlds immutable and read-only. The viewer provides no account, editing, synchronization, presence, administration, analytics, or continuing sender-recipient relationship.
-- Never ship Apple WeatherKit credentials to the browser. Weather is either an explicitly time-stamped snapshot included in the share envelope or gracefully unavailable until a separately reviewed service exists.
+- Fetch live place-level weather from Apple Weather through a separately deployed, narrowly scoped WeatherKit REST service. Never ship Apple credentials to the browser or store weather in the World definition.
+- Keep the service stateless apart from bounded response caching. Accept only the minimum validated coordinates and presentation preferences needed for one shared World; enforce entry, request, response, rate, and abuse limits; and return only Meridian's current/hourly weather fields with provider timestamps and expiration metadata.
+- Preserve complete time, daylight, Globe, and download behavior when weather is loading, stale, outside the available forecast, or unavailable. Do not invent historical weather or precision beyond the provider window.
 
 ### Rendering and motion
 
@@ -503,7 +507,8 @@ This is a product constraint, not a complete technical design.
 ### Living Clock scene system
 
 - Keep the operational Places, compact-panel, and Globe backgrounds stable. Weather-reactive environmental treatment belongs only to Living Clock.
-- Classify the featured place into five bounded visual weather families—clear, cloud or low visibility, rain, storm, and snow—and combine them with day, twilight, and night for a 15-state scene catalogue. Every WeatherKit condition must map deterministically to one family or to a neutral solar-phase fallback.
+- Classify the featured place into ten bounded visual weather families—clear, partial cloud, overcast, low visibility, wind, rain, storm, snow, ice or wintry conditions, and extreme heat—and combine them with day, twilight, and night for a 30-state scene catalogue. Map all 34 WeatherKit conditions explicitly to one family or, only for unknown future values and unavailable weather, to a neutral solar-phase fallback.
+- Preserve the selected **C — Deep Vapour** clear-day, rainy-twilight, and cloudy-night proofs as the visual anchors for clear/day, rain/twilight, and overcast/night. Extend their shared cinematic language across the remaining 27 scenes; do not regenerate the anchors merely to begin the larger catalogue. The complete 1672×941 catalogue is accepted for V1 after native crop, contrast, performance, and bundle verification. During M11, inspect it on final target displays and prepare faithful higher-resolution versions only if the visible improvement justifies the added bundle cost.
 - Begin with approved full-bleed static scenes. Full-window background masters are opaque; transparency is reserved for independently composited atmospheric or celestial overlays.
 - Treat local looping video as an optional refinement, not a prerequisite. Prove clear day, rainy twilight, and cloudy night first; keep the approved still as each video's poster, loading, failure, and Reduce Motion presentation.
 - Keep generated scene assets free of text and interaction. Render all times, weather, place names, controls, and accessibility semantics as native interface content above them.
@@ -516,10 +521,10 @@ This is a product constraint, not a complete technical design.
 ### Local data and privacy
 
 - Persist Worlds, saved places, and preferences locally using a small Codable store and `AppStorage`; a database is unnecessary for 1.0.
-- The native app requires no account or general application backend. The shared viewer should prefer client-readable or static delivery; if link-preview or payload limits require hosting, it must be a narrowly scoped immutable-snapshot service rather than a user-data platform.
+- The native app requires no account or general application backend. The shared viewer should prefer client-readable or static World delivery; if link-preview or payload limits require hosting, it must be a narrowly scoped immutable-snapshot service rather than a user-data platform. Its approved live-weather exception is one bounded cached WeatherKit REST service, not a general Meridian API.
 - Do not require precise location. The user can choose a home city manually; optional location permission may be offered only as a convenience.
 - Native-app network access should be limited to WeatherKit, any Apple-provided location lookup needed for explicit city search, and the explicit creation or opening of a shared World link.
-- Sharing is always an explicit user action. The preview must show exactly which World name, display names, cities, and optional weather snapshot will leave the Mac.
+- Sharing is always an explicit user action. The preview must show exactly which World name, display names, cities, and coordinates will leave the Mac and disclose that the recipient's page may request Apple Weather for those shared coordinates through Meridian's service.
 
 ### Distribution
 
@@ -548,7 +553,7 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 - The Living Clock is beautiful enough to serve as the product’s primary marketing demonstration.
 - A new user understands that Meridian is about the people and places they care about, not merely timezone conversion.
 - A shared World link opens reliably in current desktop browsers, represents the intended immutable World, and remains understandable at ordinary laptop sizes.
-- Its Places and Globe views share one selected instant, remain useful without live weather, and expose no editing or persistence affordances.
+- Its Places and Globe views share one selected instant, present current/hourly Apple Weather honestly when available, remain useful without weather, and expose no editing or persistence affordances.
 - The App Store invitation is prominent without obscuring the World, and the downloadable snapshot imports faithfully on a clean Meridian installation.
 - An exported World imports faithfully on a clean installation without an account, hidden network dependency, or silent overwrite.
 
@@ -565,8 +570,7 @@ The default-surface and first-run home-city decisions are resolved in the decisi
 7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
 8. What is the final product name and icon concept?
 9. Should shared World links use a client-readable URL payload or a narrowly scoped immutable hosted snapshot, and what expiry or revocation promise should users see?
-10. Should version 1.0 include a time-stamped weather snapshot in shared links, or let the web presentation remain purely time, daylight, and geography?
-11. After the three-state motion proof, do locally bundled loops materially improve Living Clock enough to justify their download size and energy cost, or should version 1.0 ship the complete static scene system with restrained native transitions?
+10. After version 1.0, is there evidence that locally bundled loops materially improve Living Clock enough to justify their download size and energy cost? Version 1.0 ships the complete static scene system with restrained native transitions.
 
 ## Reference sources
 

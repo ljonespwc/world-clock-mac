@@ -255,7 +255,7 @@ struct WorldImportView: View {
     HStack(spacing: 14) {
       Image(systemName: entry.isHome ? "house.fill" : "mappin")
         .font(.system(size: entry.isHome ? 15 : 16, weight: .medium))
-        .foregroundStyle(entry.isHome ? MeridianVisualStyle.solar : MeridianVisualStyle.accent)
+        .foregroundStyle(MeridianVisualStyle.accent)
         .frame(width: 36)
         .accessibilityHidden(true)
 

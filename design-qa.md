@@ -424,3 +424,60 @@ The status item now uses a filled, semibold, 17-point Americas globe with Meridi
 The final pass did not redesign native alerts for their own sake. Loading, empty, unavailable, retry, Undo, confirmation, share-picker, sheet, activation, and transition states use the accepted deep-ink hierarchy where Meridian owns the surface and remain recognizably native where macOS owns the interaction. The time/daylight system was rechecked across live and explored moments, dawn/day/dusk/night, polar/unavailable solar results, forecast selection, 12/24-hour formatting, keyboard increments, and Return to Now. The cross-state suite passed 126 tests with zero failures. The recurring AppKit layout warning emitted when XCTest creates the SwiftUI test host predates this pass and is not emitted as a Swift compiler warning or Release-build warning.
 
 The M10.5-only automatic review launcher and its forced standard-window geometry are removed. The complete suite passes 166 tests with zero failures, followed by a clean universal `x86_64 arm64` warnings-as-errors Release build. The installed product is byte-identical to that build and its visible compact panel settles at 0.0% CPU, about 119 MiB RSS, five threads, and zero Internet sockets. Current native evidence and logs are under `.build/review/m10-5/final-pass/`.
+
+---
+
+# M10.7 Living Clock static-scene integration
+
+## Matched visual comparison
+
+The accepted Deep Vapour rainy-twilight and cloudy-night panorama crops were inspected in the same comparison pass as their native Hooli renderings. The native aspect-fill treatment preserves the authored cloud structure and foreground-safe regions while adapting from the 2560×1080 catalogue crop to the installed window's wider usable aspect.
+
+The first implementation pass failed this comparison because M10.5's separate engraved Sun/Moon and ornamental phase lines were still rendered over the new environmental plates. Those duplicates created oversized circular forms that did not exist in the accepted sources. The compositing rule now suppresses legacy celestial and ornamental overlays whenever a known 30-state scene is active, while retaining the entire neutral phase treatment for unavailable or unknown weather.
+
+Corrected representative captures cover clear day, day storm, day low visibility, rainy twilight, cloudy night, and night ice/wintry states. Day keeps dark foreground type over the luminous plates; twilight and night retain the accepted warm light hierarchy. No scene contains generated text, controls, logos, labels, or interface chrome. The supporting-place rail remains readable and directly interactive without adding a second navigation surface.
+
+## Interaction and responsive disposition
+
+- The feature begins at the canonical Home and follows saved order at a 60-second cadence.
+- A 1.2-second opacity dissolve changes the complete environment and foreground together; Reduce Motion removes the animation.
+- Every visible supporting reading is a direct place button. Native testing confirmed an immediate Vancouver-to-Tokyo selection and an automatic Vancouver-to-London advance.
+- Hover, keyboard focus, hidden-window state, and time exploration pause automatic advance.
+- The existing compact, landscape, panorama, and accessibility compositions remain responsible for foreground reflow; the plate uses aspect-fill and clipping rather than scaling one fixed canvas.
+- Unknown or unavailable weather uses the neutral phase scene, so the interface never communicates a false environmental condition.
+
+## Remaining acceptance boundary
+
+The integrated files are the approved proof-resolution sources. Lance's compact, landscape, maximum-window, dense-World, and accessibility hands-on review remains open, as does faithful production-resolution preparation. Gate C motion has not begun.
+
+final result: passed
+
+---
+
+# M10.7 Living Clock scene typography and legibility
+
+## Sources and normalized comparison
+
+The visual source is the accepted 1672×941 Deep Vapour scene catalogue together with the accepted M10.5 Living Clock foreground hierarchy. Native evidence was captured through windowed Hooli Screen Sharing at 1776×768; the scene/native comparisons normalize both sides to the same 883×337 content crop. The final comparisons are `.build/review/m10-7/legibility/18-day-clear-source-native.png`, `19-day-storm-source-native.png`, and `20-twilight-rain-source-native.png`. The old installed Release and final night treatment are paired in `17-night-before-after.png`. Temperature-first clear-day and exact-Release proofs are `21-day-clear-temperature-first.jpeg` and `22-exact-release-temperature-first.jpeg`; exact-Release responsive proofs are `23-exact-release-resized.jpeg` and `24-exact-release-compact.jpeg`.
+
+## Findings and corrections
+
+- The first refinement used broad feathered dark washes behind the hero and supporting rail. Clear day became visibly gray and foggy, so this was a P2 mismatch with the luminous source and the layer was removed completely.
+- An intermediate storm-day proof used light type. The lower supporting readings lost contrast against the bright cloud base, so this was a P2 legibility issue. Every day family now uses deep-ink foreground type; twilight and night use warm ivory with only a two-point glyph shadow.
+- Environmental scenes keep one stable leading hero instead of moving it by solar phase. The time, identity, weather, and solar lines read as one intentional group without competing with the background.
+- Hero and supporting weather readings now lead with temperature, keep the WeatherKit symbol beside it, add a quiet separator, and end with the exact condition or state. The ordering is identical at both hierarchy levels.
+- Weather and solar wording remains neutral. Colour is confined to the small semantic symbols, preventing orange body copy from fighting bright skies.
+- The source plates are unchanged and remain full-bleed. No opacity veil, panel, pill, backdrop, divider, or generated UI is present.
+- Native panorama checks for clear day, storm day, rainy twilight, and cloudy night show no clipping, overlap, unreadable text, or displaced hero. Exact-Release largest, resized, and compact checks preserve the temperature-first ordering and stable leading anchor. The responsive layout remains owned by the existing compact, landscape, panorama, and accessibility decisions.
+
+No P0, P1, or P2 visual issues remain in the scoped text-treatment pass.
+
+final result: passed
+
+---
+
+# M10.7 icon roles and Globe rail balance
+
+Living Clock's supporting-place phase glyphs now use the scene's neutral secondary foreground instead of inheriting a featured-scene accent/celestial pair. WeatherKit symbols remain native multicolour, real solar data retains amber/cool-blue semantics, and selection is expressed by the existing scene-accent underline. The corresponding Globe marker uses an accent selection ring around a solar/lunar daylight dot; World Import uses accent for Home identity instead of borrowing solar amber.
+
+The Globe detail hierarchy is vertically centred beside Earth whenever its natural content height fits the rail. A compact window retains the 30-point safe inset and scrollable overflow. Windowed Hooli inspection covered the large balanced composition and the constrained fallback; neither treatment changes the globe renderer, atmosphere, detail hierarchy, or information content.

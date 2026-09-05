@@ -1,0 +1,23 @@
+{
+  "basecolor": {
+    "packed_sha256": "dfd76c0cf2206e70b685865cd0c9696b24ae72a6d467077dd462316eeff6f543",
+    "matches_expected": true,
+    "source_version": 2
+  },
+  "normal": {
+    "packed_sha256": "5d3b50b2433806d0e44bac6e6486b52d96506926203c5dbe96ed07cde47d699a",
+    "matches_expected": true,
+    "source_version": 2
+  },
+  "roughness": {
+    "packed_sha256": "cdf18436dd773e2d3f749237551699939eb5091c5a7f9b1c34e94af7daca4b7e",
+    "matches_expected": true,
+    "source_version": 2
+  },
+  "night-emission": {
+    "packed_sha256": "4d992c2a2d092cbcfb9f2f7d685221e56387f82d25550435b5855d2569f5fd40",
+    "matches_expected": true,
+    "source_version": 3
+  },
+  "review_instant": "2026-09-05T18:00:00Z"
+}

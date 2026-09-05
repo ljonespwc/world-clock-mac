@@ -1,0 +1,53 @@
+{
+  "dimensions": [
+    4096,
+    2048
+  ],
+  "projection": "equirectangular; north top; Greenwich centre; dateline seam",
+  "surface": "Original unlit enamel pigment maps; no satellite photographs or directional hillshade",
+  "elevation": "GMT SRTM15+ v2.7 03m, 15.7 km filter fullwidth; source scale 0.5 m",
+  "climate": "Beck et al. 2023, historical 1991-2020, 0.1 degree; CC0; palette constraint only",
+  "ice": "Natural Earth glaciated areas plus altitude-based authored pearl treatment",
+  "height_scale": 0.027,
+  "color_space": {
+    "basecolor": "sRGB",
+    "night-emission": "sRGB",
+    "normal": "Non-Color",
+    "height": "Non-Color",
+    "roughness": "Non-Color"
+  },
+  "maps": {
+    "night-emission-2k.webp": {
+      "bytes": 29846,
+      "sha256": "7af83dc0d77acfc850e55a7d2be446af866d72b9a8ebd760aac167d5cb749c55"
+    },
+    "night-emission-4k.png": {
+      "bytes": 212795,
+      "sha256": "f97fed9c11de5511650664d97d699fb91a626e4dfc29b9f6609da0043e9a2aba"
+    },
+    "basecolor-2k.webp": {
+      "bytes": 154618,
+      "sha256": "9805ac8735b81b96b4b1c86dcf687f033c0f1741c7b3bbe64adf3207e49f089d"
+    },
+    "land-mask-4k.png": {
+      "bytes": 462495,
+      "sha256": "dcc529676adfc123292863b64abbc919ff9cdf33a51875f6bd0a77bb455dda0d"
+    },
+    "normal-4k.png": {
+      "bytes": 5513948,
+      "sha256": "5d3b50b2433806d0e44bac6e6486b52d96506926203c5dbe96ed07cde47d699a"
+    },
+    "roughness-4k.png": {
+      "bytes": 705695,
+      "sha256": "cdf18436dd773e2d3f749237551699939eb5091c5a7f9b1c34e94af7daca4b7e"
+    },
+    "height-4k.png": {
+      "bytes": 4490530,
+      "sha256": "6659a8ad17be1912a23d2b0358d0a2a46a3a30594560560efcb48caa705a40e1"
+    },
+    "basecolor-4k.png": {
+      "bytes": 3922126,
+      "sha256": "dfd76c0cf2206e70b685865cd0c9696b24ae72a6d467077dd462316eeff6f543"
+    }
+  }
+}

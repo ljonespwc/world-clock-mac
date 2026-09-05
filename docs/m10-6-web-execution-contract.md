@@ -1,6 +1,6 @@
 # M10.6 web execution contract
 
-**Status:** Paused by Lance on September 4, 2026 with the isolated local candidate preserved. Live web weather remains the approved direction for later continuation, but no further M10.6 implementation, integration, deployment, acceptance, or release work is currently authorized.
+**Status:** Resumed by Lance on September 5, 2026 from the preserved isolated candidate. The local viewer and live WeatherKit path are under review. The short opaque-link and immutable hosted-snapshot architecture is approved for the later native-to-public integration steps; deployment, acceptance, and release remain separately gated.
 
 **Accepted native baseline:** `7ba3b1dbd30ece0289dc0b851cd466aae50ce4df` — Complete M10.5 visual identity refinement.
 
@@ -144,17 +144,22 @@ Keep deterministic, review-only fixtures inside the web directory for at least:
 
 Fixtures and review modes must never masquerade as production data or enter the native Release product.
 
-## Transport investigation
+## Approved transport and later integration sequence
 
-Local website implementation does not authorize deployment. Astra must separately compare the smallest credible version 1.0 transports:
+The release direction is one short ordinary HTTPS link containing a high-entropy, non-enumerable snapshot identifier. The complete World is not embedded in the public URL. A narrowly scoped Meridian service stores the one validated immutable snapshot addressed by that identifier. This decision supersedes the earlier preference for a client-readable fragment, whose realistic and maximum lengths, generic unfurl, and inability to authorize live weather cleanly make it the wrong release transport.
 
-- client-readable link payload;
-- immutable hosted snapshot addressed by a short opaque identifier;
-- any simpler evidence-backed alternative that preserves the product boundary.
+The service is not a general Meridian backend. Its bounded responsibilities are to:
 
-Compare realistic and maximum payload size, ordinary browser URL handling, social link-preview behavior, privacy exposure, expiry/revocation expectations, abuse surface, operating cost, caching, rollback, and solo-developer maintainability. Do not create a cloud service, account, domain, database, deployment, or public URL. Clearly separate local evidence from checks that require a future public endpoint.
+- accept one versioned World snapshot from the native app after the app presents the exact privacy preview;
+- validate the same file-size, entry-count, identifier, string, timezone, coordinate, ordering, Home, and preference constraints used by native and web decoders before storing anything;
+- create and resolve an opaque bearer identifier without accounts, profiles, editing, synchronization, presence, analytics, or enumeration;
+- return the exact frozen snapshot used by the viewer and `.meridianworld` download;
+- expose safe World-specific link-preview metadata without invoking WeatherKit for crawlers;
+- authorize live-weather access by resolving the snapshot server-side and deriving its permitted coordinates, never by trusting arbitrary browser-supplied coordinates.
 
-The transport recommendation must also explain how a public weather request is limited to a validated shared World rather than becoming an open proxy. It should compare the consequences of client-readable versus hosted snapshots for authorization, cache reuse, coordinate privacy, revocation, and link-preview rendering.
+An existing link never follows later edits on the sender's Mac. Sharing a revised World creates a new immutable snapshot and a new link. Anyone holding a valid link can view its shared contents, so the native privacy preview must remain explicit and the public implementation must define retention, expiry, revocation, deletion limitations, abuse controls, minimal logs, cost ceilings, cache behavior, failure states, and rollback before deployment.
+
+Local implementation and this architecture decision do not authorize a cloud provider, domain purchase, public endpoint, deployment, or release. The primary task retains those gates and the complete native create-link, share-sheet, download, and import-loop verification.
 
 ## Verification and evidence
 

@@ -1,0 +1,79 @@
+[
+  {
+    "name": "02-africa-day-detail",
+    "camera_lon": 16,
+    "camera_lat": 18,
+    "instant": "2026-09-05T12:00:00Z",
+    "native_sun_direction": [
+      -0.005677444792211282,
+      0.11663266947750281,
+      0.9931588931440845
+    ]
+  },
+  {
+    "name": "03-africa-later",
+    "camera_lon": 16,
+    "camera_lat": 18,
+    "instant": "2026-09-05T18:00:00Z",
+    "native_sun_direction": [
+      -0.9933444222342157,
+      0.11502323006248476,
+      -0.006042794234857136
+    ]
+  },
+  {
+    "name": "04-americas",
+    "camera_lon": -90,
+    "camera_lat": 18,
+    "instant": "2026-09-05T19:00:00Z",
+    "native_sun_direction": [
+      -0.9579468850094566,
+      0.11475476999042614,
+      -0.2630002058271503
+    ]
+  },
+  {
+    "name": "05-asia-pacific",
+    "camera_lon": 125,
+    "camera_lat": 12,
+    "instant": "2026-09-05T04:00:00Z",
+    "native_sun_direction": [
+      0.8624792556647392,
+      0.1187750303391071,
+      -0.49195734135790836
+    ]
+  },
+  {
+    "name": "06-dateline",
+    "camera_lon": 180,
+    "camera_lat": 0,
+    "instant": "2026-09-05T01:00:00Z",
+    "native_sun_direction": [
+      0.2617985723012735,
+      0.11957735533779468,
+      -0.9576861509030157
+    ]
+  },
+  {
+    "name": "07-north-pole",
+    "camera_lon": 0,
+    "camera_lat": 88,
+    "instant": "2026-09-05T12:00:00Z",
+    "native_sun_direction": [
+      -0.005677444792211282,
+      0.11663266947750281,
+      0.9931588931440845
+    ]
+  },
+  {
+    "name": "08-south-pole",
+    "camera_lon": 0,
+    "camera_lat": -88,
+    "instant": "2026-09-05T12:00:00Z",
+    "native_sun_direction": [
+      -0.005677444792211282,
+      0.11663266947750281,
+      0.9931588931440845
+    ]
+  }
+]

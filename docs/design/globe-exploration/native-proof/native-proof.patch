@@ -1,0 +1,233 @@
+diff --git a/WorldClock.xcodeproj/project.pbxproj b/WorldClock.xcodeproj/project.pbxproj
+index aba3656..cddcb5c 100644
+--- a/WorldClock.xcodeproj/project.pbxproj
++++ b/WorldClock.xcodeproj/project.pbxproj
+@@ -77,6 +77,7 @@
+ 		A10000000000000000000076 /* LivingClockScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000076 /* LivingClockScenes.swift */; };
+ 		A10000000000000000000077 /* LivingClockScenes in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000077 /* LivingClockScenes */; };
+ 		A10000000000000000000078 /* LivingClockSceneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000078 /* LivingClockSceneTests.swift */; };
++		A10000000000000000000079 /* EnamelGlobe in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000079; };
+ /* End PBXBuildFile section */
+
+ /* Begin PBXContainerItemProxy section */
+@@ -164,6 +165,7 @@
+ 		B10000000000000000000076 /* LivingClockScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivingClockScenes.swift; sourceTree = "<group>"; };
+ 		B10000000000000000000077 /* LivingClockScenes */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/LivingClockScenes; sourceTree = "<group>"; };
+ 		B10000000000000000000078 /* LivingClockSceneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivingClockSceneTests.swift; sourceTree = "<group>"; };
++		B10000000000000000000079 /* EnamelGlobe */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/EnamelGlobe; sourceTree = "<group>"; };
+ /* End PBXFileReference section */
+
+ /* Begin PBXFrameworksBuildPhase section */
+@@ -179,7 +181,7 @@
+ 		};
+ 		F10000000000000000000002 /* WorldClock */ = {
+ 			isa = PBXGroup;
+-			children = (B10000000000000000000001, B10000000000000000000044, B10000000000000000000068, B10000000000000000000046, B10000000000000000000047, B10000000000000000000048, B10000000000000000000049, B10000000000000000000052, B10000000000000000000053, B10000000000000000000054, B10000000000000000000058, B10000000000000000000076, B10000000000000000000055, B10000000000000000000056, B10000000000000000000010, B10000000000000000000011, B10000000000000000000012, B10000000000000000000062, B10000000000000000000063, B10000000000000000000064, B10000000000000000000065, B10000000000000000000066, B10000000000000000000038, B10000000000000000000039, B10000000000000000000040, B10000000000000000000041, B10000000000000000000042, B10000000000000000000045, B10000000000000000000021, B10000000000000000000022, B10000000000000000000013, B10000000000000000000074, B10000000000000000000073, B10000000000000000000026, B10000000000000000000027, B10000000000000000000069, B10000000000000000000035, B10000000000000000000036, B10000000000000000000023, B10000000000000000000024, B10000000000000000000025, B10000000000000000000014, B10000000000000000000017, B10000000000000000000019, B10000000000000000000029, B10000000000000000000051, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, B10000000000000000000030, B10000000000000000000031, B10000000000000000000059, B10000000000000000000061, B10000000000000000000070, B10000000000000000000071, B10000000000000000000072, B10000000000000000000077, );
++			children = (B10000000000000000000001, B10000000000000000000044, B10000000000000000000068, B10000000000000000000046, B10000000000000000000047, B10000000000000000000048, B10000000000000000000049, B10000000000000000000052, B10000000000000000000053, B10000000000000000000054, B10000000000000000000058, B10000000000000000000076, B10000000000000000000055, B10000000000000000000056, B10000000000000000000010, B10000000000000000000011, B10000000000000000000012, B10000000000000000000062, B10000000000000000000063, B10000000000000000000064, B10000000000000000000065, B10000000000000000000066, B10000000000000000000038, B10000000000000000000039, B10000000000000000000040, B10000000000000000000041, B10000000000000000000042, B10000000000000000000045, B10000000000000000000021, B10000000000000000000022, B10000000000000000000013, B10000000000000000000074, B10000000000000000000073, B10000000000000000000026, B10000000000000000000027, B10000000000000000000069, B10000000000000000000035, B10000000000000000000036, B10000000000000000000023, B10000000000000000000024, B10000000000000000000025, B10000000000000000000014, B10000000000000000000017, B10000000000000000000019, B10000000000000000000029, B10000000000000000000051, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, B10000000000000000000030, B10000000000000000000031, B10000000000000000000059, B10000000000000000000061, B10000000000000000000070, B10000000000000000000071, B10000000000000000000072, B10000000000000000000077, B10000000000000000000079, );
+ 			path = WorldClock;
+ 			sourceTree = "<group>";
+ 		};
+@@ -240,7 +242,7 @@
+ /* End PBXProject section */
+
+ /* Begin PBXResourcesBuildPhase section */
+-		E10000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000029 /* earth-day-4k.jpg in Resources */, A10000000000000000000030 /* earth-night-4k.jpg in Resources */, A10000000000000000000059 /* ambient-sun-cinematic.png in Resources */, A10000000000000000000061 /* ambient-moon-cinematic.png in Resources */, A10000000000000000000070 /* expanded-places-earth.png in Resources */, A10000000000000000000071 /* Rajdhani-Light.ttf in Resources */, A10000000000000000000072 /* Rajdhani-OFL.txt in Resources */, A10000000000000000000077 /* LivingClockScenes in Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
++		E10000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000029 /* earth-day-4k.jpg in Resources */, A10000000000000000000030 /* earth-night-4k.jpg in Resources */, A10000000000000000000059 /* ambient-sun-cinematic.png in Resources */, A10000000000000000000061 /* ambient-moon-cinematic.png in Resources */, A10000000000000000000070 /* expanded-places-earth.png in Resources */, A10000000000000000000071 /* Rajdhani-Light.ttf in Resources */, A10000000000000000000072 /* Rajdhani-OFL.txt in Resources */, A10000000000000000000077 /* LivingClockScenes in Resources */, A10000000000000000000079 /* EnamelGlobe in Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
+ /* End PBXResourcesBuildPhase section */
+
+ /* Begin PBXSourcesBuildPhase section */
+diff --git a/WorldClock/GlobeShaders.metal b/WorldClock/GlobeShaders.metal
+index 516d75e..ff1a308 100644
+--- a/WorldClock/GlobeShaders.metal
++++ b/WorldClock/GlobeShaders.metal
+@@ -84,3 +84,76 @@ fragment float4 globeFragment(
+     color = pow(max(color, 0.0), float3(0.92));
+     return float4(color, 1.0);
+ }
++
++// Satin enamel material candidate; original fragment above is the frozen comparison.
++fragment float4 enamelGlobeFragment(
++    VertexOut in [[stage_in]],
++    constant GlobeUniforms &uniforms [[buffer(0)]],
++    texture2d<float> dayTexture [[texture(0)]],
++    texture2d<float> nightTexture [[texture(1)]],
++    texture2d<float> normalTexture [[texture(2)]],
++    texture2d<float> roughnessTexture [[texture(3)]],
++    sampler globeSampler [[sampler(0)]]) {
++    float2 pixel = in.uv * uniforms.viewportSize;
++    float2 centered = (pixel - 0.5 * uniforms.viewportSize) / uniforms.viewportSize.y;
++    float tangent = tan(M_PI_F / 6.2);
++    float3 rayOrigin = float3(0.0, 0.0, uniforms.cameraDistance);
++    float3 rayDirection = normalize(float3(centered.x * 2.0 * tangent, centered.y * 2.0 * tangent, -1.0));
++
++    float b = dot(rayOrigin, rayDirection);
++    float c = dot(rayOrigin, rayOrigin) - 1.0;
++    float discriminant = b * b - c;
++
++    if (discriminant < 0.0) {
++        float aura = smoothstep(-0.11, 0.0, discriminant) * 0.08;
++        return float4(uniforms.backgroundColor + aura * float3(0.35, 0.65, 0.82), 1.0);
++    }
++
++    float distance = -b - sqrt(discriminant);
++    float3 viewNormal = normalize(rayOrigin + distance * rayDirection);
++    float3 localNormal = normalize(rotateToLocal(viewNormal, uniforms.yaw, uniforms.pitch));
++
++    float longitude = atan2(localNormal.x, localNormal.z);
++    float latitude = asin(clamp(localNormal.y, -1.0, 1.0));
++    float2 mapUV = float2(longitude / (2.0 * M_PI_F) + 0.5, 0.5 - latitude / M_PI_F);
++    float3 earth = dayTexture.sample(globeSampler, mapUV).rgb;
++    float3 lights = nightTexture.sample(globeSampler, mapUV).rgb;
++
++    // Maps use an east/north/outward tangent basis. Their green channel points
++    // north even though the sampled image's V coordinate increases southward.
++    float3 east = float3(cos(longitude), 0.0, -sin(longitude));
++    float3 north = cross(localNormal, east);
++    float3 tangentNormal = normalTexture.sample(globeSampler, mapUV).xyz * 2.0 - 1.0;
++    float3 normal = normalize(east * tangentNormal.x + north * tangentNormal.y
++        + localNormal * tangentNormal.z);
++    float roughness = clamp(roughnessTexture.sample(globeSampler, mapUV).r, 0.32, 0.65);
++    float3 sun = normalize(uniforms.sunDirection);
++    float3 view = normalize(rotateToLocal(-rayDirection, uniforms.yaw, uniforms.pitch));
++
++    // The geometric normal controls time/daylight. Relief never moves the
++    // terminator or creates bright settlements on the daylight side.
++    float daylight = dot(localNormal, sun);
++    float dayBlend = smoothstep(-0.08, 0.10, daylight);
++    float diffuse = max(dot(normal, sun), 0.0);
++    float3 halfway = normalize(sun + view + float3(0.0, 0.000001, 0.0));
++    float ndh = max(dot(normal, halfway), 0.0);
++    float vdh = max(dot(view, halfway), 0.0);
++
++    // Broad dielectric sheen: roughness varies across the enamel pigments;
++    // the subtle topcoat remains smooth over the fine terrain underneath.
++    float exponent = max(2.0 / pow(roughness, 4.0) - 2.0, 2.0);
++    float fresnel = 0.035 + 0.965 * pow(1.0 - vdh, 5.0);
++    float specular = pow(ndh, exponent) * (exponent + 2.0) / 8.0
++        * fresnel * diffuse;
++    float coat = pow(max(dot(localNormal, halfway), 0.0), 48.0)
++        * 0.10 * max(daylight, 0.0);
++    float3 dayColor = earth * (0.045 + 1.05 * diffuse)
++        + float3(1.0, 0.96, 0.88) * (specular * 0.45 + coat);
++    float3 nightColor = earth * 0.012 + lights * 1.7;
++    float3 color = mix(nightColor, dayColor, dayBlend);
++
++    float rim = pow(1.0 - max(dot(viewNormal, -rayDirection), 0.0), 3.2);
++    color += rim * mix(float3(0.10, 0.25, 0.38), float3(0.35, 0.68, 0.84), dayBlend) * 0.72;
++    color = pow(max(color, 0.0), float3(0.92));
++    return float4(color, 1.0);
++}
+diff --git a/WorldClock/MetalGlobeView.swift b/WorldClock/MetalGlobeView.swift
+index 4506263..811b653 100644
+--- a/WorldClock/MetalGlobeView.swift
++++ b/WorldClock/MetalGlobeView.swift
+@@ -189,6 +189,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
+   private let pipelineState: MTLRenderPipelineState
+   private let dayTexture: MTLTexture
+   private let nightTexture: MTLTexture
++  private let normalTexture: MTLTexture?
++  private let roughnessTexture: MTLTexture?
+   private let samplerState: MTLSamplerState
+
+   var rotation = GlobeRotation()
+@@ -200,11 +202,13 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
+     sampleCount: Int,
+     bundle: Bundle
+   ) {
++    // Isolated authoring proof only: launch with -MeridianOriginalGlobe for comparison.
++    let original = ProcessInfo.processInfo.arguments.contains("-MeridianOriginalGlobe")
+     guard
+       let commandQueue = device.makeCommandQueue(),
+       let library = device.makeDefaultLibrary(),
+       let vertex = library.makeFunction(name: "globeVertex"),
+-      let fragment = library.makeFunction(name: "globeFragment")
++      let fragment = library.makeFunction(name: original ? "globeFragment" : "enamelGlobeFragment")
+     else {
+       preconditionFailure("Metal is required for Meridian globe rendering")
+     }
+@@ -216,14 +220,34 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
+       .generateMipmaps: true,
+     ]
+     guard
+-      let dayURL = bundle.url(forResource: "earth-day-4k", withExtension: "jpg"),
+-      let nightURL = bundle.url(forResource: "earth-night-4k", withExtension: "jpg"),
++      let dayURL = original
++        ? bundle.url(forResource: "earth-day-4k", withExtension: "jpg")
++        : bundle.url(forResource: "basecolor-4k", withExtension: "png", subdirectory: "EnamelGlobe"),
++      let nightURL = original
++        ? bundle.url(forResource: "earth-night-4k", withExtension: "jpg")
++        : bundle.url(forResource: "night-emission-4k", withExtension: "png", subdirectory: "EnamelGlobe"),
+       let dayTexture = try? textureLoader.newTexture(URL: dayURL, options: textureOptions),
+       let nightTexture = try? textureLoader.newTexture(URL: nightURL, options: textureOptions)
+     else {
+       preconditionFailure("The bundled Meridian globe textures are required")
+     }
+
++    if original {
++      normalTexture = nil
++      roughnessTexture = nil
++    } else {
++      var dataOptions = textureOptions
++      dataOptions[.SRGB] = false
++      guard
++        let normalURL = bundle.url(forResource: "normal-4k", withExtension: "png", subdirectory: "EnamelGlobe"),
++        let roughnessURL = bundle.url(forResource: "roughness-4k", withExtension: "png", subdirectory: "EnamelGlobe"),
++        let normal = try? textureLoader.newTexture(URL: normalURL, options: dataOptions),
++        let roughness = try? textureLoader.newTexture(URL: roughnessURL, options: dataOptions)
++      else { preconditionFailure("The enamel proof requires normal and roughness maps") }
++      normalTexture = normal
++      roughnessTexture = roughness
++    }
++
+     let samplerDescriptor = MTLSamplerDescriptor()
+     samplerDescriptor.minFilter = .linear
+     samplerDescriptor.magFilter = .linear
+@@ -284,6 +308,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
+     encoder.setFragmentBytes(&uniforms, length: MemoryLayout<GlobeUniforms>.stride, index: 0)
+     encoder.setFragmentTexture(dayTexture, index: 0)
+     encoder.setFragmentTexture(nightTexture, index: 1)
++    encoder.setFragmentTexture(normalTexture, index: 2)
++    encoder.setFragmentTexture(roughnessTexture, index: 3)
+     encoder.setFragmentSamplerState(samplerState, index: 0)
+     encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+     encoder.endEncoding()
+diff --git a/WorldClock/WeatherReviewFixtures.swift b/WorldClock/WeatherReviewFixtures.swift
+index 3ae8007..fe50a31 100644
+--- a/WorldClock/WeatherReviewFixtures.swift
++++ b/WorldClock/WeatherReviewFixtures.swift
+@@ -54,7 +54,13 @@ struct WeatherReviewConfiguration {
+       return nil
+     }
+
+-    let now = nowOverride ?? Self.referenceNow
++    // Isolated globe proof: reuse the existing in-memory review state.
++    let instantIndex = arguments.firstIndex(of: "-MeridianGlobeReviewInstant")
++    let reviewInstant = instantIndex.flatMap { index in
++      arguments.indices.contains(index + 1)
++        ? ISO8601DateFormatter().date(from: arguments[index + 1]) : nil
++    }
++    let now = nowOverride ?? reviewInstant ?? Self.referenceNow
+     let selection: (Date, SelectedInstantMode)
+     switch scenario {
+     case .forecast:
+diff --git a/WorldClock/WorldClockApp.swift b/WorldClock/WorldClockApp.swift
+index 310ee65..59db167 100644
+--- a/WorldClock/WorldClockApp.swift
++++ b/WorldClock/WorldClockApp.swift
+@@ -64,6 +64,16 @@ struct WorldClockApp: App {
+     }
+     #endif
+
++    #if DEBUG
++    if ProcessInfo.processInfo.arguments.contains("-MeridianGlobeReviewInstant") {
++      _ = state.setWorldView(.globe)
++      Task { @MainActor in
++        await Task.yield()
++        presentation.showExpandedWindow()
++      }
++    }
++    #endif
++
+     _applicationState = StateObject(wrappedValue: state)
+     _weatherCoordinator = StateObject(wrappedValue: weather)
+     _interactionPreferences = StateObject(wrappedValue: preferences)

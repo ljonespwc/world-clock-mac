@@ -1,0 +1,26 @@
+[
+  {
+    "file": "02-europe-africa-night.png",
+    "camera_lon": 20,
+    "camera_lat": 30,
+    "instant": "2026-09-06T00:00:00Z"
+  },
+  {
+    "file": "03-americas-night.png",
+    "camera_lon": -90,
+    "camera_lat": 25,
+    "instant": "2026-09-06T06:00:00Z"
+  },
+  {
+    "file": "04-asia-night.png",
+    "camera_lon": 110,
+    "camera_lat": 25,
+    "instant": "2026-09-05T18:00:00Z"
+  },
+  {
+    "file": "05-daylight-check.png",
+    "camera_lon": 16,
+    "camera_lat": 18,
+    "instant": "2026-09-05T12:00:00Z"
+  }
+]

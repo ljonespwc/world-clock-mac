@@ -1,0 +1,80 @@
+{
+  "source_url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_3km_gray_geo.tif",
+  "source_page": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+  "observation_year": 2016,
+  "credit": "NASA Earth Observatory / Suomi NPP VIIRS / Black Marble team",
+  "source_sha256": "3c1bc09978fa6a7f2c65453460fbd290b66441389f1135c111d699816b59b926",
+  "source_dimensions": [
+    13500,
+    6750
+  ],
+  "georeference": {
+    "origin": [
+      -180,
+      90
+    ],
+    "pixel_degrees": 0.02666666666666667,
+    "crs": "EPSG:4326"
+  },
+  "processing": "Area-resample visualized measured grayscale to 4K; uniform warm RGB multiplier [1,.78,.48]; equalize dateline edge texels; zero pole rows. No synthetic settlement points, added glow, invented connecting lines or population-derived brightness. 2K WebP uses quality 95.",
+  "meaning": "Historical observed lighting, not population counts, live illumination or calibrated radiance. Includes non-residential light sources present in the composite.",
+  "night_shader": "Existing v2 solar gate and emission strength unchanged.",
+  "maps": {
+    "night-emission-2k.webp": {
+      "bytes": 90240,
+      "sha256": "5dc839ab8e96e49f825857c603cd688246b7716d5303420d6e650c5d77fe6692"
+    },
+    "night-emission-4k.png": {
+      "bytes": 865493,
+      "sha256": "4d992c2a2d092cbcfb9f2f7d685221e56387f82d25550435b5855d2569f5fd40"
+    },
+    "measured-intensity-4k.png": {
+      "bytes": 424282,
+      "sha256": "f34ef3fd9d68dd163bae40ce0033ce12fd55c076d54570bae021e5f9ed0c6d65"
+    }
+  },
+  "coordinate_qa": {
+    "Paris": {
+      "lon": 2.35,
+      "lat": 48.86,
+      "mean_display_intensity": 0.8740392327308655,
+      "peak_display_intensity": 1.0
+    },
+    "Cairo": {
+      "lon": 31.24,
+      "lat": 30.04,
+      "mean_display_intensity": 0.8415685892105103,
+      "peak_display_intensity": 1.0
+    },
+    "Tokyo": {
+      "lon": 139.69,
+      "lat": 35.68,
+      "mean_display_intensity": 0.8570979833602905,
+      "peak_display_intensity": 1.0
+    },
+    "Delhi": {
+      "lon": 77.21,
+      "lat": 28.61,
+      "mean_display_intensity": 0.9217254519462585,
+      "peak_display_intensity": 1.0
+    },
+    "New York": {
+      "lon": -74.0,
+      "lat": 40.71,
+      "mean_display_intensity": 0.8374901413917542,
+      "peak_display_intensity": 1.0
+    },
+    "Sahara interior": {
+      "lon": 10,
+      "lat": 24,
+      "mean_display_intensity": 0.00031372549710795283,
+      "peak_display_intensity": 0.003921568859368563
+    },
+    "Pacific": {
+      "lon": -150,
+      "lat": 0,
+      "mean_display_intensity": 0.0,
+      "peak_display_intensity": 0.0
+    }
+  }
+}

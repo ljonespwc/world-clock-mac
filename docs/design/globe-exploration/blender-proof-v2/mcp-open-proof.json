@@ -1,0 +1,15 @@
+{
+  "meta": null,
+  "content": [
+    {
+      "type": "text",
+      "text": "Code executed successfully: Info: Saved as \"meridian-satin-v2.blend\"\n{\"file\": \"/Users/clockdev/Developer/meridian-globe-lab/satin-v2/meridian-satin-v2.blend\", \"objects\": [\"Atmosphere \\u2014 soft outer aura (preview rig)\", \"Atmosphere \\u2014 view-dependent edge\", \"Earth centre\", \"Meridian Earth \\u2014 authored satin enamel\", \"Preview Sun \\u2014 move to change time of day\", \"Review camera\", \"Softbox \\u2014 satin material highlight\"], \"packed_images\": [\"02-satin-enamel.png\", \"basecolor-4k.png\", \"night-emission-4k.png\", \"normal-4k.png\", \"roughness-4k.png\"]}\n",
+      "annotations": null,
+      "meta": null
+    }
+  ],
+  "structuredContent": {
+    "result": "Code executed successfully: Info: Saved as \"meridian-satin-v2.blend\"\n{\"file\": \"/Users/clockdev/Developer/meridian-globe-lab/satin-v2/meridian-satin-v2.blend\", \"objects\": [\"Atmosphere \\u2014 soft outer aura (preview rig)\", \"Atmosphere \\u2014 view-dependent edge\", \"Earth centre\", \"Meridian Earth \\u2014 authored satin enamel\", \"Preview Sun \\u2014 move to change time of day\", \"Review camera\", \"Softbox \\u2014 satin material highlight\"], \"packed_images\": [\"02-satin-enamel.png\", \"basecolor-4k.png\", \"night-emission-4k.png\", \"normal-4k.png\", \"roughness-4k.png\"]}\n"
+  },
+  "isError": false
+}

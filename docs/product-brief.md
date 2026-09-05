@@ -94,7 +94,7 @@ A restrained switcher and editor for named collections of people and places. A W
 
 ### 6. Shared World viewer
 
-A public, read-only web presentation reached through a shared World link. It carries the identity and data of one immutable World snapshot and offers only the two core viewing modes: **Places** and **Globe**. A recipient can inspect places, select rows or markers, rotate and zoom the globe, and scrub the shared instant without installing Meridian. The viewer cannot find, add, rename, reorder, remove, save, switch Worlds, open Settings, or launch Living Clock. A prominent **Get Meridian for Mac** action is always available.
+A public, read-only web presentation reached through a short shared World link. The link contains a high-entropy opaque identifier for one bounded, validated, immutable snapshot held by a narrowly scoped Meridian service; it does not carry the complete World in the URL. The page offers only the two core viewing modes: **Places** and **Globe**. A recipient can inspect places, select rows or markers, rotate and zoom the globe, and scrub the shared instant without installing Meridian. The viewer cannot find, add, rename, reorder, remove, save, switch Worlds, open Settings, or launch Living Clock. A prominent **Get Meridian for Mac** action is always available.
 
 ## Core user stories
 
@@ -352,7 +352,9 @@ These screens show how Meridian can make the people and places in someone’s wo
 The globe communicates **geography, time, daylight, and human presence**. It is not a weather map.
 
 - The planet’s orientation, saved-city positions, daylight boundary, and transition into nighttime must be accurate for the selected instant.
-- Daytime surface imagery and nighttime lights are prepared, compressed assets bundled with the application so the globe remains available offline.
+- The surface is Meridian's authored satin-enamel treatment: deep cobalt oceans, turquoise shallows, jade land, apricot deserts, pearl ice, and restrained terrain relief. Colour, terrain-normal, roughness, and night-emission maps are prepared, compressed assets bundled with the application so the globe remains available offline.
+- Night emission is warm-tinted historical measured illumination rather than invented settlement data or a claim about current population. Runtime lighting, the moving terminator, material response, and the existing blue atmosphere remain separate from the baked maps.
+- The read-only web viewer carries the same recognizable globe identity with optimized derivatives and renderer-appropriate shading. Exact native/web pixel matching is not required.
 - The globe does not require or consume live satellite imagery, weather radar, cloud maps, precipitation tiles, or a licensed raster feed.
 - WeatherKit continues to supply text and icon conditions for saved or selected cities, but those point forecasts do not alter the globe’s surface.
 - Any clouds used for atmosphere would be a restrained artistic texture, not a claim about live conditions. Version 1.0 may omit them entirely if the globe is stronger without them.
@@ -435,7 +437,7 @@ These are useful ideas from existing products, not commitments.
 - Live team workspaces, shared editing, continuous synchronization, roles, permissions, administration, presence, status monitoring, or employee availability.
 - Slack OAuth, a Slack app, Slack-directory import, bot commands, or any other Slack API integration in version 1.0.
 - A hosted World builder or general-purpose editable web application.
-- User accounts, profiles, or a general application backend. M10.6 permits only a narrowly scoped immutable-snapshot host if the shared-link transport requires it and a bounded cached WeatherKit REST service for live place-level weather.
+- User accounts, profiles, or a general application backend. M10.6 permits only the approved narrowly scoped opaque-ID immutable-snapshot host and bounded cached WeatherKit REST service for live place-level weather.
 - Advertising or behavioural analytics.
 - iPhone, iPad, or Apple Watch applications at launch.
 - A conventional forecast dashboard with precipitation charts and ten-day forecasts.
@@ -474,7 +476,9 @@ This is a product constraint, not a complete technical design.
 ### Shared World web viewer
 
 - Implement the viewer as a focused web presentation rather than a port of the complete SwiftUI application. It owns no writable World store and exposes only Places and Globe.
-- Consume a bounded, versioned, validated web-share envelope derived from the `.meridianworld` schema. The transport may be a client-readable URL payload or a narrowly scoped immutable hosted snapshot; the implementation must be chosen only after validating browser URL limits, link-preview behaviour, privacy, revocation expectations, and operating cost.
+- Consume a bounded, versioned, validated web-share envelope derived from the `.meridianworld` schema. Resolve it from a short HTTPS link containing a high-entropy opaque identifier for one immutable hosted snapshot. The host must remain a narrow snapshot and weather-authorization service rather than a general application backend.
+- Derive the browser presentation, World-specific link-preview metadata, downloadable `.meridianworld` file, and later imported local copy from the same frozen snapshot. Do not fetch live weather for link-preview crawlers.
+- Never update an existing shared snapshot when its sender edits the local World. Sharing the revised World creates a new snapshot and link.
 - Maintain one selected instant in the browser so Places, daylight lanes, local dates, and Globe lighting remain synchronized during time travel.
 - Reproduce the accepted visual system and interaction intent with appropriate web technology; do not attempt to run SwiftUI or ship the Metal renderer to the browser.
 - Keep shared Worlds immutable and read-only. The viewer provides no account, editing, synchronization, presence, administration, analytics, or continuing sender-recipient relationship.
@@ -521,7 +525,7 @@ This is a product constraint, not a complete technical design.
 ### Local data and privacy
 
 - Persist Worlds, saved places, and preferences locally using a small Codable store and `AppStorage`; a database is unnecessary for 1.0.
-- The native app requires no account or general application backend. The shared viewer should prefer client-readable or static World delivery; if link-preview or payload limits require hosting, it must be a narrowly scoped immutable-snapshot service rather than a user-data platform. Its approved live-weather exception is one bounded cached WeatherKit REST service, not a general Meridian API.
+- The native app requires no account or general application backend. The approved shared-link exception is a narrowly scoped immutable-snapshot service addressed by opaque bearer identifiers, coupled to one bounded cached WeatherKit REST capability. It stores no editable Worlds, profiles, presence, synchronization, or continuing sender-recipient relationship.
 - Do not require precise location. The user can choose a home city manually; optional location permission may be offered only as a convenience.
 - Native-app network access should be limited to WeatherKit, any Apple-provided location lookup needed for explicit city search, and the explicit creation or opening of a shared World link.
 - Sharing is always an explicit user action. The preview must show exactly which World name, display names, cities, and coordinates will leave the Mac and disclose that the recipient's page may request Apple Weather for those shared coordinates through Meridian's service.
@@ -569,7 +573,7 @@ The default-surface and first-run home-city decisions are resolved in the decisi
 6. Should sharing the selected instant separately from a World be a 1.0 feature or a small follow-up?
 7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
 8. What is the final product name and icon concept?
-9. Should shared World links use a client-readable URL payload or a narrowly scoped immutable hosted snapshot, and what expiry or revocation promise should users see?
+9. What retention, expiry, revocation, and deletion promise should users see for immutable hosted World links?
 10. After version 1.0, is there evidence that locally bundled loops materially improve Living Clock enough to justify their download size and energy cost? Version 1.0 ships the complete static scene system with restrained native transitions.
 
 ## Reference sources

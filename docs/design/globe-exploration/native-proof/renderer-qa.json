@@ -1,0 +1,29 @@
+{
+  "device" : "Apple M4",
+  "gpu_ms" : {
+    "enamel" : {
+      "max" : 0.47670863568782806,
+      "median" : 0.420374795794487
+    },
+    "original" : {
+      "max" : 0.37054158747196198,
+      "median" : 0.14000013470649719
+    }
+  },
+  "limitations" : "Offscreen GPU render timings; not display frame rate, app startup, or interactive acceptance.",
+  "load_seconds" : {
+    "enamel" : 0.18129801750183105,
+    "original" : 0.039629936218261719
+  },
+  "outer_pixels_identical" : 803840,
+  "render_size" : [
+    1200,
+    1200
+  ],
+  "sample_count" : 1,
+  "status" : "PASS",
+  "texture_allocated_bytes" : {
+    "enamel" : 146866176,
+    "original" : 90210304
+  }
+}

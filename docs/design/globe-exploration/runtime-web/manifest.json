@@ -1,0 +1,31 @@
+{
+  "projection": "2:1 equirectangular; north top; Greenwich center; dateline seam",
+  "dimensions": [
+    2048,
+    1024
+  ],
+  "normal_basis": "east, north, outward; RGB non-color linear data",
+  "roughness": "linear grayscale, not sRGB",
+  "color": "sRGB; renderer must handle decode/encode explicitly when lighting in linear space",
+  "night": "NASA Black Marble 2016 measured illumination, warm tinted; not live or population counts",
+  "normal_transform": "BOX downsample 4K map to 2K, average seam, neutral pole rows, renormalize vectors, round to 8-bit PNG",
+  "roughness_transform": "BOX downsample to 2K, average seam, lossless grayscale PNG",
+  "maps": {
+    "earth-day.webp": {
+      "bytes": 154618,
+      "sha256": "9805ac8735b81b96b4b1c86dcf687f033c0f1741c7b3bbe64adf3207e49f089d"
+    },
+    "earth-night.webp": {
+      "bytes": 90240,
+      "sha256": "5dc839ab8e96e49f825857c603cd688246b7716d5303420d6e650c5d77fe6692"
+    },
+    "earth-normal.png": {
+      "bytes": 1407484,
+      "sha256": "e1b8ca1a4136259de5ec41652247779320b3acab916505e332577d93bec190e1"
+    },
+    "earth-roughness.png": {
+      "bytes": 202496,
+      "sha256": "99115119508bb12321581f2bc179ea9f5da1ddc98e0af73a5aa166248d1b5e01"
+    }
+  }
+}

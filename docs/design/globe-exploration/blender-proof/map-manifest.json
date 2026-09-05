@@ -1,0 +1,59 @@
+{
+  "dimensions": [
+    4096,
+    2048
+  ],
+  "projection": "equirectangular; north top; Greenwich centre; dateline seam",
+  "surface": "unlit original palette, no satellite photographs or baked illumination",
+  "elevation": "SRTM15 Earth Relief v2.7 at 06 arc minutes",
+  "settlement_points": 5764,
+  "night": "stylized populated-place markers, not observed night-light intensity",
+  "height_scale": 0.027,
+  "color_space": {
+    "basecolor": "sRGB",
+    "night-emission": "sRGB",
+    "normal": "Non-Color",
+    "height": "Non-Color",
+    "roughness": "Non-Color"
+  },
+  "sources": {
+    "ne_10m_populated_places_simple.geojson": "fd3fa867a320cbd5c5b6bb5bc550afeec2939fb2cef688e508007282a55ac42f",
+    "ne_10m_land.geojson": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
+    "earth_relief_06m_g.grd": "19dd7d422c2e2712d17199fea9488b1e72c9eb76929bd48091fd01de11b3992f",
+    "ne_10m_lakes.geojson": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9"
+  },
+  "maps": {
+    "night-emission-2k.webp": {
+      "bytes": 29846,
+      "sha256": "7af83dc0d77acfc850e55a7d2be446af866d72b9a8ebd760aac167d5cb749c55"
+    },
+    "night-emission-4k.png": {
+      "bytes": 212795,
+      "sha256": "f97fed9c11de5511650664d97d699fb91a626e4dfc29b9f6609da0043e9a2aba"
+    },
+    "basecolor-2k.webp": {
+      "bytes": 133282,
+      "sha256": "1bbb1ac9672c14c510ac2083055abfba93e8d5f679a4ce025a3049741f2f47c2"
+    },
+    "land-mask-4k.png": {
+      "bytes": 462509,
+      "sha256": "c08c0691e08d7a2fb417a07c91013afd269d15fb4792fa4d35c154b1a1d6fb9f"
+    },
+    "normal-4k.png": {
+      "bytes": 5047934,
+      "sha256": "bb9bee612f5e004a3d69305d17fd533b0c796fbb268915c51a905d6fc6741356"
+    },
+    "roughness-4k.png": {
+      "bytes": 309729,
+      "sha256": "e44787fbfbf14d81716afa2908f2cb2029284d6abb3f656da176237e6235d2bc"
+    },
+    "height-4k.png": {
+      "bytes": 4389172,
+      "sha256": "a2670845cf4e162674db0289e2bccc835150072c6b559c22262914de396f5286"
+    },
+    "basecolor-4k.png": {
+      "bytes": 2827897,
+      "sha256": "59ee5216644c8e47f5b1d54a355cfc6396310bae614930fd4e94077c88a4a690"
+    }
+  }
+}

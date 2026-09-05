@@ -1,0 +1,9 @@
+{
+  "installed": "/Users/clockdev/Applications/Meridian Review.app",
+  "accepted_backup": "/Users/clockdev/Developer/meridian-globe-lab/native-proof/.build/accepted-review/WorldClock.app",
+  "pid": 27293,
+  "signing": "ad hoc; live WeatherKit not enabled in this proof",
+  "mode": "Existing in-memory world and unavailable-weather fixture; fixed reference now 2026-09-05T18:00:00Z",
+  "executable_sha256": "0aed62bdf77543b0a9cb0ab77c30d5a4345151e188ac41140c29d045952b0044",
+  "metallib_sha256": "310220a7a9963bb4478333ff4f8266bc4bc2ade794ae9c9147eb4df5379ee9d9"
+}

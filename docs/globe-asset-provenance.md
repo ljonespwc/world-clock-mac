@@ -1,45 +1,58 @@
-# Meridian globe texture provenance
+# Meridian globe asset provenance
 
-Meridian bundles two static, offline, equirectangular Earth textures. They preserve observed geography and are not generated or artistically invented approximations.
+Meridian's production globe uses an authored satin-enamel surface constrained by real geography, terrain, climate regions, ice, and measured nighttime illumination. It is not a photographic Earth skin and it is not a live raster feed. The concept direction was explored with generated imagery; the runtime maps were then built deterministically from the sources below.
 
-## Day surface
+The native and web renderers share the same geographic identity and runtime Sun calculation. Each renderer applies its own material shading, so exact pixel parity is not required.
 
-- Bundled file: `WorldClock/Resources/earth-day-4k.jpg`
-- Source work: NASA Earth Observatory, **December, Blue Marble Next Generation**
-- Source record: https://visibleearth.nasa.gov/images/74218/december-blue-marble-next-generation/74226l
-- Downloaded source: https://eoimages.gsfc.nasa.gov/images/imagerecords/74000/74218/world.200412.3x5400x2700.jpg
-- Source credit: Reto Stöckli, NASA Earth Observatory; Terra MODIS data
-- Source dimensions: 5400 × 2700 JPEG
-- Transformation: resized once with macOS `sips` to 4096 × 2048 and JPEG quality 78; no crop, repainting, generated detail, or geographic alteration
-- Bundled SHA-256: `2cefb54295f73434f5c2b9fe082511f738557d439016d03a3bb9f8db625c3c79`
+## Native production package
 
-## Night surface
+All four native maps are 4096 × 2048, equirectangular, north-up, Greenwich-centred, and joined at the date-line seam. Longitude repeats and latitude clamps in the renderer.
 
-- Bundled file: `WorldClock/Resources/earth-night-4k.jpg`
-- Source work: NASA Earth Observatory, **Earth at Night (Black Marble) 2016 Color Maps**
-- Source record: https://visibleearth.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps/144957l
-- Downloaded source: https://eoimages.gsfc.nasa.gov/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg
-- Source credit: NASA Earth Observatory image by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC
-- Source dimensions: 13500 × 6750 JPEG
-- Transformation: resized once with macOS `sips` to 4096 × 2048 and JPEG quality 82; no crop, repainting, generated detail, or geographic alteration
-- Bundled SHA-256: `4139b3793f26e30f3808feb99506aa85054b367864ce9b7a3c428a97f1a1eee5`
+| Bundled file | Colour handling | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `WorldClock/Resources/EnamelGlobe/basecolor-4k.png` | sRGB | 3,922,126 | `dfd76c0cf2206e70b685865cd0c9696b24ae72a6d467077dd462316eeff6f543` |
+| `WorldClock/Resources/EnamelGlobe/night-emission-4k.png` | sRGB | 865,493 | `4d992c2a2d092cbcfb9f2f7d685221e56387f82d25550435b5855d2569f5fd40` |
+| `WorldClock/Resources/EnamelGlobe/normal-4k.png` | linear data | 5,513,948 | `5d3b50b2433806d0e44bac6e6486b52d96506926203c5dbe96ed07cde47d699a` |
+| `WorldClock/Resources/EnamelGlobe/roughness-4k.png` | linear data | 705,695 | `cdf18436dd773e2d3f749237551699939eb5091c5a7f9b1c34e94af7daca4b7e` |
 
-## Rights and attribution
+The normal-map basis is east, north, outward. Image V increases southward, but the green channel points north. The geometric sphere normal controls the solar terminator; the normal map affects material relief only. The atmosphere remains a runtime shader treatment and is not baked into any map.
 
-NASA’s media usage guidelines state that NASA images and texture-map media generally are not subject to copyright in the United States and may be used factually without implying NASA endorsement; NASA should be acknowledged as the source. The source records identify NASA Earth Observatory imagery and do not mark either selected asset as third-party copyrighted material.
+## Web production package
 
-- NASA Images and Media Usage Guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
-- Meridian uses no NASA insignia, logotype, person likeness, or endorsement claim.
-- The app should retain a NASA/Earth Observatory acknowledgement in its eventual credits or legal surface before release.
+The shared viewer carries optimized 2048 × 1024 derivatives in its own static asset directory. The authoritative package and manifest are retained at `docs/design/globe-exploration/runtime-web/`.
 
-## Resolution decision
+| File | Colour handling | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `earth-day.webp` | sRGB | 154,618 | `9805ac8735b81b96b4b1c86dcf687f033c0f1741c7b3bbe64adf3207e49f089d` |
+| `earth-night.webp` | sRGB | 90,240 | `5dc839ab8e96e49f825857c603cd688246b7716d5303420d6e650c5d77fe6692` |
+| `earth-normal.png` | linear data | 1,407,484 | `e1b8ca1a4136259de5ec41652247779320b3acab916505e332577d93bec190e1` |
+| `earth-roughness.png` | linear data | 202,496 | `99115119508bb12321581f2bc179ea9f5da1ddc98e0af73a5aa166248d1b5e01` |
 
-M5 retains the compressed 4096 × 2048 pair required by the product brief. On Hooli, a temporary 8192 × 4096 candidate pair was produced from NASA's 21600 × 10800 day source and 13500 × 6750 night source, then measured with the same `MTKTextureLoader` options used by Meridian (`sRGB`, top-left origin, and generated mipmaps).
+The normal derivative was box-downsampled, seam-averaged, assigned neutral pole rows, renormalized, and stored losslessly. Roughness was box-downsampled and seam-averaged. The web manifest records these transformations.
 
-- Matched 900-pixel Retina review crops showed no material visible improvement at Meridian's rendered globe size.
-- Metal load time for the pair rose from 0.093 seconds at 4K to 0.166 seconds at 8K.
-- Maximum resident set size in the isolated loader process rose from 121,864,192 bytes to 427,507,712 bytes; peak memory footprint rose from 165,774,032 bytes to 503,366,616 bytes.
-- Compressed texture payload rose from about 1.9 MB to 6.5 MB, adding about 4.6 MB to the application before other packaging effects.
-- Each uncompressed BGRA8 texture grows from approximately 32 MiB at 4K to approximately 128 MiB at 8K before mipmaps, making the two-texture base cost roughly 64 MiB versus 256 MiB.
+## Day surface inputs
 
-The 8K pair is therefore not adopted for M5. Its memory and load penalties are substantial, while the visible benefit at the actual product scale is negligible.
+The surface colour is original Meridian artwork. Measurements and classifications constrain geography; no satellite photograph is used as daytime colour.
+
+- **Coastlines, lakes, ice, and geographic masks:** Natural Earth 1:10m data, distributed in the public domain under [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/).
+- **Terrain:** [GMT Earth relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html), SRTM15+ v2.7, using eight three-arc-minute gridline-registered tiles and a 15.7 km filter. Underlying reference: Tozer et al. (2019), DOI 10.1029/2019EA000658.
+- **Climate palette constraint:** Beck et al. (2023), historical 1991–2020 Köppen-Geiger 0.1-degree layer, [paper](https://doi.org/10.1038/s41597-023-02549-6) and [dataset](https://figshare.com/articles/dataset/koppen_geiger_tif_zip/21937571), licensed CC0. It guides artistic regional pigment; it is not live weather or a claim about current vegetation.
+- **Original Meridian treatment:** deep cobalt oceans, turquoise shallows, jade land, apricot deserts, pearl ice, direction-independent terrain pigment variation, enamel roughness, and runtime material response.
+
+Input download URLs and checksums are recorded in `docs/design/globe-exploration/blender-proof-v2/source-manifest.json`. Output settings and checksums are recorded in `docs/design/globe-exploration/blender-proof-v2/map-manifest.json`.
+
+## Night illumination input
+
+Night emission uses NASA Earth Observatory's 2016 Black Marble grayscale composite from Suomi NPP VIIRS observations: [source page](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and [source GeoTIFF](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_3km_gray_geo.tif).
+
+Processing area-resampled the measured grayscale field to the target dimensions, applied one uniform warm RGB multiplier `[1, 0.78, 0.48]`, equalized date-line edge texels, and kept polar rows dark. No synthetic settlement points, invented connecting lines, or population-derived brightness were added.
+
+This is historical observed illumination—not current population, live lights, or calibrated radiance. Industrial and other non-residential sources may be present. Credit: NASA Earth Observatory / Suomi NPP VIIRS / Black Marble team. NASA's [media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) apply; no endorsement is implied.
+
+The source checksum, complete transformation, output hashes, and coordinate samples are recorded in `docs/design/globe-exploration/blender-proof-v3/night-manifest.json`.
+
+## Authoring and reproducibility
+
+The editable Blender scenes, full source downloads, and build environments remain in the isolated Hooli asset lab at `/Users/clockdev/Developer/meridian-globe-lab`. Review scripts, map-generation scripts, manifests, representative renders, and native integration evidence are mirrored under `docs/design/globe-exploration/`.
+
+The former NASA Blue Marble day JPEG and earlier Black Marble night JPEG were removed from the shipping target when the satin-enamel package became the production candidate. They remain recoverable from Git history and the isolated globe lab; the app does not ship both texture families.

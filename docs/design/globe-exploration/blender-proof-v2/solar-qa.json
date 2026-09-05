@@ -1,0 +1,150 @@
+{
+  "source_reference": "/Users/lancejones/.codex/worktrees/8cb5/world-clock-mac/web/shared-world-viewer/src/solar.ts",
+  "source_sha256": "55fd975d79efaf7b01f4ed53c17b2ddb419b5ada7af4f7516d807bb1ff3a4e30",
+  "cases": [
+    {
+      "iso": "2026-09-05T12:00:00Z",
+      "max_difference_from_web": 0.0,
+      "native_vector": [
+        -0.005677444792211282,
+        0.11663266947750281,
+        0.9931588931440845
+      ],
+      "blender_vector": [
+        -0.005677444792211282,
+        -0.9931588931440845,
+        0.11663266947750281
+      ],
+      "coordinate_checks": [
+        {
+          "name": "Paris",
+          "daylight_dot": 0.7405342903842966,
+          "is_day": true
+        },
+        {
+          "name": "Cairo",
+          "daylight_dot": 0.7909295745664697,
+          "is_day": true
+        },
+        {
+          "name": "Tokyo",
+          "daylight_dot": -0.5501330389588603,
+          "is_day": false
+        },
+        {
+          "name": "Vancouver",
+          "daylight_dot": -0.26251028553214745,
+          "is_day": false
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-05T16:00:00Z",
+      "max_difference_from_web": 0.0,
+      "native_vector": [
+        -0.8631686321610299,
+        0.11555996200154524,
+        0.4915137919076717
+      ],
+      "blender_vector": [
+        -0.8631686321610299,
+        -0.4915137919076717,
+        0.11555996200154524
+      ],
+      "coordinate_checks": [
+        {
+          "name": "Paris",
+          "daylight_dot": 0.3868390577683105,
+          "is_day": true
+        },
+        {
+          "name": "Cairo",
+          "daylight_dot": 0.03411772928462958,
+          "is_day": true
+        },
+        {
+          "name": "Tokyo",
+          "daylight_dot": -0.6906333136361954,
+          "is_day": false
+        },
+        {
+          "name": "Vancouver",
+          "daylight_dot": 0.3839962613387584,
+          "is_day": true
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-05T18:00:00Z",
+      "max_difference_from_web": 0.0,
+      "native_vector": [
+        -0.9933444222342157,
+        0.11502323006248476,
+        -0.006042794234857136
+      ],
+      "blender_vector": [
+        -0.9933444222342157,
+        0.006042794234857136,
+        0.11502323006248476
+      ],
+      "coordinate_checks": [
+        {
+          "name": "Paris",
+          "daylight_dot": 0.05585540405964953,
+          "is_day": true
+        },
+        {
+          "name": "Cairo",
+          "daylight_dot": -0.39286382041794904,
+          "is_day": false
+        },
+        {
+          "name": "Tokyo",
+          "daylight_dot": -0.45115855967177054,
+          "is_day": false
+        },
+        {
+          "name": "Vancouver",
+          "daylight_dot": 0.6320666951383417,
+          "is_day": true
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-21T16:00:00Z",
+      "max_difference_from_web": 0.0,
+      "native_vector": [
+        -0.7982770496603588,
+        -0.3977067730747248,
+        0.4523086055295017
+      ],
+      "blender_vector": [
+        -0.7982770496603588,
+        -0.4523086055295017,
+        -0.3977067730747248
+      ],
+      "coordinate_checks": [
+        {
+          "name": "Paris",
+          "daylight_dot": -0.023725218292584727,
+          "is_day": false
+        },
+        {
+          "name": "Cairo",
+          "daylight_dot": -0.22271006380940678,
+          "is_day": false
+        },
+        {
+          "name": "Tokyo",
+          "daylight_dot": -0.9316161573692385,
+          "is_day": false
+        },
+        {
+          "name": "Vancouver",
+          "daylight_dot": -0.02649239263170683,
+          "is_day": false
+        }
+      ]
+    }
+  ]
+}

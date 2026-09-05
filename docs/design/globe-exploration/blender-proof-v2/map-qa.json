@@ -1,0 +1,134 @@
+{
+  "maps": {
+    "night-emission-2k.webp": {
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    },
+    "night-emission-4k.png": {
+      "size": [
+        4096,
+        2048
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    },
+    "basecolor-2k.webp": {
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 48
+    },
+    "land-mask-4k.png": {
+      "size": [
+        4096,
+        2048
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    },
+    "normal-4k.png": {
+      "size": [
+        4096,
+        2048
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    },
+    "roughness-4k.png": {
+      "size": [
+        4096,
+        2048
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    },
+    "height-4k.png": {
+      "size": [
+        4096,
+        2048
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    },
+    "basecolor-4k.png": {
+      "size": [
+        4096,
+        2048
+      ],
+      "sha256_matches": true,
+      "max_seam_difference": 0
+    }
+  },
+  "coordinate_samples": {
+    "Paris": {
+      "lon": 2.35,
+      "lat": 48.86,
+      "land_mask": 255,
+      "expected_land": true,
+      "passed": true
+    },
+    "Denver": {
+      "lon": -104.99,
+      "lat": 39.74,
+      "land_mask": 255,
+      "expected_land": true,
+      "passed": true
+    },
+    "Cairo": {
+      "lon": 31.24,
+      "lat": 30.04,
+      "land_mask": 255,
+      "expected_land": true,
+      "passed": true
+    },
+    "Tokyo": {
+      "lon": 139.69,
+      "lat": 35.68,
+      "land_mask": 253,
+      "expected_land": true,
+      "passed": true
+    },
+    "Sydney": {
+      "lon": 151.21,
+      "lat": -33.87,
+      "land_mask": 253,
+      "expected_land": true,
+      "passed": true
+    },
+    "Pacific": {
+      "lon": -150,
+      "lat": 0,
+      "land_mask": 0,
+      "expected_land": false,
+      "passed": true
+    },
+    "Atlantic": {
+      "lon": -35,
+      "lat": 0,
+      "land_mask": 0,
+      "expected_land": false,
+      "passed": true
+    },
+    "Greenwich Equator": {
+      "lon": 0,
+      "lat": 0,
+      "land_mask": 0,
+      "expected_land": false,
+      "passed": true
+    },
+    "Antarctica": {
+      "lon": 0,
+      "lat": -85,
+      "land_mask": 255,
+      "expected_land": true,
+      "passed": true
+    }
+  },
+  "limit": "Map checks only; runtime marker alignment and rotation acceptance remain pending."
+}

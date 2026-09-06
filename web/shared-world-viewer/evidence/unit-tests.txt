@@ -1,0 +1,58 @@
+
+> meridian-shared-world-viewer@0.1.0 test
+> tsx --test tests/*.test.ts
+
+✔ exact byte roundtrip, deep freeze, order and non-first Home preserved (4.814125ms)
+✔ valid fixture five (0.777667ms)
+✔ valid fixture dense (7.360083ms)
+✔ valid fixture long (0.488667ms)
+✔ valid fixture 24h (0.265708ms)
+✔ valid fixture boundaries (0.531417ms)
+✔ valid fixture weather (0.39075ms)
+✔ valid fixture stale (0.606458ms)
+✔ valid fixture no-weather (0.712375ms)
+✔ reject fixture malformed (1.141417ms)
+✔ reject fixture version (0.271292ms)
+✔ reject fixture format (0.202792ms)
+✔ reject fixture oversized (0.052208ms)
+✔ reject fixture duplicate-id (0.222792ms)
+✔ reject fixture duplicate-order (0.2295ms)
+✔ reject fixture home (0.272917ms)
+✔ reject fixture timezone (0.164042ms)
+✔ reject fixture coordinates (0.116416ms)
+✔ all native preference values accepted without altering ambient preference (11.952417ms)
+✔ missing fields, unknown fields, string lengths, null labels, control characters and preferences (1.966208ms)
+✔ UUIDs compare case-insensitively, nested duplicate keys and prototype keys rejected (1.143917ms)
+✔ UTF8, incomplete base64, nested input and exact byte limit (1.053375ms)
+✔ spring and fall DST formatting, fractional offsets, international date line (10.075208ms)
+✔ civil lane gaps move forward; repeated hours use first occurrence; midnight is next day (3.139833ms)
+✔ clock formats and date-aware abbreviations (4.307583ms)
+✔ canonical instant freezes during exploration and resumes current time (0.833666ms)
+✔ solar solstice events, polar states, local DST day length and after-dark transition (8.983334ms)
+✔ globe coordinates, focus and equinox solar direction (0.164084ms)
+✔ captured weather validates references and preserves explicit timestamps while exploring (0.349458ms)
+✔ current Apple data-source attribution normalizes without broadening trusted URLs (4.562542ms)
+✔ Apple JWT exact headers/claims and clock rollback produce valid current issuance (10.506458ms)
+✔ private file loads only four values, respects process values, and excludes secrets from child builds (5.184292ms)
+✔ upstream rejection and network exceptions retain only safe diagnostic status (2.120542ms)
+✔ local live adapter limits origin, coordinates, input size and static files (41.918417ms)
+✔ weather request is versioned, coordinate-only, finite, bounded and deduplicated (3.6255ms)
+✔ streaming limits reject claimed and actual oversized request/upstream/browser bodies (27.280875ms)
+✔ normalization retains metadata and only displayed fields; malformed/huge data rejected (3.457458ms)
+✔ cache deduplicates concurrent calls, survives reload-equivalent requests, expires at 25 minutes (28.791291ms)
+✔ failure retains explicitly stale data briefly and backs off upstream errors (2.399542ms)
+✔ production defaults fail closed and abuse controls run before the provider (1.442584ms)
+✔ local cache bounds retained locations to 256 (0.910625ms)
+✔ ES256 signing is server-only, P-256, five-minute and reuses only a short-lived token (3.662792ms)
+✔ provider requests only current/hourly at fixed Apple host with bounded 48h window (1.2475ms)
+✔ current, forecast, stale, unavailable, loading, disabled and out-of-range states are honest (1.298917ms)
+✔ browser client coalesces requests, strips identity and never fetches on local selection (0.823917ms)
+✔ private environment material and server signer never enter browser build (592.997875ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927.458959

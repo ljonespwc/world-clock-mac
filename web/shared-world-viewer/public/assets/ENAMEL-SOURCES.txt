@@ -1,0 +1,22 @@
+Meridian satin-enamel globe — source credits
+
+Original Meridian colour and material artwork, constrained by:
+Natural Earth 1:10m geography and glaciers (public domain)
+https://www.naturalearthdata.com/about/terms-of-use/
+
+GMT SRTM15+ v2.7 Earth Relief; Tozer et al. (2019)
+https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html
+https://doi.org/10.1029/2019EA000658
+
+Beck et al. (2023), historical 1991–2020 climate classification (CC0 dataset)
+https://figshare.com/articles/dataset/koppen_geiger_tif_zip/21937571
+
+Night emission: NASA Earth Observatory / Black Marble / Suomi NPP VIIRS team.
+2016 measured illumination with a uniform authored warm tint.
+Not live lights, current population counts, or calibrated radiance.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+No NASA or other source endorsement is implied.
+
+Detailed hashes, transformations and source records accompany the viewer
+under assets/enamel/. All runtime maps are bundled local static assets.

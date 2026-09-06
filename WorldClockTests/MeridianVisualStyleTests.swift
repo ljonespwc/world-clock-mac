@@ -170,11 +170,12 @@ final class MeridianVisualStyleTests: XCTestCase {
     )
   }
 
-  func testWorldShareGeometryKeepsPreviewAndActionsVisible() {
-    XCTAssertEqual(WorldShareStyle.minimumWidth, 760)
-    XCTAssertEqual(WorldShareStyle.idealWidth, 860)
-    XCTAssertEqual(WorldShareStyle.minimumHeight, 620)
-    XCTAssertEqual(WorldShareStyle.idealHeight, 720)
+  func testWorldShareGeometryKeepsDisclosureAndLinkActionsVisible() {
+    XCTAssertEqual(WorldShareStyle.minimumWidth, 680)
+    XCTAssertEqual(WorldShareStyle.idealWidth, 760)
+    XCTAssertEqual(WorldShareStyle.minimumHeight, 560)
+    XCTAssertEqual(WorldShareStyle.idealHeight, 620)
+    XCTAssertEqual(WorldShareStyle.maximumPreviewEntries, 6)
   }
 
   func testWorldSharePickerDelegateReportsPickerDismissal() {

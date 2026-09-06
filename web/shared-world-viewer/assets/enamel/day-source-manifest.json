@@ -1,0 +1,31 @@
+{
+  "urls": {
+    "N00E000.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/N00E000.earth_relief_03m_g.jp2",
+    "N00E090.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/N00E090.earth_relief_03m_g.jp2",
+    "N00W090.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/N00W090.earth_relief_03m_g.jp2",
+    "N00W180.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/N00W180.earth_relief_03m_g.jp2",
+    "S90E000.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/S90E000.earth_relief_03m_g.jp2",
+    "S90E090.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/S90E090.earth_relief_03m_g.jp2",
+    "S90W090.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/S90W090.earth_relief_03m_g.jp2",
+    "S90W180.earth_relief_03m_g.jp2": "https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_03m_g/S90W180.earth_relief_03m_g.jp2",
+    "koppen_geiger_tif.zip": "https://ndownloader.figshare.com/files/42602809",
+    "ne_10m_glaciated_areas.geojson": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_glaciated_areas.geojson"
+  },
+  "files": {
+    "ne_10m_populated_places_simple.geojson": "fd3fa867a320cbd5c5b6bb5bc550afeec2939fb2cef688e508007282a55ac42f",
+    "S90W090.earth_relief_03m_g.jp2": "d3c2c1dcc4c6fc72eaef033331925a6807289fcf6e8811b37beb6601aabf31c9",
+    "S90E000.earth_relief_03m_g.jp2": "6525887ffbfcc6b2dabc64c6da42c6389540b756d38b214ba8133af1520999bd",
+    "N00W090.earth_relief_03m_g.jp2": "49638a4d87a268f97a7235c5c5936fe5ab8457664ee28b0fa9cc38037ed3e6d9",
+    "N00E000.earth_relief_03m_g.jp2": "a7c0459ad149fd93984ebcfda16be889fd2dd52dd70b08d4472bbb9720c57b72",
+    "ne_10m_glaciated_areas.geojson": "04fd2303d5f0ece2cf482af19d06731d745db9690501d7b0a2a4b7fe23a7726f",
+    "koppen_geiger_0p1.tif": "d03ae67c66b48bc423bb5ebdda2a9a735262e26972576e2bb6a6881dc4e02bf4",
+    "S90W180.earth_relief_03m_g.jp2": "fa0651ea262690fe50d332a3448e28dd0084a2e13926df220e61c58cc025f991",
+    "N00E090.earth_relief_03m_g.jp2": "be0b684aa6fa326710c5328214d34d2c37531e1cc8f8359ccb5000f4d4ff535b",
+    "ne_10m_land.geojson": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
+    "N00W180.earth_relief_03m_g.jp2": "3c410a2e5e97cafb839402b9dd087caa567ea53f1a8aa6a8cf8432e08d459619",
+    "koppen_geiger_tif.zip": "0f43cd0c83a781e29c0e9c43e114f690bb84274bfc78b3dc2c879888b0f60df1",
+    "S90E090.earth_relief_03m_g.jp2": "d6bf56a882983d011404fc76df1d80a126a80659e7e172f5903d438820f51f69",
+    "ne_10m_lakes.geojson": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9"
+  },
+  "climate_license": "CC0, Figshare article 21937571; Beck et al. 2023; baseline 1991-2020"
+}

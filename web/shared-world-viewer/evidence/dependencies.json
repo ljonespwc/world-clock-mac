@@ -1,0 +1,194 @@
+[
+  {
+    "name": "@axe-core/playwright",
+    "version": "4.10.2",
+    "license": "MPL-2.0",
+    "developmentOnly": true
+  },
+  {
+    "name": "@esbuild/darwin-arm64",
+    "version": "0.25.12",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "@js-temporal/polyfill",
+    "version": "0.5.1",
+    "license": "ISC",
+    "developmentOnly": false
+  },
+  {
+    "name": "@playwright/test",
+    "version": "1.62.1",
+    "license": "Apache-2.0",
+    "developmentOnly": true
+  },
+  {
+    "name": "@rollup/rollup-darwin-arm64",
+    "version": "4.63.1",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "@types/estree",
+    "version": "1.0.9",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "@types/node",
+    "version": "22.18.0",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "axe-core",
+    "version": "4.10.3",
+    "license": "MPL-2.0",
+    "developmentOnly": true
+  },
+  {
+    "name": "esbuild",
+    "version": "0.25.12",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "fdir",
+    "version": "6.5.0",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "fsevents",
+    "version": "2.3.2",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "get-tsconfig",
+    "version": "4.14.3",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "jsbi",
+    "version": "4.3.2",
+    "license": "Apache-2.0",
+    "developmentOnly": false
+  },
+  {
+    "name": "nanoid",
+    "version": "3.3.18",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "picocolors",
+    "version": "1.1.1",
+    "license": "ISC",
+    "developmentOnly": true
+  },
+  {
+    "name": "picomatch",
+    "version": "4.0.7",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "playwright",
+    "version": "1.62.1",
+    "license": "Apache-2.0",
+    "developmentOnly": true
+  },
+  {
+    "name": "playwright-core",
+    "version": "1.62.1",
+    "license": "Apache-2.0",
+    "developmentOnly": true
+  },
+  {
+    "name": "postcss",
+    "version": "8.5.28",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "prettier",
+    "version": "3.6.2",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "resolve-pkg-maps",
+    "version": "1.0.0",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "rollup",
+    "version": "4.63.1",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "source-map-js",
+    "version": "1.2.1",
+    "license": "BSD-3-Clause",
+    "developmentOnly": true
+  },
+  {
+    "name": "tinyglobby",
+    "version": "0.2.17",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "tsx",
+    "version": "4.20.5",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "fsevents",
+    "version": "2.3.3",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "typescript",
+    "version": "5.9.2",
+    "license": "Apache-2.0",
+    "developmentOnly": true
+  },
+  {
+    "name": "undici-types",
+    "version": "6.21.0",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "vite",
+    "version": "7.3.6",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "@esbuild/darwin-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "license": "MIT",
+    "developmentOnly": true
+  },
+  {
+    "name": "fsevents",
+    "version": "2.3.3",
+    "license": "MIT",
+    "developmentOnly": true
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "verifiedAt": "2026-09-05T19:03:22.388Z",
+  "source": "actual Codex in-app browser; real live WeatherKit runner",
+  "canvas": {
+    "height": "600",
+    "renders": "27",
+    "width": "888"
+  },
+  "dpr": 1,
+  "glyphCount": 5,
+  "instant": "1788634980021",
+  "scripts": [
+    "/assets/index-MTlE08d9.js"
+  ],
+  "styles": [
+    "/assets/index-B8Cv_BDN.css"
+  ],
+  "url": "http://127.0.0.1:4180/?fixture=five",
+  "viewport": [
+    1280,
+    720
+  ],
+  "weather": [
+    "20°C · CloudyCurrent · Observed 2026-09-05 19:00 UTC",
+    "26°C · CloudyCurrent · Observed 2026-09-05 19:00 UTC",
+    "20°C · Partly CloudyCurrent · Observed 2026-09-05 19:00 UTC",
+    "20°C · CloudyCurrent · Observed 2026-09-05 19:00 UTC",
+    "14°C · ClearCurrent · Observed 2026-09-05 19:00 UTC"
+  ],
+  "logs": [],
+  "checks": [
+    "desktop and 390px narrow Places/Globe visually inspected",
+    "London night emission and +1 hour forecast",
+    "Return to Now and city focus",
+    "direct drag rotation across Pacific/dateline",
+    "zoom in/out and refocus",
+    "viewport reset to default"
+  ]
+}

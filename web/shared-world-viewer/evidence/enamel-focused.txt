@@ -1,0 +1,42 @@
+[WebServer] (node:35455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35483) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35491) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35549) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 2 workers
+
+(node:35556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35555) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chrome] › tests/enamel.browser.ts:6:1 › older WebGL without explicit texture gradients retains all four maps and a usable globe (982ms)
+  ✓   1 [firefox-engine] › tests/enamel.browser.ts:6:1 › older WebGL without explicit texture gradients retains all four maps and a usable globe (1.7s)
+  ✓   3 [chrome] › tests/enamel.browser.ts:40:1 › four mipmapped maps shade real relief and roughness; Sun, markers and emission remain geographic (1.3s)
+  ✓   4 [firefox-engine] › tests/enamel.browser.ts:40:1 › four mipmapped maps shade real relief and roughness; Sun, markers and emission remain geographic (1.4s)
+  ✓   5 [chrome] › tests/enamel.browser.ts:192:1 › decoded linear PNG data retain seam and pole conventions; full rotation and polar rendering (1.7s)
+  ✓   7 [chrome] › tests/enamel.browser.ts:263:1 › context loss stops queued draws and leaves weather, time and Places usable (953ms)
+  ✓   6 [firefox-engine] › tests/enamel.browser.ts:192:1 › decoded linear PNG data retain seam and pole conventions; full rotation and polar rendering (1.8s)
+  ✓   8 [chrome] › tests/enamel.browser.ts:293:1 › normal-map failure cleans up a partial load without preventing clock exploration (602ms)
+(node:35624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [firefox-engine] › tests/enamel.browser.ts:263:1 › context loss stops queued draws and leaves weather, time and Places usable (914ms)
+  ✓  11 [firefox-engine] › tests/enamel.browser.ts:293:1 › normal-map failure cleans up a partial load without preventing clock exploration (566ms)
+  ✓  10 [webkit-engine] › tests/enamel.browser.ts:6:1 › older WebGL without explicit texture gradients retains all four maps and a usable globe (1.1s)
+  ✓  12 [webkit-engine] › tests/enamel.browser.ts:40:1 › four mipmapped maps shade real relief and roughness; Sun, markers and emission remain geographic (1.1s)
+  ✓  13 [webkit-engine] › tests/enamel.browser.ts:192:1 › decoded linear PNG data retain seam and pole conventions; full rotation and polar rendering (1.3s)
+  ✓  14 [webkit-engine] › tests/enamel.browser.ts:263:1 › context loss stops queued draws and leaves weather, time and Places usable (783ms)
+  ✓  15 [webkit-engine] › tests/enamel.browser.ts:293:1 › normal-map failure cleans up a partial load without preventing clock exploration (446ms)
+
+  15 passed (15.9s)

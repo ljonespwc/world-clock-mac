@@ -79,7 +79,8 @@ final class WorldsSharingTests: XCTestCase {
     let homeID = UUID(uuidString: "C2000000-0000-4000-8000-000000000101")!
     XCTAssertEqual(state.createWorld(named: "Toyo", id: workID, homeEntryID: homeID), workID)
     let honoluluID = UUID(uuidString: "C2000000-0000-4000-8000-000000000102")!
-    XCTAssertEqual(state.addPlace(honoluluResult, personalLabel: "Lance", id: honoluluID), honoluluID)
+    XCTAssertEqual(
+      state.addPlace(honoluluResult, personalLabel: "Lance", id: honoluluID), honoluluID)
     XCTAssertTrue(state.reorderPlaces(ids: [honoluluID, homeID]))
     XCTAssertTrue(state.setWorldView(.globe))
 
@@ -129,6 +130,106 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(restored.version, 1)
     XCTAssertEqual(restored.world, world)
     XCTAssertLessThan(data.count, WorldDocumentLimits.maximumFileBytes)
+  }
+
+  func testShareLinkValidationRequiresOpaqueCodeAndExactHTTPSOrigin() {
+    let origin = URL(string: "https://share.example")!
+    let code = "Abcdefghijklmnopqrstuvwxyz_12345"
+    XCTAssertEqual(code.count, WorldShareLink.codeLength)
+    XCTAssertTrue(WorldShareLinkService.validCode(code))
+    XCTAssertTrue(
+      WorldShareLinkService.validShareURL(
+        URL(string: "https://share.example/s/\(code)")!,
+        code: code,
+        origin: origin
+      )
+    )
+    XCTAssertFalse(WorldShareLinkService.validCode(String(repeating: "A", count: 31)))
+    XCTAssertFalse(WorldShareLinkService.validCode(String(repeating: ".", count: 32)))
+    XCTAssertFalse(
+      WorldShareLinkService.validShareURL(
+        URL(string: "https://other.example/s/\(code)")!,
+        code: code,
+        origin: origin
+      )
+    )
+    XCTAssertFalse(
+      WorldShareLinkService.validShareURL(
+        URL(string: "https://share.example/s/\(code)?extra=true")!,
+        code: code,
+        origin: origin
+      )
+    )
+  }
+
+  func testShareLinkServicePostsExactWorldDocumentAndAcceptsBoundedResponse() async throws {
+    let origin = URL(string: "https://share.example")!
+    let code = "Abcdefghijklmnopqrstuvwxyz_12345"
+    let responseBody = Data(
+      """
+      {"version":1,"code":"\(code)","url":"https://share.example/s/\(code)","expiresAt":"2099-01-01T00:00:00.000Z"}
+      """.utf8
+    )
+    let capture = ShareRequestCapture()
+    let service = WorldShareLinkService(origin: origin) { request in
+      await capture.record(request)
+      return (
+        responseBody,
+        HTTPURLResponse(
+          url: request.url!,
+          statusCode: 201,
+          httpVersion: "HTTP/1.1",
+          headerFields: ["Content-Type": "application/json; charset=utf-8"]
+        )!
+      )
+    }
+    let world = PersistedApplicationData.seed.worlds[0]
+
+    let link = try await service.createLink(for: world)
+    let recordedRequest = await capture.request
+    let request = try XCTUnwrap(recordedRequest)
+
+    XCTAssertEqual(request.url, URL(string: "https://share.example/api/snapshots"))
+    XCTAssertEqual(request.httpMethod, "POST")
+    XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+    XCTAssertEqual(request.httpBody, try WorldDocumentCodec.encode(world: world))
+    XCTAssertEqual(link.code, code)
+    XCTAssertEqual(link.url, URL(string: "https://share.example/s/\(code)"))
+  }
+
+  func testShareLinkServiceMapsRateLimitAndRejectsMismatchedLink() async throws {
+    let origin = URL(string: "https://share.example")!
+    let world = PersistedApplicationData.seed.worlds[0]
+    let limited = WorldShareLinkService(origin: origin) { request in
+      (
+        Data(),
+        HTTPURLResponse(url: request.url!, statusCode: 429, httpVersion: nil, headerFields: nil)!
+      )
+    }
+    await XCTAssertThrowsWorldShareLinkError(.serviceBusy) {
+      _ = try await limited.createLink(for: world)
+    }
+
+    let code = String(repeating: "A", count: WorldShareLink.codeLength)
+    let invalid = WorldShareLinkService(origin: origin) { request in
+      let data = Data(
+        """
+        {"version":1,"code":"\(code)","url":"https://attacker.example/s/\(code)","expiresAt":"2099-01-01T00:00:00Z"}
+        """.utf8
+      )
+      return (
+        data,
+        HTTPURLResponse(
+          url: request.url!,
+          statusCode: 201,
+          httpVersion: nil,
+          headerFields: ["Content-Type": "application/json"]
+        )!
+      )
+    }
+    await XCTAssertThrowsWorldShareLinkError(.invalidResponse) {
+      _ = try await invalid.createLink(for: world)
+    }
   }
 
   @MainActor
@@ -194,7 +295,8 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertValidationError(world, .invalidEntryName)
 
     world = PersistedApplicationData.seed.worlds[0]
-    world.entries[0].placeLabel = String(repeating: "L", count: WorldDocumentLimits.maximumLabelLength + 1)
+    world.entries[0].placeLabel = String(
+      repeating: "L", count: WorldDocumentLimits.maximumLabelLength + 1)
     XCTAssertValidationError(world, .invalidEntryName)
 
     world = PersistedApplicationData.seed.worlds[0]
@@ -240,87 +342,6 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(preview.preferredView, .ambient)
   }
 
-  func testWorldCardContentIsDeterministicAtFrozenInstant() throws {
-    let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-02T17:30:00Z"))
-    var world = PersistedApplicationData.seed.worlds[0]
-    world.name = "Toyo"
-    world.entries[2].personLabel = "Mum"
-    world.viewPreferences.clockFormat = .twentyFourHour
-
-    let first = WorldCardContent(world: world, selectedDate: instant)
-    let second = WorldCardContent(world: world, selectedDate: instant)
-
-    XCTAssertEqual(first, second)
-    XCTAssertEqual(first.worldName, "Toyo")
-    XCTAssertEqual(first.instant, "Wednesday, September 2")
-    XCTAssertEqual(first.entries[0].time, "10:30")
-    XCTAssertEqual(first.entries[2].displayName, "Mum")
-    XCTAssertEqual(first.entries[3].relativeDay, "Tomorrow")
-  }
-
-  func testWorldCardAccessibilitySummaryNamesMeaningfulPreviewContent() throws {
-    var world = PersistedApplicationData.seed.worlds[0]
-    world.entries[2].personLabel = "Mum"
-    let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-02T07:30:00Z"))
-
-    let summary = WorldCardContent(world: world, selectedDate: instant).accessibilitySummary
-
-    XCTAssertTrue(summary.contains("World Card for My World"))
-    XCTAssertTrue(summary.contains("Vancouver, home"))
-    XCTAssertTrue(summary.contains("Mum, London"))
-    XCTAssertTrue(summary.contains("Today") || summary.contains("Tomorrow") || summary.contains("Yesterday"))
-    XCTAssertTrue(summary.contains("Daylight") || summary.contains("Night") || summary.contains("Civil twilight"))
-  }
-
-  @MainActor
-  func testWorldCardRendersAtNativePixelSize() throws {
-    let content = WorldCardContent(
-      world: PersistedApplicationData.seed.worlds[0],
-      selectedDate: Date(timeIntervalSince1970: 1_788_370_200)
-    )
-    let png = try WorldCardRenderer.pngData(content: content)
-    let representation = try XCTUnwrap(NSBitmapImageRep(data: png))
-
-    XCTAssertEqual(representation.pixelsWide, 1_600)
-    XCTAssertEqual(representation.pixelsHigh, 1_000)
-  }
-
-  @MainActor
-  func testWorldCardMaximumDensityPreservesSupportedRowsAndHiddenCount() throws {
-    var world = PersistedApplicationData.seed.worlds[0]
-    world.name = "Maximum Density"
-    for order in world.entries.count..<9 {
-      world.entries.append(
-        WorldEntry(
-          id: UUID(uuidString: String(format: "E1000000-0000-4000-8000-%012d", order))!,
-          city: "Place \(order + 1)",
-          timeZoneIdentifier: "Etc/UTC",
-          coordinates: WorldCoordinates(latitude: Double(order), longitude: Double(order)),
-          order: order,
-          personLabel: "Person \(order + 1)",
-          placeLabel: nil
-        )
-      )
-    }
-
-    let content = WorldCardContent(
-      world: world,
-      selectedDate: Date(timeIntervalSince1970: 1_788_370_200)
-    )
-    let png = try WorldCardRenderer.pngData(content: content)
-    let representation = try XCTUnwrap(NSBitmapImageRep(data: png))
-
-    XCTAssertEqual(WorldCardContent.maximumVisibleEntries, 8)
-    XCTAssertEqual(content.entries.count, 8)
-    XCTAssertEqual(content.hiddenEntryCount, 1)
-    XCTAssertEqual(
-      content.entries.map(\.id),
-      Array(world.orderedEntries.prefix(WorldCardContent.maximumVisibleEntries)).map(\.id)
-    )
-    XCTAssertEqual(representation.pixelsWide, 1_600)
-    XCTAssertEqual(representation.pixelsHigh, 1_000)
-  }
-
   func testDocumentOpenRoutingOnlyAcceptsMeridianWorldExtension() {
     XCTAssertEqual(
       WorldDocumentOpenRoute.route(for: URL(fileURLWithPath: "/tmp/Family.meridianworld")),
@@ -343,6 +364,20 @@ final class WorldsSharingTests: XCTestCase {
     }
   }
 
+  private func XCTAssertThrowsWorldShareLinkError(
+    _ expected: WorldShareLinkError,
+    operation: () async throws -> Void,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) async {
+    do {
+      try await operation()
+      XCTFail("Expected WorldShareLinkError", file: file, line: line)
+    } catch {
+      XCTAssertEqual(error as? WorldShareLinkError, expected, file: file, line: line)
+    }
+  }
+
   @MainActor
   private func makeState(selectedDate: Date = Date(timeIntervalSince1970: 0)) -> ApplicationState {
     ApplicationState(
@@ -361,6 +396,14 @@ final class WorldsSharingTests: XCTestCase {
       timeZoneIdentifier: "Pacific/Honolulu",
       coordinates: WorldCoordinates(latitude: 21.3069, longitude: -157.8583)
     )
+  }
+}
+
+private actor ShareRequestCapture {
+  var request: URLRequest?
+
+  func record(_ request: URLRequest) {
+    self.request = request
   }
 }
 

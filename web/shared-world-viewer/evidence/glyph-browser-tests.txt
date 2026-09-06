@@ -1,0 +1,103 @@
+
+> meridian-shared-world-viewer@0.1.0 test:browser
+> playwright test
+
+[WebServer] (node:56727) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56754) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56755) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56758) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56785) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56814) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56817) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56818) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 66 tests using 2 workers
+
+(node:56820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chrome] › tests/viewer.browser.ts:7:1 › bounded maximum-size fragment survives browser navigation (1.5s)
+  ✓   1 [chrome] › tests/live-access.browser.ts:3:1 › live review uses current clock, real endpoint path and no captured fixture fallback (2.0s)
+  ✓   3 [chrome] › tests/viewer.browser.ts:16:1 › time ruler expands honestly beyond three days and resets (644ms)
+  ✓   5 [chrome] › tests/viewer.browser.ts:29:1 › untrusted names remain inert text (418ms)
+  ✓   6 [chrome] › tests/viewer.browser.ts:45:1 › Places and exact snapshot download; no persistence or external network (751ms)
+  ✓   4 [chrome] › tests/weather-glyph.browser.ts:9:1 › built live-mode Places and Globe render the selected current/hourly glyph (1.4s)
+  ✓   7 [chrome] › tests/viewer.browser.ts:74:1 › one instant survives view switches, row focus, time travel and Return to Now (818ms)
+  ✓   9 [chrome] › tests/viewer.browser.ts:105:1 › keyboard row lane scrubbing and shared ruler (467ms)
+  ✓  10 [chrome] › tests/viewer.browser.ts:132:1 › globe markers, drag, keyboard rotation and zoom change pixels without changing instant (973ms)
+  ✓   8 [chrome] › tests/weather-glyph.browser.ts:50:1 › all conditions and fallback render visibly; night, narrow, contrast and daylight lanes remain correct (2.9s)
+  ✓  11 [chrome] › tests/viewer.browser.ts:164:1 › invalid, unsupported, oversized and missing input never renders places or download (950ms)
+  ✓  13 [chrome] › tests/viewer.browser.ts:189:1 › dense and long labels reflow at narrow widths and preserve all entries (705ms)
+  ✓  12 [chrome] › tests/weather.browser.ts:8:1 › weather success, hourly selection, no scrub requests, legal treatment and exact download (2.6s)
+  ✓  14 [chrome] › tests/viewer.browser.ts:214:1 › keyboard accessibility, contrast and reduced motion in both views (2.0s)
+  ✓  16 [chrome] › tests/viewer.browser.ts:228:1 › no store listing is invented; informational dialog closes with Escape (349ms)
+  ✓  15 [chrome] › tests/weather.browser.ts:75:1 › slow weather leaves clock and interaction ready (2.8s)
+  ✓  17 [chrome] › tests/viewer.browser.ts:241:1 › settled globe performs no repeated draws or network polling (2.9s)
+  ✓  18 [chrome] › tests/weather.browser.ts:98:3 › weather state 4182 preserves the viewer (1.9s)
+  ✓  19 [chrome] › tests/viewer.browser.ts:260:1 › core works offline after loading; texture failure retains usable details (1.3s)
+  ✓  21 [chrome] › tests/viewer.browser.ts:287:1 › production has no review-mode fallback, no page errors (551ms)
+(node:57038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  20 [chrome] › tests/weather.browser.ts:98:3 › weather state 4183 preserves the viewer (1.5s)
+  ✓  23 [chrome] › tests/weather.browser.ts:98:3 › weather state 4184 preserves the viewer (1.4s)
+(node:57058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  22 [firefox-engine] › tests/live-access.browser.ts:3:1 › live review uses current clock, real endpoint path and no captured fixture fallback (1.4s)
+  ✓  25 [firefox-engine] › tests/weather-glyph.browser.ts:9:1 › built live-mode Places and Globe render the selected current/hourly glyph (1.1s)
+  ✓  24 [firefox-engine] › tests/viewer.browser.ts:7:1 › bounded maximum-size fragment survives browser navigation (2.1s)
+  ✓  27 [firefox-engine] › tests/viewer.browser.ts:16:1 › time ruler expands honestly beyond three days and resets (556ms)
+  ✓  28 [firefox-engine] › tests/viewer.browser.ts:29:1 › untrusted names remain inert text (405ms)
+  ✓  29 [firefox-engine] › tests/viewer.browser.ts:45:1 › Places and exact snapshot download; no persistence or external network (449ms)
+  ✓  30 [firefox-engine] › tests/viewer.browser.ts:74:1 › one instant survives view switches, row focus, time travel and Return to Now (917ms)
+  ✓  26 [firefox-engine] › tests/weather-glyph.browser.ts:50:1 › all conditions and fallback render visibly; night, narrow, contrast and daylight lanes remain correct (3.6s)
+  ✓  31 [firefox-engine] › tests/viewer.browser.ts:105:1 › keyboard row lane scrubbing and shared ruler (451ms)
+  ✓  33 [firefox-engine] › tests/viewer.browser.ts:132:1 › globe markers, drag, keyboard rotation and zoom change pixels without changing instant (761ms)
+  ✓  34 [firefox-engine] › tests/viewer.browser.ts:164:1 › invalid, unsupported, oversized and missing input never renders places or download (905ms)
+  ✓  35 [firefox-engine] › tests/viewer.browser.ts:189:1 › dense and long labels reflow at narrow widths and preserve all entries (795ms)
+  ✓  32 [firefox-engine] › tests/weather.browser.ts:8:1 › weather success, hourly selection, no scrub requests, legal treatment and exact download (3.5s)
+  ✓  37 [firefox-engine] › tests/weather.browser.ts:75:1 › slow weather leaves clock and interaction ready (1.8s)
+  ✓  36 [firefox-engine] › tests/viewer.browser.ts:214:1 › keyboard accessibility, contrast and reduced motion in both views (3.4s)
+  ✓  39 [firefox-engine] › tests/viewer.browser.ts:228:1 › no store listing is invented; informational dialog closes with Escape (365ms)
+  ✓  38 [firefox-engine] › tests/weather.browser.ts:98:3 › weather state 4182 preserves the viewer (1.7s)
+  ✓  41 [firefox-engine] › tests/weather.browser.ts:98:3 › weather state 4183 preserves the viewer (1.5s)
+  ✓  40 [firefox-engine] › tests/viewer.browser.ts:241:1 › settled globe performs no repeated draws or network polling (3.0s)
+  ✓  42 [firefox-engine] › tests/weather.browser.ts:98:3 › weather state 4184 preserves the viewer (1.5s)
+  ✓  43 [firefox-engine] › tests/viewer.browser.ts:260:1 › core works offline after loading; texture failure retains usable details (751ms)
+(node:57190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  44 [firefox-engine] › tests/viewer.browser.ts:287:1 › production has no review-mode fallback, no page errors (495ms)
+(node:57199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  45 [webkit-engine] › tests/live-access.browser.ts:3:1 › live review uses current clock, real endpoint path and no captured fixture fallback (2.6s)
+  ✓  46 [webkit-engine] › tests/viewer.browser.ts:7:1 › bounded maximum-size fragment survives browser navigation (2.7s)
+  ✓  47 [webkit-engine] › tests/weather-glyph.browser.ts:9:1 › built live-mode Places and Globe render the selected current/hourly glyph (640ms)
+  ✓  48 [webkit-engine] › tests/viewer.browser.ts:16:1 › time ruler expands honestly beyond three days and resets (668ms)
+  ✓  50 [webkit-engine] › tests/viewer.browser.ts:29:1 › untrusted names remain inert text (309ms)
+  ✓  51 [webkit-engine] › tests/viewer.browser.ts:45:1 › Places and exact snapshot download; no persistence or external network (411ms)
+  ✓  52 [webkit-engine] › tests/viewer.browser.ts:74:1 › one instant survives view switches, row focus, time travel and Return to Now (639ms)
+  ✓  53 [webkit-engine] › tests/viewer.browser.ts:105:1 › keyboard row lane scrubbing and shared ruler (392ms)
+  ✓  54 [webkit-engine] › tests/viewer.browser.ts:132:1 › globe markers, drag, keyboard rotation and zoom change pixels without changing instant (687ms)
+  ✓  49 [webkit-engine] › tests/weather-glyph.browser.ts:50:1 › all conditions and fallback render visibly; night, narrow, contrast and daylight lanes remain correct (2.9s)
+  ✓  55 [webkit-engine] › tests/viewer.browser.ts:164:1 › invalid, unsupported, oversized and missing input never renders places or download (720ms)
+  ✓  57 [webkit-engine] › tests/viewer.browser.ts:189:1 › dense and long labels reflow at narrow widths and preserve all entries (514ms)
+  ✓  56 [webkit-engine] › tests/weather.browser.ts:8:1 › weather success, hourly selection, no scrub requests, legal treatment and exact download (3.2s)
+  ✓  58 [webkit-engine] › tests/viewer.browser.ts:214:1 › keyboard accessibility, contrast and reduced motion in both views (2.6s)
+  ✓  60 [webkit-engine] › tests/viewer.browser.ts:228:1 › no store listing is invented; informational dialog closes with Escape (305ms)
+  ✓  59 [webkit-engine] › tests/weather.browser.ts:75:1 › slow weather leaves clock and interaction ready (1.7s)
+  ✓  62 [webkit-engine] › tests/weather.browser.ts:98:3 › weather state 4182 preserves the viewer (1.6s)
+  ✓  61 [webkit-engine] › tests/viewer.browser.ts:241:1 › settled globe performs no repeated draws or network polling (2.9s)
+  ✓  64 [webkit-engine] › tests/viewer.browser.ts:260:1 › core works offline after loading; texture failure retains usable details (623ms)
+  ✓  65 [webkit-engine] › tests/viewer.browser.ts:287:1 › production has no review-mode fallback, no page errors (471ms)
+  ✓  63 [webkit-engine] › tests/weather.browser.ts:98:3 › weather state 4183 preserves the viewer (1.6s)
+  ✓  66 [webkit-engine] › tests/weather.browser.ts:98:3 › weather state 4184 preserves the viewer (1.5s)
+
+  66 passed (52.8s)

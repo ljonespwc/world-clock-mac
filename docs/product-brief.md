@@ -483,7 +483,7 @@ This is a product constraint, not a complete technical design.
 - Reproduce the accepted visual system and interaction intent with appropriate web technology; do not attempt to run SwiftUI or ship the Metal renderer to the browser.
 - Keep shared Worlds immutable and read-only. The viewer provides no account, editing, synchronization, presence, administration, analytics, or continuing sender-recipient relationship.
 - Fetch live place-level weather from Apple Weather through a separately deployed, narrowly scoped WeatherKit REST service. Never ship Apple credentials to the browser or store weather in the World definition.
-- Keep the service stateless apart from bounded response caching. Accept only the minimum validated coordinates and presentation preferences needed for one shared World; enforce entry, request, response, rate, and abuse limits; and return only Meridian's current/hourly weather fields with provider timestamps and expiration metadata.
+- Keep the service state limited to expiring immutable World snapshots, bounded abuse counters, and weather response caching. Derive weather coordinates and presentation preferences only from the validated snapshot; enforce entry, request, response, rate, and abuse limits; and return only Meridian's current/hourly weather fields with provider timestamps and expiration metadata.
 - Preserve complete time, daylight, Globe, and download behavior when weather is loading, stale, outside the available forecast, or unavailable. Do not invent historical weather or precision beyond the provider window.
 
 ### Rendering and motion

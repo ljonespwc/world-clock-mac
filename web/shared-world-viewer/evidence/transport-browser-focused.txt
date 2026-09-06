@@ -1,0 +1,67 @@
+
+> meridian-shared-world-viewer@0.1.0 test:browser
+> playwright test tests/transport.browser.ts
+
+[WebServer] (node:71523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71561) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71670) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71671) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:71671) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 2 workers
+
+(node:71673) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71674) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chrome] › tests/transport.browser.ts:7:1 › short link renders Places and Globe from one snapshot, exact download, one authorized weather call (1.3s)
+  ✓   3 [chrome] › tests/transport.browser.ts:61:1 › native-like upload preserves bytes and immutable old links after edited reshare (379ms)
+  ✓   2 [firefox-engine] › tests/transport.browser.ts:7:1 › short link renders Places and Globe from one snapshot, exact download, one authorized weather call (1.9s)
+  ✓   4 [chrome] › tests/transport.browser.ts:96:1 › 64 entries and exact 256 KiB upload survive short-link browser flow at 390px (530ms)
+  ✓   5 [firefox-engine] › tests/transport.browser.ts:61:1 › native-like upload preserves bytes and immutable old links after edited reshare (526ms)
+  ✓   6 [chrome] › tests/transport.browser.ts:123:1 › crawler gets specific metadata and no scripts or weather (244ms)
+  ✓   8 [chrome] › tests/transport.browser.ts:148:1 › expired, removed, missing and malformed shared links show honest HTTP and page states (344ms)
+  ✓   9 [chrome] › tests/transport.browser.ts:170:1 › unavailable snapshot response cannot fall back to example or injected proxy text (258ms)
+  ✓   7 [firefox-engine] › tests/transport.browser.ts:96:1 › 64 entries and exact 256 KiB upload survive short-link browser flow at 390px (987ms)
+  ✓  11 [firefox-engine] › tests/transport.browser.ts:123:1 › crawler gets specific metadata and no scripts or weather (294ms)
+  ✓  10 [chrome] › tests/transport.browser.ts:187:1 › weather failure preserves complete viewer and selected instant (553ms)
+  ✓  12 [firefox-engine] › tests/transport.browser.ts:148:1 › expired, removed, missing and malformed shared links show honest HTTP and page states (400ms)
+  ✓  13 [chrome] › tests/transport.browser.ts:213:1 › product rename changes presentation and acquisition, never user content or document format (321ms)
+  ✓  14 [firefox-engine] › tests/transport.browser.ts:170:1 › unavailable snapshot response cannot fall back to example or injected proxy text (294ms)
+(node:71764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 [firefox-engine] › tests/transport.browser.ts:187:1 › weather failure preserves complete viewer and selected instant (757ms)
+  ✓  17 [firefox-engine] › tests/transport.browser.ts:213:1 › product rename changes presentation and acquisition, never user content or document format (334ms)
+  ✓  16 [webkit-engine] › tests/transport.browser.ts:7:1 › short link renders Places and Globe from one snapshot, exact download, one authorized weather call (1.2s)
+  ✓  18 [webkit-engine] › tests/transport.browser.ts:61:1 › native-like upload preserves bytes and immutable old links after edited reshare (376ms)
+  ✓  19 [webkit-engine] › tests/transport.browser.ts:96:1 › 64 entries and exact 256 KiB upload survive short-link browser flow at 390px (478ms)
+  ✓  20 [webkit-engine] › tests/transport.browser.ts:123:1 › crawler gets specific metadata and no scripts or weather (213ms)
+  ✓  21 [webkit-engine] › tests/transport.browser.ts:148:1 › expired, removed, missing and malformed shared links show honest HTTP and page states (238ms)
+  ✓  22 [webkit-engine] › tests/transport.browser.ts:170:1 › unavailable snapshot response cannot fall back to example or injected proxy text (220ms)
+  ✓  23 [webkit-engine] › tests/transport.browser.ts:187:1 › weather failure preserves complete viewer and selected instant (499ms)
+  ✓  24 [webkit-engine] › tests/transport.browser.ts:213:1 › product rename changes presentation and acquisition, never user content or document format (281ms)
+
+  24 passed (12.5s)

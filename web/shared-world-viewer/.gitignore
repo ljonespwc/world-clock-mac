@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.browser-cache/
+.env*
+!.env.example
+
+.local-snapshots/
+.vercel
+supabase/.temp/

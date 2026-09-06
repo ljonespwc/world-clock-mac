@@ -1,0 +1,6 @@
+
+> meridian-shared-world-viewer@0.1.0 format:check
+> prettier --check src shared server tests scripts *.ts *.json index.html
+
+Checking formatting...
+All matched files use Prettier code style!

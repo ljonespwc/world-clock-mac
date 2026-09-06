@@ -1,6 +1,6 @@
 # M10.6 web execution contract
 
-**Status:** Resumed by Lance on September 5, 2026 from the preserved isolated candidate. The local viewer and live WeatherKit path are under review. The short opaque-link and immutable hosted-snapshot architecture is approved for the later native-to-public integration steps; deployment, acceptance, and release remain separately gated.
+**Status:** Integrated and deployed to the temporary production origin on September 6, 2026. The native Create Link / Preview / Copy / Share flow and the minimal Vercel/Supabase transport are implemented and under Lance's hands-on review. M10.6 acceptance and M11 remain separately gated.
 
 **Accepted native baseline:** `7ba3b1dbd30ece0289dc0b851cd466aae50ce4df` — Complete M10.5 visual identity refinement.
 
@@ -159,7 +159,7 @@ The service is not a general Meridian backend. Its bounded responsibilities are 
 
 An existing link never follows later edits on the sender's Mac. Sharing a revised World creates a new immutable snapshot and a new link. Anyone holding a valid link can view its shared contents, so the native privacy preview must remain explicit and the public implementation must define retention, expiry, revocation, deletion limitations, abuse controls, minimal logs, cost ceilings, cache behavior, failure states, and rollback before deployment.
 
-Local implementation and this architecture decision do not authorize a cloud provider, domain purchase, public endpoint, deployment, or release. The primary task retains those gates and the complete native create-link, share-sheet, download, and import-loop verification.
+Lance authorized the temporary Vercel origin and minimal Supabase project on September 6, 2026. That authorization covers only this immutable-snapshot and snapshot-authorized-weather service; domain purchase, product naming, M10.6 acceptance, App Store release, and M11 remain separate gates.
 
 ## Verification and evidence
 
@@ -177,6 +177,6 @@ Before handoff, Astra must provide:
 
 ## Acceptance and handoff gate
 
-Astra stops its first pass with a complete local candidate. It does not commit, push, deploy, publish, choose or purchase a domain, create WeatherKit credentials or a live service, change the native application, mark M10.6 accepted, or begin M10.7 or M11.
+Astra's isolated first pass stopped with a complete local candidate. The primary task subsequently reviewed and integrated it, created the authorized minimal providers, deployed the temporary production origin, and wired the native application. No domain was purchased, M10.6 was not accepted, and M11 did not begin.
 
 The primary task reviews the local candidate and may send bounded corrections. Only Lance can accept the visual and product result and authorize integration, commit, push, hosting, or later milestones.

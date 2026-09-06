@@ -1,0 +1,16 @@
+{
+  "browser": "152.0.7977.76",
+  "origin": "http://127.0.0.1:4180",
+  "elapsedSeconds": 12.004222333,
+  "rendererTaskSeconds": 0.015406,
+  "rendererTaskCPUPercent": 0.12833817612364945,
+  "scriptSeconds": 0.00391,
+  "layoutSeconds": 0,
+  "heapBytes": 5131960,
+  "drawsBefore": "1",
+  "drawsAfter": "1",
+  "settledRequests": [],
+  "externalRequests": [],
+  "consoleErrors": [],
+  "note": "CDP renderer task time is a CPU proxy, not whole-browser/GPU energy. Real 12-second wall-clock sample with fixed displayed review time."
+}

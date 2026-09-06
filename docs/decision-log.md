@@ -384,3 +384,19 @@ Durable decisions for the product and its development environment. The product b
 - Globe scrubbing changes the existing canonical selected instant, which already drives its lighting, marker daylight state, detail time, solar data, and forecast presentation. Return to Now is provided once by the shared ruler; the former duplicate Globe-rail action is removed.
 - The visible “Drag to turn · Scroll to zoom” note is removed from the Globe canvas. Its VoiceOver hint remains on the interactive globe, including rotation, zoom, and marker-selection guidance.
 - Native verification passed 45 focused Globe, time-travel, and visual-system tests; all 177 tests; a warnings-as-errors universal `x86_64 arm64` Release build; and a signed Hooli interaction pass covering Globe scrub, lighting change, Places/Globe switching, and Return to Now. Lance accepted this native refinement and authorized its scoped commit and push. M10.6 itself remains open, and M11 has not begun.
+
+## 2026-09-06 — Deploy the minimal Shared World transport and replace PNG sharing
+
+- Lance authorized the smallest complete hosted M10.6 service. The temporary production origin is Vercel project `world-clock-shared-viewer`; immutable snapshots and distributed rate buckets use Supabase project `world-clock-shared-viewer` in `us-west-1` on free Nano compute.
+- The database has exactly two private, row-level-security-protected tables: expiring immutable snapshot bytes and rate buckets. There are no user accounts, editable Worlds, listing/search endpoints, synchronization, presence, analytics, or client table access.
+- A share is the exact validated `.meridianworld` v1 bytes stored for 30 days behind a 192-bit opaque bearer code. World-specific metadata, viewer data, exact download, and server-authorized WeatherKit coordinates all resolve from that frozen snapshot. Preview crawlers do not invoke WeatherKit.
+- Native Share World now presents the disclosed World, creates one link, and offers Preview in Browser, Copy Link, and the standard macOS Share Link picker. The picker receives only the URL. The superseded production World Card/PNG renderer was removed; M9's historical evidence remains valid.
+- The provisional product name and temporary origin are presentation/deployment inputs. A future rename changes configuration and future URLs rather than the version 1 document schema; domain selection remains an M11 gate.
+- This deployment and integration do not accept M10.6, authorize a commit or push, purchase a domain, begin M11, or claim final App Store acquisition verification.
+
+## 2026-09-06 — Accept M10.6 Shared World link distribution
+
+- Lance accepted the native Create Link, Preview in Browser, Copy Link, and Share Link flow; the read-only Places/Globe viewer; live WeatherKit presentation; and the World-specific Slack and Messages unfurls after hands-on review.
+- Closeout verification passed 60 web unit/integration tests, 126 browser tests across Chrome, Firefox, and WebKit, 29 focused native sharing/visual tests, all 176 native tests, and a warnings-as-errors universal `x86_64 arm64` Release build. A final production smoke verified snapshot creation, exact-byte download, current weather, Globe, synchronized time travel, crawler metadata, the intentional 1200×630 preview image, and rejection of malformed or private-range requests.
+- M10.6 remains the narrow exception recorded above: immutable bearer-link snapshots, read-only presentation, exact independent download/import, bounded live WeatherKit, and acquisition. It does not authorize accounts, editing, synchronization, presence, analytics, or a general browser product.
+- Final product naming, custom domain, App Store destination, signed clean-install acquisition verification, beta, archive validation, and submission readiness remain M11 work. M11 has not begun.

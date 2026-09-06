@@ -1,0 +1,934 @@
+{
+  "config": {
+    "argv": [
+      "/Users/lancejones/.nvm/versions/node/v22.16.0/bin/node",
+      "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/node_modules/.bin/playwright",
+      "test",
+      "tests/transport.browser.ts"
+    ],
+    "configFile": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/playwright.config.ts",
+    "rootDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chrome",
+        "name": "chrome",
+        "testDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.browser.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "firefox-engine",
+        "name": "firefox-engine",
+        "testDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.browser.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "webkit-engine",
+        "name": "webkit-engine",
+        "testDir": "/Users/lancejones/.codex/worktrees/c69d/world-clock-mac/web/shared-world-viewer/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.browser.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "transport.browser.ts",
+      "file": "transport.browser.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "short link renders Places and Globe from one snapshot, exact download, one authorized weather call",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1253,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:25.492Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-58f76b8b974e3f22b213",
+          "file": "transport.browser.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "native-like upload preserves bytes and immutable old links after edited reshare",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 379,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:27.670Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-7f731ee5e5b011af6591",
+          "file": "transport.browser.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "64 entries and exact 256 KiB upload survive short-link browser flow at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 530,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:28.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-757ffc50bbb2b478f234",
+          "file": "transport.browser.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "crawler gets specific metadata and no scripts or weather",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 244,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:28.599Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-11158a0308888676a649",
+          "file": "transport.browser.ts",
+          "line": 123,
+          "column": 1
+        },
+        {
+          "title": "expired, removed, missing and malformed shared links show honest HTTP and page states",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 344,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:28.854Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-3ba32be2ab1db34f7cf3",
+          "file": "transport.browser.ts",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "unavailable snapshot response cannot fall back to example or injected proxy text",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:29.206Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-538b1e9ab6258f4a8668",
+          "file": "transport.browser.ts",
+          "line": 170,
+          "column": 1
+        },
+        {
+          "title": "weather failure preserves complete viewer and selected instant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 553,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:29.470Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-c2a6e67cf6483eb48519",
+          "file": "transport.browser.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "product rename changes presentation and acquisition, never user content or document format",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 321,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:30.033Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-c09795d732201d24c946",
+          "file": "transport.browser.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "short link renders Places and Globe from one snapshot, exact download, one authorized weather call",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1901,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:25.501Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-966837785120e8a9b654",
+          "file": "transport.browser.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "native-like upload preserves bytes and immutable old links after edited reshare",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 526,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:28.097Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-c45739c9561abfe520f3",
+          "file": "transport.browser.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "64 entries and exact 256 KiB upload survive short-link browser flow at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 987,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:28.629Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-e6d6e2ce7da4ece18070",
+          "file": "transport.browser.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "crawler gets specific metadata and no scripts or weather",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 294,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:29.622Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-70cb1b0bac34b5b883d9",
+          "file": "transport.browser.ts",
+          "line": 123,
+          "column": 1
+        },
+        {
+          "title": "expired, removed, missing and malformed shared links show honest HTTP and page states",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 400,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:29.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-320cfa30a6d7930e0a25",
+          "file": "transport.browser.ts",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "unavailable snapshot response cannot fall back to example or injected proxy text",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 294,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:30.328Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-26210e68030dc82c2f2e",
+          "file": "transport.browser.ts",
+          "line": 170,
+          "column": 1
+        },
+        {
+          "title": "weather failure preserves complete viewer and selected instant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 757,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:30.626Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-f32350c83c577995ac11",
+          "file": "transport.browser.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "product rename changes presentation and acquisition, never user content or document format",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 334,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:31.388Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-b89b99315ae41b37386e",
+          "file": "transport.browser.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "short link renders Places and Globe from one snapshot, exact download, one authorized weather call",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1169,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:30.854Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-2719d16fc375628c1842",
+          "file": "transport.browser.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "native-like upload preserves bytes and immutable old links after edited reshare",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 376,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:32.285Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-9d9d78290868609037f0",
+          "file": "transport.browser.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "64 entries and exact 256 KiB upload survive short-link browser flow at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 478,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:32.666Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-71412a6d2105d78e96a8",
+          "file": "transport.browser.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "crawler gets specific metadata and no scripts or weather",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 213,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:33.148Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-45882a0eb0b7e5b64065",
+          "file": "transport.browser.ts",
+          "line": 123,
+          "column": 1
+        },
+        {
+          "title": "expired, removed, missing and malformed shared links show honest HTTP and page states",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 238,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:33.365Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-8927faadac05f413be49",
+          "file": "transport.browser.ts",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "unavailable snapshot response cannot fall back to example or injected proxy text",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 220,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:33.607Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-e521093b5b88da801199",
+          "file": "transport.browser.ts",
+          "line": 170,
+          "column": 1
+        },
+        {
+          "title": "weather failure preserves complete viewer and selected instant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 499,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:33.831Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-829cd428f24dd967221e",
+          "file": "transport.browser.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "product rename changes presentation and acquisition, never user content or document format",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 281,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-06T15:05:34.337Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-bc602f910dc3596e4810",
+          "file": "transport.browser.ts",
+          "line": 213,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-06T15:05:22.161Z",
+    "duration": 12497.767,
+    "expected": 24,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

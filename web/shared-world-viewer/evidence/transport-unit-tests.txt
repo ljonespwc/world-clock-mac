@@ -1,0 +1,374 @@
+
+> meridian-shared-world-viewer@0.1.0 test
+> tsx --test tests/*.test.ts
+
+TAP version 13
+# Subtest: exact byte roundtrip, deep freeze, order and non-first Home preserved
+ok 1 - exact byte roundtrip, deep freeze, order and non-first Home preserved
+  ---
+  duration_ms: 2.819208
+  type: 'test'
+  ...
+# Subtest: valid fixture five
+ok 2 - valid fixture five
+  ---
+  duration_ms: 0.545875
+  type: 'test'
+  ...
+# Subtest: valid fixture dense
+ok 3 - valid fixture dense
+  ---
+  duration_ms: 3.9775
+  type: 'test'
+  ...
+# Subtest: valid fixture long
+ok 4 - valid fixture long
+  ---
+  duration_ms: 0.555042
+  type: 'test'
+  ...
+# Subtest: valid fixture 24h
+ok 5 - valid fixture 24h
+  ---
+  duration_ms: 0.398125
+  type: 'test'
+  ...
+# Subtest: valid fixture boundaries
+ok 6 - valid fixture boundaries
+  ---
+  duration_ms: 0.46525
+  type: 'test'
+  ...
+# Subtest: valid fixture weather
+ok 7 - valid fixture weather
+  ---
+  duration_ms: 0.477458
+  type: 'test'
+  ...
+# Subtest: valid fixture stale
+ok 8 - valid fixture stale
+  ---
+  duration_ms: 0.342834
+  type: 'test'
+  ...
+# Subtest: valid fixture no-weather
+ok 9 - valid fixture no-weather
+  ---
+  duration_ms: 0.373167
+  type: 'test'
+  ...
+# Subtest: reject fixture malformed
+ok 10 - reject fixture malformed
+  ---
+  duration_ms: 0.335042
+  type: 'test'
+  ...
+# Subtest: reject fixture version
+ok 11 - reject fixture version
+  ---
+  duration_ms: 0.083375
+  type: 'test'
+  ...
+# Subtest: reject fixture format
+ok 12 - reject fixture format
+  ---
+  duration_ms: 0.069666
+  type: 'test'
+  ...
+# Subtest: reject fixture oversized
+ok 13 - reject fixture oversized
+  ---
+  duration_ms: 0.03375
+  type: 'test'
+  ...
+# Subtest: reject fixture duplicate-id
+ok 14 - reject fixture duplicate-id
+  ---
+  duration_ms: 0.119834
+  type: 'test'
+  ...
+# Subtest: reject fixture duplicate-order
+ok 15 - reject fixture duplicate-order
+  ---
+  duration_ms: 0.140666
+  type: 'test'
+  ...
+# Subtest: reject fixture home
+ok 16 - reject fixture home
+  ---
+  duration_ms: 0.274667
+  type: 'test'
+  ...
+# Subtest: reject fixture timezone
+ok 17 - reject fixture timezone
+  ---
+  duration_ms: 0.200583
+  type: 'test'
+  ...
+# Subtest: reject fixture coordinates
+ok 18 - reject fixture coordinates
+  ---
+  duration_ms: 0.140667
+  type: 'test'
+  ...
+# Subtest: all native preference values accepted without altering ambient preference
+ok 19 - all native preference values accepted without altering ambient preference
+  ---
+  duration_ms: 7.591834
+  type: 'test'
+  ...
+# Subtest: missing fields, unknown fields, string lengths, null labels, control characters and preferences
+ok 20 - missing fields, unknown fields, string lengths, null labels, control characters and preferences
+  ---
+  duration_ms: 1.153125
+  type: 'test'
+  ...
+# Subtest: UUIDs compare case-insensitively, nested duplicate keys and prototype keys rejected
+ok 21 - UUIDs compare case-insensitively, nested duplicate keys and prototype keys rejected
+  ---
+  duration_ms: 0.246667
+  type: 'test'
+  ...
+# Subtest: UTF8, incomplete base64, nested input and exact byte limit
+ok 22 - UTF8, incomplete base64, nested input and exact byte limit
+  ---
+  duration_ms: 0.643958
+  type: 'test'
+  ...
+# Subtest: spring and fall DST formatting, fractional offsets, international date line
+ok 23 - spring and fall DST formatting, fractional offsets, international date line
+  ---
+  duration_ms: 5.68175
+  type: 'test'
+  ...
+# Subtest: civil lane gaps move forward; repeated hours use first occurrence; midnight is next day
+ok 24 - civil lane gaps move forward; repeated hours use first occurrence; midnight is next day
+  ---
+  duration_ms: 1.517667
+  type: 'test'
+  ...
+# Subtest: clock formats and date-aware abbreviations
+ok 25 - clock formats and date-aware abbreviations
+  ---
+  duration_ms: 1.683083
+  type: 'test'
+  ...
+# Subtest: canonical instant freezes during exploration and resumes current time
+ok 26 - canonical instant freezes during exploration and resumes current time
+  ---
+  duration_ms: 0.227666
+  type: 'test'
+  ...
+# Subtest: solar solstice events, polar states, local DST day length and after-dark transition
+ok 27 - solar solstice events, polar states, local DST day length and after-dark transition
+  ---
+  duration_ms: 6.598625
+  type: 'test'
+  ...
+# Subtest: globe coordinates, focus and equinox solar direction
+ok 28 - globe coordinates, focus and equinox solar direction
+  ---
+  duration_ms: 0.225042
+  type: 'test'
+  ...
+# Subtest: captured weather validates references and preserves explicit timestamps while exploring
+ok 29 - captured weather validates references and preserves explicit timestamps while exploring
+  ---
+  duration_ms: 0.363458
+  type: 'test'
+  ...
+# Subtest: all four runtime maps match the approved self-contained enamel package
+ok 30 - all four runtime maps match the approved self-contained enamel package
+  ---
+  duration_ms: 4.776917
+  type: 'test'
+  ...
+# Subtest: current Apple data-source attribution normalizes without broadening trusted URLs
+ok 31 - current Apple data-source attribution normalizes without broadening trusted URLs
+  ---
+  duration_ms: 2.128375
+  type: 'test'
+  ...
+# Subtest: Apple JWT exact headers/claims and clock rollback produce valid current issuance
+ok 32 - Apple JWT exact headers/claims and clock rollback produce valid current issuance
+  ---
+  duration_ms: 5.407708
+  type: 'test'
+  ...
+# Subtest: private file loads only four values, respects process values, and excludes secrets from child builds
+ok 33 - private file loads only four values, respects process values, and excludes secrets from child builds
+  ---
+  duration_ms: 3.564375
+  type: 'test'
+  ...
+# Subtest: upstream rejection and network exceptions retain only safe diagnostic status
+ok 34 - upstream rejection and network exceptions retain only safe diagnostic status
+  ---
+  duration_ms: 1.027291
+  type: 'test'
+  ...
+# Subtest: local live adapter limits origin, coordinates, input size and static files
+ok 35 - local live adapter limits origin, coordinates, input size and static files
+  ---
+  duration_ms: 24.128375
+  type: 'test'
+  ...
+# Subtest: five-place exact-byte upload, shared metadata, frozen resolution and download; independent repeated sharing
+ok 36 - five-place exact-byte upload, shared metadata, frozen resolution and download; independent repeated sharing
+  ---
+  duration_ms: 28.43375
+  type: 'test'
+  ...
+# Subtest: codes have fixed 192-bit random shape, no identifiers or sequence; collision retry never overwrites
+ok 37 - codes have fixed 192-bit random shape, no identifiers or sequence; collision retry never overwrites
+  ---
+  duration_ms: 45.595459
+  type: 'test'
+  ...
+# Subtest: strict validation before storage: native constraints, 64 entries, full byte bound and UTF8
+ok 38 - strict validation before storage: native constraints, 64 entries, full byte bound and UTF8
+  ---
+  duration_ms: 10.597708
+  type: 'test'
+  ...
+# Subtest: persistent store restart, caller mutation, expiry, deletion, tombstone retirement and capacity
+ok 39 - persistent store restart, caller mutation, expiry, deletion, tombstone retirement and capacity
+  ---
+  duration_ms: 13.036875
+  type: 'test'
+  ...
+# Subtest: safe crawler metadata, escaping and rename-safe protocol; no WeatherKit on preview, HEAD or download
+ok 40 - safe crawler metadata, escaping and rename-safe protocol; no WeatherKit on preview, HEAD or download
+  ---
+  duration_ms: 3.900375
+  type: 'test'
+  ...
+# Subtest: weather derives and deduplicates only stored coordinates, no arbitrary proxy, cached across links, 64 bound
+ok 41 - weather derives and deduplicates only stored coordinates, no arbitrary proxy, cached across links, 64 bound
+  ---
+  duration_ms: 30.80825
+  type: 'test'
+  ...
+# Subtest: late weather is withheld after revocation and provider failure leaves exact document usable
+ok 42 - late weather is withheld after revocation and provider failure leaves exact document usable
+  ---
+  duration_ms: 13.443709
+  type: 'test'
+  ...
+# Subtest: honest missing/malformed/expired/revoked/unavailable states and fail-closed controls
+ok 43 - honest missing/malformed/expired/revoked/unavailable states and fail-closed controls
+  ---
+  duration_ms: 1.664458
+  type: 'test'
+  ...
+# Subtest: local ceilings, stream bounds/deadlines, and browser response validation
+ok 44 - local ceilings, stream bounds/deadlines, and browser response validation
+  ---
+  duration_ms: 13.453375
+  type: 'test'
+  ...
+# Subtest: all 34 native and REST condition codes have original local geometry in both phases
+ok 45 - all 34 native and REST condition codes have original local geometry in both phases
+  ---
+  duration_ms: 2.675
+  type: 'test'
+  ...
+# Subtest: celestial variants follow day and night; overcast and rain remain weather-specific
+ok 46 - celestial variants follow day and night; overcast and rain remain weather-specific
+  ---
+  duration_ms: 0.38775
+  type: 'test'
+  ...
+# Subtest: unknown codes remain neutral; captured descriptions normalize safely
+ok 47 - unknown codes remain neutral; captured descriptions normalize safely
+  ---
+  duration_ms: 0.133208
+  type: 'test'
+  ...
+# Subtest: glyph condition comes from the exact current/hourly text sample and is absent without data
+ok 48 - glyph condition comes from the exact current/hourly text sample and is absent without data
+  ---
+  duration_ms: 1.828875
+  type: 'test'
+  ...
+# Subtest: weather request is versioned, coordinate-only, finite, bounded and deduplicated
+ok 49 - weather request is versioned, coordinate-only, finite, bounded and deduplicated
+  ---
+  duration_ms: 1.672625
+  type: 'test'
+  ...
+# Subtest: streaming limits reject claimed and actual oversized request/upstream/browser bodies
+ok 50 - streaming limits reject claimed and actual oversized request/upstream/browser bodies
+  ---
+  duration_ms: 13.452417
+  type: 'test'
+  ...
+# Subtest: normalization retains metadata and only displayed fields; malformed/huge data rejected
+ok 51 - normalization retains metadata and only displayed fields; malformed/huge data rejected
+  ---
+  duration_ms: 2.359917
+  type: 'test'
+  ...
+# Subtest: cache deduplicates concurrent calls, survives reload-equivalent requests, expires at 25 minutes
+ok 52 - cache deduplicates concurrent calls, survives reload-equivalent requests, expires at 25 minutes
+  ---
+  duration_ms: 24.696833
+  type: 'test'
+  ...
+# Subtest: failure retains explicitly stale data briefly and backs off upstream errors
+ok 53 - failure retains explicitly stale data briefly and backs off upstream errors
+  ---
+  duration_ms: 1.494916
+  type: 'test'
+  ...
+# Subtest: production defaults fail closed and abuse controls run before the provider
+ok 54 - production defaults fail closed and abuse controls run before the provider
+  ---
+  duration_ms: 0.555375
+  type: 'test'
+  ...
+# Subtest: local cache bounds retained locations to 256
+ok 55 - local cache bounds retained locations to 256
+  ---
+  duration_ms: 1.235875
+  type: 'test'
+  ...
+# Subtest: ES256 signing is server-only, P-256, five-minute and reuses only a short-lived token
+ok 56 - ES256 signing is server-only, P-256, five-minute and reuses only a short-lived token
+  ---
+  duration_ms: 3.482042
+  type: 'test'
+  ...
+# Subtest: provider requests only current/hourly at fixed Apple host with bounded 48h window
+ok 57 - provider requests only current/hourly at fixed Apple host with bounded 48h window
+  ---
+  duration_ms: 0.660208
+  type: 'test'
+  ...
+# Subtest: current, forecast, stale, unavailable, loading, disabled and out-of-range states are honest
+ok 58 - current, forecast, stale, unavailable, loading, disabled and out-of-range states are honest
+  ---
+  duration_ms: 0.54925
+  type: 'test'
+  ...
+# Subtest: browser client coalesces requests, strips identity and never fetches on local selection
+ok 59 - browser client coalesces requests, strips identity and never fetches on local selection
+  ---
+  duration_ms: 0.732166
+  type: 'test'
+  ...
+# Subtest: private environment material and server signer never enter browser build
+ok 60 - private environment material and server signer never enter browser build
+  ---
+  duration_ms: 497.863333
+  type: 'test'
+  ...
+1..60
+# tests 60
+# suites 0
+# pass 60
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 749.291166

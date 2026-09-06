@@ -1,0 +1,72 @@
+{
+  "format": "com.lancejones.meridian.world",
+  "version": 1,
+  "world": {
+    "id": "A1000000-0000-4000-8000-000000000001",
+    "name": "Five Places Across the Day",
+    "entries": [
+      {
+        "id": "A1000000-0000-4000-8000-000000000101",
+        "city": "Kiritimati",
+        "timeZoneIdentifier": "Pacific/Kiritimati",
+        "coordinates": {
+          "latitude": 1.8721,
+          "longitude": -157.4278
+        },
+        "order": 0,
+        "personLabel": "Tomorrow"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000102",
+        "city": "Pago Pago",
+        "timeZoneIdentifier": "Pacific/Pago_Pago",
+        "coordinates": {
+          "latitude": -14.2756,
+          "longitude": -170.702
+        },
+        "order": 1,
+        "personLabel": "Yesterday"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000103",
+        "city": "Tromsø",
+        "timeZoneIdentifier": "Europe/Oslo",
+        "coordinates": {
+          "latitude": 69.6492,
+          "longitude": 18.9553
+        },
+        "order": 2,
+        "personLabel": "Polar circle"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000104",
+        "city": "Kathmandu",
+        "timeZoneIdentifier": "Asia/Kathmandu",
+        "coordinates": {
+          "latitude": 27.7172,
+          "longitude": 85.324
+        },
+        "order": 3,
+        "personLabel": "Quarter hour"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000105",
+        "city": "Lord Howe Island",
+        "timeZoneIdentifier": "Australia/Lord_Howe",
+        "coordinates": {
+          "latitude": -31.55,
+          "longitude": 159.08
+        },
+        "order": 4,
+        "personLabel": "Half-hour DST"
+      }
+    ],
+    "homeEntryID": "A1000000-0000-4000-8000-000000000101",
+    "viewPreferences": {
+      "clockFormat": "twentyFourHour",
+      "units": "metric",
+      "offsetMode": "utc",
+      "lastUsedView": "list"
+    }
+  }
+}

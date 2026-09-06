@@ -1,0 +1,13 @@
+
+> meridian-shared-world-viewer@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.86 kB │ gzip:  0.47 kB
+dist/assets/index-D-VpSQ0z.css   13.39 kB │ gzip:  3.84 kB
+dist/assets/index-1F2crjGe.js   189.55 kB │ gzip: 58.11 kB
+✓ built in 339ms

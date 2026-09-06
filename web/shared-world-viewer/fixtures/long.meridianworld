@@ -1,0 +1,72 @@
+{
+  "format": "com.lancejones.meridian.world",
+  "version": 1,
+  "world": {
+    "id": "A1000000-0000-4000-8000-000000000001",
+    "name": "The people we come home to, wherever in the world that happens to be",
+    "entries": [
+      {
+        "id": "A1000000-0000-4000-8000-000000000101",
+        "city": "A very long but valid city name that remains fully readable at every screen size",
+        "timeZoneIdentifier": "America/Vancouver",
+        "coordinates": {
+          "latitude": 49.2827,
+          "longitude": -123.1207
+        },
+        "order": 0,
+        "personLabel": "Alexandra and Christopher — the whole family at the far end of the world"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000102",
+        "city": "A very long but valid city name that remains fully readable at every screen size",
+        "timeZoneIdentifier": "America/New_York",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "order": 1,
+        "personLabel": "Alexandra and Christopher — the whole family at the far end of the world"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000103",
+        "city": "A very long but valid city name that remains fully readable at every screen size",
+        "timeZoneIdentifier": "Europe/London",
+        "coordinates": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "order": 2,
+        "personLabel": "Alexandra and Christopher — the whole family at the far end of the world"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000104",
+        "city": "A very long but valid city name that remains fully readable at every screen size",
+        "timeZoneIdentifier": "Asia/Tokyo",
+        "coordinates": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "order": 3,
+        "personLabel": "Alexandra and Christopher — the whole family at the far end of the world"
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000105",
+        "city": "A very long but valid city name that remains fully readable at every screen size",
+        "timeZoneIdentifier": "Australia/Sydney",
+        "coordinates": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
+        },
+        "order": 4,
+        "personLabel": "Alexandra and Christopher — the whole family at the far end of the world"
+      }
+    ],
+    "homeEntryID": "A1000000-0000-4000-8000-000000000101",
+    "viewPreferences": {
+      "clockFormat": "twelveHour",
+      "units": "metric",
+      "offsetMode": "relativeToHome",
+      "lastUsedView": "list"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "five-pretty",
+    "bytes": 1889,
+    "gzipBytes": 551,
+    "base64URLCharacters": 2548,
+    "compressedBase64Characters": 762,
+    "loaded": 5,
+    "urlPreserved": true
+  },
+  {
+    "name": "five-compact",
+    "bytes": 1266,
+    "gzipBytes": 500,
+    "base64URLCharacters": 1717,
+    "compressedBase64Characters": 694,
+    "loaded": 5,
+    "urlPreserved": true
+  },
+  {
+    "name": "dense",
+    "bytes": 19535,
+    "gzipBytes": 1147,
+    "base64URLCharacters": 26076,
+    "compressedBase64Characters": 1557,
+    "loaded": 64,
+    "urlPreserved": true
+  },
+  {
+    "name": "maximum-unicode",
+    "bytes": 70568,
+    "gzipBytes": 44249,
+    "base64URLCharacters": 94120,
+    "compressedBase64Characters": 59026,
+    "loaded": 64,
+    "urlPreserved": true
+  },
+  {
+    "name": "exact-cap",
+    "bytes": 262144,
+    "gzipBytes": 44646,
+    "base64URLCharacters": 349555,
+    "compressedBase64Characters": 59555,
+    "loaded": 64,
+    "urlPreserved": true
+  }
+]

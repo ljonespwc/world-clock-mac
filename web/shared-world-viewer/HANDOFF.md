@@ -1,5 +1,31 @@
 # Local acceptance handoff
 
+**Globe interaction refinement, September 5:** selecting a globe marker or a
+saved-place button now rotates to its exact center over 480 ms using the native
+smoothstep easing and shortest longitude route. Further selections retarget from
+the current orientation; dragging/arrow keys interrupt, and reduced motion skips
+the animation. Rendering becomes idle afterward. Facing markers always display
+their labels in dark translucent pills; the previous hover-only label rule and
+marker collision suppression are removed. Far-side markers remain hidden.
+Validated with 51 unit tests, production build, and 24 focused browser checks
+across Chrome, Firefox and WebKit, including geographic alignment and renderer
+failure handling. The real 4180 runner was rebuilt and reloaded in the in-app
+browser; Tokyo picker and London marker selection were visually checked with no
+console warnings/errors. Evidence: `evidence/globe-focus-browser-tests.txt`,
+`globe-focus-unit-tests.txt`, `globe-focus-tokyo-iab.png`, and
+`globe-focus-london-iab.png`. This work is included in the M10.6 branch
+checkpoint; milestone acceptance and deployment remain separate.
+
+**Latest local refinement, September 6:** the accepted light page framing now
+includes a public example World, four benefit-led chapters, three selected
+transparent editorial objects, and one four-phase Living Clock panorama with
+HTML/CSS place readings. All explanatory copy uses explicit centered measures
+with natural wrapping: headings remain centered and prose is left-aligned inside
+those columns. See [LANDING-HANDOFF.md](LANDING-HANDOFF.md) for routing,
+provenance, current verification, and the remaining service/deployment boundary.
+Review the homepage at http://127.0.0.1:4180/. Earlier build IDs and status below
+are historical.
+
 **Latest local change, September 5:** the approved satin-enamel globe is integrated and verified in the actual in-app browser on the real 4180 WeatherKit runner. See [ENAMEL-HANDOFF.md](ENAMEL-HANDOFF.md) for the current served build, four-map provenance, desktop/narrow evidence, 51 unit / 81 browser checks, performance comparison and scoped file report. Earlier weather/glyph build IDs below are historical evidence.
 
 The M10.6 real-provider access pass now succeeds against Apple WeatherKit, uncommitted and unaccepted. The signed canary and five distinct locations are verified. Broader page-content/layout feedback has not been incorporated. Starting HEAD was verified as `c3d33da12ad7de563aee61e90f33ea138e8ad7cd`. All deliverable changes are confined to `web/shared-world-viewer/`. No native files, authority documents, documentation site, Hooli checkout or Apple credential/account state were changed by this task. There was no commit, push or deployment.

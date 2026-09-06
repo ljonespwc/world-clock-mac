@@ -181,10 +181,8 @@ test("invalid, unsupported, oversized and missing input never renders places or 
       page.getByRole("link", { name: "Download World" }),
     ).toHaveCount(0);
   }
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "World unavailable" }),
-  ).toBeVisible();
+  await page.goto("/?world=");
+  await expect(page.getByRole("alert")).toBeVisible();
 });
 test("dense and long labels reflow at narrow widths and preserve all entries", async ({
   page,
@@ -230,6 +228,7 @@ test("no store listing is invented; informational dialog closes with Escape", as
 }) => {
   await open(page);
   await page
+    .locator("#page-hero-acquisition")
     .getByRole("button", { name: "Get Meridian for Mac", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText(

@@ -20,12 +20,12 @@ Rajdhani Light was copied from the existing native asset, converted to WOFF2 wit
 
 The September 5 enamel integration replaces the old two-map satellite globe with the approved self-contained four-map package. All four files are copied byte-for-byte and hash-tested against [the approved manifest](assets/enamel/manifest.json). Full source, rights, transformations, data conventions and the simpler WebGL colour/filtering treatment are recorded in [the enamel provenance](assets/enamel/README.md). The shipped `ENAMEL-SOURCES.txt` retains credits beside the maps.
 
-| Output | Bytes | Shipped SHA-256 |
-| --- | ---: | --- |
-| earth-day.webp | 154,618 | `9805ac8735b81b96b4b1c86dcf687f033c0f1741c7b3bbe64adf3207e49f089d` |
-| earth-night.webp | 90,240 | `5dc839ab8e96e49f825857c603cd688246b7716d5303420d6e650c5d77fe6692` |
-| earth-normal.png | 1,407,484 | `e1b8ca1a4136259de5ec41652247779320b3acab916505e332577d93bec190e1` |
-| earth-roughness.png | 202,496 | `99115119508bb12321581f2bc179ea9f5da1ddc98e0af73a5aa166248d1b5e01` |
+| Output              |     Bytes | Shipped SHA-256                                                    |
+| ------------------- | --------: | ------------------------------------------------------------------ |
+| earth-day.webp      |   154,618 | `9805ac8735b81b96b4b1c86dcf687f033c0f1741c7b3bbe64adf3207e49f089d` |
+| earth-night.webp    |    90,240 | `5dc839ab8e96e49f825857c603cd688246b7716d5303420d6e650c5d77fe6692` |
+| earth-normal.png    | 1,407,484 | `e1b8ca1a4136259de5ec41652247779320b3acab916505e332577d93bec190e1` |
+| earth-roughness.png |   202,496 | `99115119508bb12321581f2bc179ea9f5da1ddc98e0af73a5aa166248d1b5e01` |
 
 Colour is original Meridian artwork constrained by Natural Earth geography, GMT SRTM15+ terrain and Beck et al. historical climate classifications. Night uses warm-tinted measured NASA Black Marble 2016 illumination; it is neither live lights nor population counts. The package is not wholly AI-generated or free of satellite-derived input. Total globe map payload is 1,854,838 bytes, versus 255,886 bytes for the replaced pair. No old comparison textures ship.
 
@@ -35,9 +35,35 @@ Colour is original Meridian artwork constrained by Natural Earth geography, GMT 
 
 The repository identifies this as the accepted native hero but does not establish its original external source or rights in the material reviewed. The primary owner must confirm that provenance before public release. This local reuse does not establish publication clearance.
 
-## Measured production output
+## Landing-page editorial assets
 
-The current production inventory, including every file size and hash, is [evidence/bundle.json](evidence/bundle.json). The enamel globe maps total 1,854,838 bytes; the unchanged Places hero is another 112,992 bytes. Compressed image/file sizes are not a promise about a future host's transfer compression or cache settings. Local load, idle and manipulation measurements are recorded separately in the enamel handoff.
+The current landing story uses three selected original RGBA editorial objects and
+one full-bleed Living Clock panorama. They are locally served and lazy-loaded; no
+remote image request is required. The three editorial objects have genuine alpha
+and contain no text, controls, logos, copied UI, or baked checkerboard. The Living
+Clock panorama intentionally has no alpha and contains no baked text or interface
+chrome; its four place readings are semantic HTML/CSS using Meridian's weather
+glyphs.
+
+| Runtime asset | Dimensions | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| `meridian-local-moments-clean.png` | 1508×379 | 480,653 | `0b33db2ba438112a785114be4470f826f905945a9b92e26eef2b9e9cefee4818` |
+| `meridian-shared-time-rail.png` | 1942×237 | 474,048 | `2768baf2b68922a6311b5ac837981854b329be08f1f41cc619ea6687ae6a15c6` |
+| `meridian-world-constellations.png` | 1866×547 | 286,201 | `6c8556c528a8190c8bd176b30513b177ab88d961dd6780da465193a56068a3b5` |
+| `meridian-living-clock-four-phase.png` | 2172×724 | 1,658,311 | `dd405d08d388c0243ada3e4bde27d3eb06b5258c42f172fca5e03105df242ca3` |
+
+Lance selected Local Moments A, Shared Time C, and Multiple Worlds A from the
+controlled nine-image study. The source masters, rejected alternatives, exact
+visual brief, and four-phase composition record are retained in
+[assets/landing-benefit-options/README.md](assets/landing-benefit-options/README.md).
+They are generated editorial metaphors, not live geographic or weather evidence.
+
+The current production inventory, including every file size and hash, is
+[evidence/bundle.json](evidence/bundle.json). The enamel globe maps total
+1,854,838 bytes; the unchanged Places hero is another 112,992 bytes. Compressed
+image/file sizes are not a promise about a future host's transfer compression or
+cache settings. Local load, idle and manipulation measurements are recorded
+separately in the enamel handoff.
 
 Conversion utilities were temporary local development tools under the ignored `.browser-cache/` directory. They are not install-time or runtime requirements.
 
@@ -50,3 +76,9 @@ The weather follow-up adds no npm dependency. The server uses Node's built-in cr
 ## Original weather glyphs
 
 `src/weather-glyph.ts` contains original hand-authored path/circle geometry, created for Meridian in this task. No SF Symbol geometry, emoji, downloaded icon set, network SVG or external image asset is used. The 34 native/REST condition codes map to local SVG primitives with warm sun, cool cloud/rain/snow, restrained storm and neutral unknown treatment. The existing selected instant's solar calculation selects day/night variants. Inline glyphs are decorative (`aria-hidden`, nonfocusable) beside the authoritative condition text. See `evidence/weather-glyph-catalog-chrome.png` for the deterministic day/night catalogue; live-provider captures are separately named `apple-live-glyph-*.png`.
+
+## Shared-World annotation
+
+The single handwritten annotation shown above an opened shared World uses Caveat SemiBold, bundled as `public/assets/Caveat-SemiBold.woff2` under the SIL Open Font License in `public/assets/Caveat-OFL.txt`. The WOFF2 file is 51,220 bytes with SHA-256 `d51e2283010e661d9f3dafdc9ff4b82b2ebcb2f7aa43ca48a105f5f68d46cc32`; it was obtained from the Fontsource/jsDelivr build of Caveat.
+
+The curved arrow is Phosphor's regular `arrow-bend-left-down`, bundled as `public/assets/phosphor-arrow-bend-left-down.svg` under the MIT licence in `public/assets/Phosphor-LICENSE.txt`. Its fill was changed from `currentColor` to Meridian teal; no geometry was altered. The 292-byte SVG has SHA-256 `a658d3b77621e863d980ae2abc5982283eb60c624073b0dedf246b944fdba7e2`. It is decorative and hidden from assistive technology.

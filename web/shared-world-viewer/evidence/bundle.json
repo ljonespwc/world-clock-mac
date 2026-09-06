@@ -1,9 +1,27 @@
 [
   {
+    "file": "dist/assets/Caveat-OFL.txt",
+    "bytes": 4385,
+    "gzipBytes": 1961,
+    "sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b"
+  },
+  {
+    "file": "dist/assets/Caveat-SemiBold.woff2",
+    "bytes": 51220,
+    "gzipBytes": 51258,
+    "sha256": "d51e2283010e661d9f3dafdc9ff4b82b2ebcb2f7aa43ca48a105f5f68d46cc32"
+  },
+  {
     "file": "dist/assets/ENAMEL-SOURCES.txt",
     "bytes": 1064,
     "gzipBytes": 678,
     "sha256": "c62750b34042c3b67d7f86367603b25e6b789ae73d73dad7101e98287692c045"
+  },
+  {
+    "file": "dist/assets/Phosphor-LICENSE.txt",
+    "bytes": 1071,
+    "gzipBytes": 648,
+    "sha256": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
   },
   {
     "file": "dist/assets/Rajdhani-Light.woff2",
@@ -60,21 +78,51 @@
     "sha256": "47de4e597894851a3f0a00eb1461b4b075a730b489db53d892ba19904bb9bb69"
   },
   {
-    "file": "dist/assets/index-B8Cv_BDN.css",
-    "bytes": 14381,
-    "gzipBytes": 4188,
-    "sha256": "aece2ee53d08695e5a4cbe042482d807fed26f3b36ab5e6d10f0457f4e0bd6e5"
+    "file": "dist/assets/index-CI2EIFRo.css",
+    "bytes": 20557,
+    "gzipBytes": 5682,
+    "sha256": "d352153ce938fc847a091e80dbc0f8a8d8b8b1aca3b49d1aa068673f57802783"
   },
   {
-    "file": "dist/assets/index-DqCRyk65.js",
-    "bytes": 197494,
-    "gzipBytes": 61393,
-    "sha256": "38b1aa7baaf393acd5230bddcac14dbf0bdf32c7491377959ee00b2c1045fc94"
+    "file": "dist/assets/index-DFo7pud2.js",
+    "bytes": 200146,
+    "gzipBytes": 62319,
+    "sha256": "853452cde3a6457028395d0033ba63485e5a7e4aa6b7315613d2dbb3df055cc7"
+  },
+  {
+    "file": "dist/assets/meridian-living-clock-four-phase.png",
+    "bytes": 1658311,
+    "gzipBytes": 1646142,
+    "sha256": "dd405d08d388c0243ada3e4bde27d3eb06b5258c42f172fca5e03105df242ca3"
+  },
+  {
+    "file": "dist/assets/meridian-local-moments-clean.png",
+    "bytes": 480653,
+    "gzipBytes": 479432,
+    "sha256": "0b33db2ba438112a785114be4470f826f905945a9b92e26eef2b9e9cefee4818"
+  },
+  {
+    "file": "dist/assets/meridian-shared-time-rail.png",
+    "bytes": 474048,
+    "gzipBytes": 474211,
+    "sha256": "2768baf2b68922a6311b5ac837981854b329be08f1f41cc619ea6687ae6a15c6"
+  },
+  {
+    "file": "dist/assets/meridian-world-constellations.png",
+    "bytes": 286201,
+    "gzipBytes": 285756,
+    "sha256": "6c8556c528a8190c8bd176b30513b177ab88d961dd6780da465193a56068a3b5"
+  },
+  {
+    "file": "dist/assets/phosphor-arrow-bend-left-down.svg",
+    "bytes": 292,
+    "gzipBytes": 202,
+    "sha256": "a658d3b77621e863d980ae2abc5982283eb60c624073b0dedf246b944fdba7e2"
   },
   {
     "file": "dist/index.html",
-    "bytes": 858,
-    "gzipBytes": 473,
-    "sha256": "2ffc0eba793c16fe66822de65c8dfd9b77226d931b38b7fba775a8736f2815d6"
+    "bytes": 8645,
+    "gzipBytes": 2256,
+    "sha256": "4d5f65796038d56c6c382617008a65d5bc146f1af6880cb3b19d5677f2116fa6"
   }
 ]

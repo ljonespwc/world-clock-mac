@@ -1,4 +1,5 @@
 import "./style.css";
+import "./landing.css";
 import {
   decodeDocument,
   decodeFragment,
@@ -18,6 +19,7 @@ import {
 } from "./time";
 import { altitude, fraction, moonPhase, solarDay, transition } from "./solar";
 import { Globe } from "./globe";
+import { exampleWorld } from "./example-world";
 import { acquisitionURL, weatherEndpoint } from "./config";
 import { WeatherClient, liveWeatherCopy, legalURLs } from "./live-weather";
 import { weatherGlyph } from "./weather-glyph";
@@ -93,22 +95,41 @@ macDialog.append(
   button("Close", () => macDialog.close()),
 );
 document.body.append(macDialog);
+document.querySelector("#page-hero-acquisition")!.append(acquisition());
+document.querySelector("#landing-acquisition")!.append(acquisition());
+document
+  .querySelectorAll<HTMLElement>(".landing-weather-glyph")
+  .forEach((slot) => {
+    const code = slot.dataset.weatherCode;
+    if (!code) return;
+    slot.replaceChildren(weatherGlyph(code, slot.dataset.daylight === "true"));
+  });
 
 async function start() {
   let snapshot: ReturnType<typeof decodeDocument>;
   let now: () => number = Date.now;
   let review = false;
+  let example = false;
   let weather: CapturedWeather | undefined;
   try {
-    const name =
-      new URLSearchParams(location.search).get("fixture") ??
-      (liveReview ? "five" : null);
+    const params = new URLSearchParams(location.search);
+    const name = params.get("fixture");
+    const queryWorld = params.get("world");
+    if (
+      params.getAll("world").length > 1 ||
+      (params.has("world") && location.hash)
+    )
+      throw new InputError(
+        "malformed",
+        "This link contains more than one World. Ask the sender for a new link.",
+      );
     if (
       (import.meta.env.DEV ||
         import.meta.env.MODE === "review" ||
         import.meta.env.MODE === "live-review") &&
       name &&
-      !location.hash
+      !location.hash &&
+      !params.has("world")
     ) {
       const fixtures = await import("./review");
       if (liveReview && name !== "five")
@@ -145,8 +166,17 @@ async function start() {
           },
           snapshot.document.world.entries.map((e) => e.id),
         );
+    } else if (
+      !location.hash &&
+      !params.has("world") &&
+      !params.has("fixture")
+    ) {
+      snapshot = exampleWorld();
+      example = true;
     } else {
-      snapshot = decodeFragment(location.hash);
+      snapshot = decodeFragment(
+        params.has("world") ? "#world=" + queryWorld : location.hash,
+      );
       if (import.meta.env.MODE === "review") {
         review = true;
         const fixtures = await import("./review");
@@ -213,7 +243,10 @@ async function start() {
   let globe: Globe | undefined;
   let gestureAnchor: number | null = null;
   let rulerAnchor = now();
-  document.title = world.name + " · Meridian";
+  document.title = example
+    ? "Meridian · Your people. Their places. One world."
+    : world.name + " · Meridian";
+  document.querySelector<HTMLElement>("#shared-world-note")!.hidden = example;
   app.replaceChildren();
   const header = el("header", "site-header");
   const brand = el("span", "brand", "◉ Meridian");
@@ -225,7 +258,7 @@ async function start() {
   download.download = "Shared World.meridianworld";
   download.title =
     "Download the exact World snapshot to open in Meridian for Mac";
-  header.append(brand, download, acquisition());
+  header.append(brand, download);
   app.append(header);
   if (review)
     header.append(
@@ -245,11 +278,15 @@ async function start() {
   titlebar.setAttribute("aria-label", "Shared World identity");
   const titleblock = el("div");
   titleblock.append(
-    el("h1", "world-name", world.name),
+    el("h2", "world-name", world.name),
     el(
       "p",
       "shared-note",
-      "Shared World · " + entries.length + " places · An independent snapshot",
+      example
+        ? "An example World · Five places, one moment · Explore it here"
+        : "Shared World · " +
+            entries.length +
+            " places · An independent snapshot",
     ),
   );
   const nav = el("nav", "view-nav");

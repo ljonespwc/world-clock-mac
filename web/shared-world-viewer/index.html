@@ -4,16 +4,210 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <meta
       name="description"
-      content="One World. One moment, everywhere. Explore a shared Meridian World."
+      content="Meridian is a world clock for Mac for the people and places that matter to you. Explore a World, follow the daylight, and move through time together."
     />
-    <title>Shared World · Meridian</title>
+    <title>Meridian · Your people. Their places. One world.</title>
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <div id="app"><p role="status">Opening this World…</p></div>
+    <div class="landing-page">
+      <section class="page-hero" aria-labelledby="page-hero-title">
+        <h1 id="page-hero-title">Your people. Their places. One world.</h1>
+        <p class="page-hero-deck">
+          A beautiful world clock for Mac that brings together the time,
+          weather, and daylight wherever your people are.
+        </p>
+        <div id="page-hero-acquisition" class="landing-acquisition"></div>
+        <p class="page-hero-note">Made for Mac. No account required.</p>
+      </section>
+      <aside id="shared-world-note" class="shared-world-note" hidden>
+        <img
+          src="/assets/phosphor-arrow-bend-left-down.svg"
+          width="256"
+          height="256"
+          alt=""
+          aria-hidden="true"
+        />
+        <p>A World, shared with you.</p>
+      </aside>
+      <div id="app"><p role="status">Opening this World…</p></div>
+      <section
+        class="benefit-story benefit-chapter local-story landing-width"
+        aria-labelledby="local-story-title"
+      >
+        <h2 id="local-story-title">
+          Feel closer to the people who matter, wherever they are.
+        </h2>
+        <figure class="editorial-figure local-moments-art">
+          <img
+            src="/assets/meridian-local-moments-clean.png"
+            width="1508"
+            height="379"
+            loading="lazy"
+            decoding="async"
+            alt="Five connected atmospheric discs moving from dawn through daylight and weather into night."
+          />
+        </figure>
+        <p class="story-deck">
+          Meridian turns local time, weather, and daylight into one clear
+          picture of each person’s day. You know who is waking up, deep in the
+          workday, or winding down—not simply what time it is.
+        </p>
+      </section>
+      <section
+        class="benefit-chapter time-story landing-width"
+        aria-labelledby="time-story-title"
+      >
+        <h2 id="time-story-title">Move everyone through time together.</h2>
+        <figure class="editorial-figure shared-time-art">
+          <img
+            src="/assets/meridian-shared-time-rail.png"
+            width="1942"
+            height="237"
+            loading="lazy"
+            decoding="async"
+            alt="A precise shared time rail carrying five places together from night through daylight and back into night."
+          />
+        </figure>
+        <p class="story-deck">
+          Move one shared moment forward or back and every place changes with
+          it. Meridian shows the local hour, relative day, and daylight each
+          person will experience, making the right time to connect feel obvious.
+        </p>
+      </section>
+      <section
+        class="benefit-chapter living-story landing-width"
+        aria-labelledby="living-title"
+      >
+        <h2 id="living-title">Let faraway places feel present.</h2>
+        <figure class="editorial-figure living-art">
+          <div class="living-art-frame">
+            <img
+              src="/assets/meridian-living-clock-four-phase.png"
+              width="2172"
+              height="724"
+              loading="lazy"
+              decoding="async"
+              alt="One continuous sky moving through a bright day, violet twilight, clear night, and stormy night."
+            />
+            <ol
+              class="living-clock-samples"
+              aria-label="Four places at one shared moment"
+            >
+              <li>
+                <p class="living-sample-place">
+                  <strong>Maya</strong><span>Vancouver</span>
+                </p>
+                <p class="living-sample-time">
+                  <time datetime="2026-09-05T12:18:00-07:00">12:18</time
+                  ><span>PM</span>
+                </p>
+                <p class="living-sample-weather">
+                  <span
+                    class="landing-weather-glyph"
+                    data-weather-code="PartlyCloudy"
+                    data-daylight="true"
+                  ></span>
+                  <span>18°C · Partly cloudy</span>
+                </p>
+              </li>
+              <li>
+                <p class="living-sample-place">
+                  <strong>Oliver</strong><span>London</span>
+                </p>
+                <p class="living-sample-time">
+                  <time datetime="2026-09-05T20:18:00+01:00">8:18</time
+                  ><span>PM</span>
+                </p>
+                <p class="living-sample-weather">
+                  <span
+                    class="landing-weather-glyph"
+                    data-weather-code="Clear"
+                    data-daylight="false"
+                  ></span>
+                  <span>17°C · Clear</span>
+                </p>
+              </li>
+              <li>
+                <p class="living-sample-place">
+                  <strong>Emi</strong><span>Tokyo</span>
+                </p>
+                <p class="living-sample-time">
+                  <time datetime="2026-09-06T04:18:00+09:00">4:18</time
+                  ><span>AM</span>
+                </p>
+                <p class="living-sample-weather">
+                  <span
+                    class="landing-weather-glyph"
+                    data-weather-code="MostlyClear"
+                    data-daylight="false"
+                  ></span>
+                  <span>22°C · Mostly clear</span>
+                </p>
+              </li>
+              <li>
+                <p class="living-sample-place">
+                  <strong>Amara</strong><span>Nairobi</span>
+                </p>
+                <p class="living-sample-time">
+                  <time datetime="2026-09-05T22:18:00+03:00">10:18</time
+                  ><span>PM</span>
+                </p>
+                <p class="living-sample-weather">
+                  <span
+                    class="landing-weather-glyph"
+                    data-weather-code="Thunderstorms"
+                    data-daylight="false"
+                  ></span>
+                  <span>19°C · Thunderstorms</span>
+                </p>
+              </li>
+            </ol>
+          </div>
+        </figure>
+        <p class="story-deck">
+          Living Clock turns time and weather into a calm, cinematic view you
+          can leave open. As each place comes forward, its sky, light, and
+          conditions fill the screen.
+        </p>
+      </section>
+      <section
+        class="benefit-chapter worlds-story landing-width"
+        aria-labelledby="worlds-title"
+      >
+        <h2 id="worlds-title">Give every circle of people its own World.</h2>
+        <figure class="editorial-figure worlds-art">
+          <img
+            src="/assets/meridian-world-constellations.png"
+            width="1866"
+            height="547"
+            loading="lazy"
+            decoding="async"
+            alt="Three clean constellation circles representing separate groups of family, friends, and teams."
+          />
+        </figure>
+        <p class="story-deck">
+          Keep family, friends, and teams in focused collections, then switch
+          between them in a click. Share any World as a beautiful, interactive
+          view so someone else can experience the same sense of connection—no
+          account required.
+        </p>
+      </section>
+      <section
+        class="landing-close landing-width"
+        aria-labelledby="landing-close-title"
+      >
+        <h2 id="landing-close-title">
+          Keep the people who matter within reach.
+        </h2>
+        <p>Time, weather, daylight, and a sense of where everyone is.</p>
+        <div id="landing-acquisition" class="landing-acquisition"></div>
+        <p class="page-hero-note">Made for Mac. No account required.</p>
+      </section>
+    </div>
     <noscript
       >Meridian needs JavaScript to calculate local times and daylight. Enable
       JavaScript and reopen this link.</noscript

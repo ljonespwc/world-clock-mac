@@ -1,0 +1,252 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFile } from "node:fs/promises";
+import { encodeFragment } from "../src/document";
+import { exampleWorld } from "../src/example-world";
+import { fixtureBytes, REVIEW_NOW } from "../src/review";
+
+test("homepage shows an explicit public example with a live clock and exact download", async ({
+  page,
+}) => {
+  const instant = REVIEW_NOW + 86400000;
+  await page.clock.setFixedTime(instant);
+  await page.goto("/");
+  await expect(page.locator(".world-name")).toHaveText(
+    "Friends across the world",
+  );
+  await expect(page.locator(".shared-note")).toContainText("An example World");
+  await expect(page.locator(".globe-section")).toBeVisible();
+  await expect(page.locator("#app")).toHaveAttribute(
+    "data-instant",
+    String(instant),
+  );
+  await expect(page.locator(".review-note")).toHaveCount(0);
+  await expect(page.locator("#page-hero-title")).toHaveText(
+    "Your people. Their places. One world.",
+  );
+  await expect(page.locator("#shared-world-note")).toBeHidden();
+  await expect(page.locator("#app .get-mac")).toHaveCount(0);
+  await expect(page.locator(".local-story h2")).toHaveText(
+    "Feel closer to the people who matter, wherever they are.",
+  );
+  await expect(page.locator(".time-story h2")).toHaveText(
+    "Move everyone through time together.",
+  );
+  await expect(page.locator(".world-examples")).toHaveCount(0);
+  await expect(page.locator(".landing-footnote")).toHaveCount(0);
+  await expect(page.locator(".image-placeholder")).toHaveCount(0);
+  await expect(page.locator(".product-frame")).toHaveCount(0);
+  await expect(page.locator(".editorial-figure img")).toHaveCount(4);
+  await expect(
+    page.locator('img[src*="meridian-local-moments-clean"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('img[src*="meridian-shared-time-rail"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('img[src*="meridian-world-constellations"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('img[src*="meridian-living-clock-four-phase"]'),
+  ).toHaveCount(1);
+  await expect(page.locator(".living-clock-samples > li")).toHaveCount(4);
+  await expect(
+    page.locator(".living-clock-samples .weather-glyph"),
+  ).toHaveCount(4);
+  await expect(page.locator('img[src*="meridian-shared-moment"]')).toHaveCount(
+    0,
+  );
+  await expect(
+    page.locator('img[src*="meridian-personal-worlds"]'),
+  ).toHaveCount(0);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download World" }).click();
+  const downloaded = await pending;
+  expect(await readFile((await downloaded.path())!)).toEqual(
+    Buffer.from(exampleWorld().bytes),
+  );
+  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await expect(page.locator("#app")).toHaveAttribute(
+    "data-instant",
+    String(instant + 3600000),
+  );
+  await page
+    .getByRole("button", { name: "Return to Now", exact: true })
+    .click();
+  await expect(page.locator("#app")).toHaveAttribute(
+    "data-instant",
+    String(instant),
+  );
+});
+
+test("a World URL parameter uses the supplied snapshot instead of the example", async ({
+  page,
+}) => {
+  const bytes = fixtureBytes("boundaries");
+  await page.goto("/?world=" + encodeFragment(bytes).slice(7));
+  await expect(page.locator(".shared-note")).toContainText("Shared World");
+  await expect(page.locator("#shared-world-note")).toBeVisible();
+  await expect(page.locator("#shared-world-note")).toHaveText(
+    "A World, shared with you.",
+  );
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page.locator("#shared-world-note")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await expect(page.locator(".place-row")).toHaveCount(5);
+  await expect(page.locator(".hero-name")).toContainText("Kiritimati");
+  await expect(page.locator("#worlds-title")).toBeAttached();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download World" }).click();
+  const downloaded = await pending;
+  expect(await readFile((await downloaded.path())!)).toEqual(
+    Buffer.from(bytes),
+  );
+});
+
+test("invalid and ambiguous World parameters do not fall back to the homepage example", async ({
+  page,
+}) => {
+  const encoded = encodeFragment(fixtureBytes("five")).slice(7);
+  for (const url of [
+    "/?world=",
+    "/?world=broken",
+    "/?world=" + encoded + "&world=" + encoded,
+    "/?world=" + encoded + "#world=" + encoded,
+  ]) {
+    await page.goto(url);
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator(".place-row")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Download World" }),
+    ).toHaveCount(0);
+  }
+});
+
+test("landing content reflows, editorial art loads, and the closing acquisition action works", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".page-hero-note")).toHaveCount(2);
+  await expect(page.locator(".page-hero-note")).toHaveText([
+    "Made for Mac. No account required.",
+    "Made for Mac. No account required.",
+  ]);
+  const acquisitionStyles = await page
+    .locator(".landing-acquisition .get-mac")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const style = getComputedStyle(button);
+        return {
+          backgroundColor: style.backgroundColor,
+          borderColor: style.borderColor,
+          boxShadow: style.boxShadow,
+          color: style.color,
+          fontSize: style.fontSize,
+          padding: style.padding,
+        };
+      }),
+    );
+  expect(acquisitionStyles).toHaveLength(2);
+  expect(acquisitionStyles[1]).toEqual(acquisitionStyles[0]);
+  const acquisitionNoteStyles = await page
+    .locator(".page-hero-note")
+    .evaluateAll((notes) =>
+      notes.map((note) => {
+        const style = getComputedStyle(note);
+        return { fontSize: style.fontSize, marginTop: style.marginTop };
+      }),
+    );
+  expect(acquisitionNoteStyles).toEqual([
+    { fontSize: "13px", marginTop: "11px" },
+    { fontSize: "13px", marginTop: "11px" },
+  ]);
+  for (const width of [390, 820, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".page-hero-deck")).toHaveCSS(
+      "text-align",
+      "center",
+    );
+    await expect(page.locator(".benefit-chapter h2").first()).toHaveCSS(
+      "text-align",
+      "center",
+    );
+    expect(
+      await page
+        .locator(".story-deck")
+        .evaluateAll((decks) =>
+          decks.every((deck) => getComputedStyle(deck).textAlign === "left"),
+        ),
+    ).toBe(true);
+    await expect(
+      page.locator(".landing-close > p:not(.page-hero-note)"),
+    ).toHaveCSS("text-align", "center");
+    const centeredCopy = page.locator(
+      ".page-hero-deck, .story-deck, .landing-close > p:not(.page-hero-note)",
+    );
+    const copyLayout = await centeredCopy.evaluateAll((elements) =>
+      elements.map((element) => {
+        const bounds = element.getBoundingClientRect();
+        return {
+          center: bounds.left + bounds.width / 2,
+          wrapStyle: getComputedStyle(element).textWrapStyle,
+        };
+      }),
+    );
+    for (const copy of copyLayout) {
+      expect(Math.abs(copy.center - width / 2)).toBeLessThanOrEqual(1);
+      expect(copy.wrapStyle).not.toBe("balance");
+    }
+    await page.locator(".living-story").scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          page
+            .locator(".living-art img")
+            .evaluateAll((images) =>
+              images.every(
+                (image) =>
+                  (image as HTMLImageElement).complete &&
+                  (image as HTMLImageElement).naturalWidth > 0,
+              ),
+            ),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    const marketingGrids = await page
+      .locator(".benefit-chapter")
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const columns = getComputedStyle(element).gridTemplateColumns;
+          return columns === "none" ? 1 : columns.split(" ").length;
+        }),
+      );
+    expect(Math.max(...marketingGrids)).toBeLessThanOrEqual(2);
+    const editorialImages = page.locator(".editorial-figure img");
+    for (let index = 0; index < (await editorialImages.count()); index += 1)
+      await editorialImages.nth(index).scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          editorialImages.evaluateAll((images) =>
+            images.every(
+              (image) =>
+                (image as HTMLImageElement).complete &&
+                (image as HTMLImageElement).naturalWidth > 0,
+            ),
+          ),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+  }
+  const violations = await new AxeBuilder({ page }).analyze();
+  expect(violations.violations).toEqual([]);
+  await page.locator("#page-hero-acquisition .get-mac").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+});

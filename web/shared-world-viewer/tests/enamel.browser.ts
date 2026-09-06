@@ -157,6 +157,17 @@ test("four mipmapped maps shade real relief and roughness; Sun, markers and emis
       "title",
       name,
     );
+    await expect
+      .poll(() =>
+        page.locator(".marker.selected").evaluate((n) => {
+          const host = n.parentElement!;
+          return Math.hypot(
+            parseFloat((n as HTMLElement).style.left) - host.clientWidth / 2,
+            parseFloat((n as HTMLElement).style.top) - host.clientHeight / 2,
+          );
+        }),
+      )
+      .toBeLessThan(0.5);
     const alignment = await page.locator(".marker.selected").evaluate((n) => {
       const marker = n.getBoundingClientRect(),
         host = n.parentElement!.getBoundingClientRect();

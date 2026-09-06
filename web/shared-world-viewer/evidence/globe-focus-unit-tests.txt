@@ -1,0 +1,63 @@
+
+> meridian-shared-world-viewer@0.1.0 test
+> tsx --test tests/*.test.ts
+
+✔ exact byte roundtrip, deep freeze, order and non-first Home preserved (3.514792ms)
+✔ valid fixture five (0.572375ms)
+✔ valid fixture dense (4.998959ms)
+✔ valid fixture long (0.983625ms)
+✔ valid fixture 24h (0.295958ms)
+✔ valid fixture boundaries (0.288333ms)
+✔ valid fixture weather (0.285125ms)
+✔ valid fixture stale (0.233042ms)
+✔ valid fixture no-weather (0.339959ms)
+✔ reject fixture malformed (0.302458ms)
+✔ reject fixture version (0.101667ms)
+✔ reject fixture format (0.081209ms)
+✔ reject fixture oversized (0.03975ms)
+✔ reject fixture duplicate-id (0.132542ms)
+✔ reject fixture duplicate-order (0.144834ms)
+✔ reject fixture home (0.235583ms)
+✔ reject fixture timezone (0.140833ms)
+✔ reject fixture coordinates (0.106375ms)
+✔ all native preference values accepted without altering ambient preference (9.191417ms)
+✔ missing fields, unknown fields, string lengths, null labels, control characters and preferences (1.532417ms)
+✔ UUIDs compare case-insensitively, nested duplicate keys and prototype keys rejected (0.25825ms)
+✔ UTF8, incomplete base64, nested input and exact byte limit (0.668375ms)
+✔ spring and fall DST formatting, fractional offsets, international date line (5.31075ms)
+✔ civil lane gaps move forward; repeated hours use first occurrence; midnight is next day (1.718625ms)
+✔ clock formats and date-aware abbreviations (2.1145ms)
+✔ canonical instant freezes during exploration and resumes current time (0.374917ms)
+✔ solar solstice events, polar states, local DST day length and after-dark transition (4.308834ms)
+✔ globe coordinates, focus and equinox solar direction (0.139042ms)
+✔ captured weather validates references and preserves explicit timestamps while exploring (0.332042ms)
+✔ all four runtime maps match the approved self-contained enamel package (3.567208ms)
+✔ current Apple data-source attribution normalizes without broadening trusted URLs (1.659ms)
+✔ Apple JWT exact headers/claims and clock rollback produce valid current issuance (6.016792ms)
+✔ private file loads only four values, respects process values, and excludes secrets from child builds (3.144167ms)
+✔ upstream rejection and network exceptions retain only safe diagnostic status (1.473083ms)
+✔ local live adapter limits origin, coordinates, input size and static files (21.899875ms)
+✔ all 34 native and REST condition codes have original local geometry in both phases (2.170375ms)
+✔ celestial variants follow day and night; overcast and rain remain weather-specific (0.446125ms)
+✔ unknown codes remain neutral; captured descriptions normalize safely (0.210916ms)
+✔ glyph condition comes from the exact current/hourly text sample and is absent without data (2.209709ms)
+✔ weather request is versioned, coordinate-only, finite, bounded and deduplicated (2.334708ms)
+✔ streaming limits reject claimed and actual oversized request/upstream/browser bodies (14.5775ms)
+✔ normalization retains metadata and only displayed fields; malformed/huge data rejected (2.055875ms)
+✔ cache deduplicates concurrent calls, survives reload-equivalent requests, expires at 25 minutes (23.909167ms)
+✔ failure retains explicitly stale data briefly and backs off upstream errors (1.267291ms)
+✔ production defaults fail closed and abuse controls run before the provider (0.567125ms)
+✔ local cache bounds retained locations to 256 (0.282291ms)
+✔ ES256 signing is server-only, P-256, five-minute and reuses only a short-lived token (1.857459ms)
+✔ provider requests only current/hourly at fixed Apple host with bounded 48h window (0.658667ms)
+✔ current, forecast, stale, unavailable, loading, disabled and out-of-range states are honest (0.635541ms)
+✔ browser client coalesces requests, strips identity and never fetches on local selection (1.054125ms)
+✔ private environment material and server signer never enter browser build (482.95925ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 720.217917

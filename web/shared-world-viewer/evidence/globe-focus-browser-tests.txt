@@ -1,0 +1,80 @@
+
+> meridian-shared-world-viewer@0.1.0 test:browser
+> playwright test tests/globe-focus.browser.ts tests/enamel.browser.ts --reporter=line
+
+[WebServer] (node:79071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:79205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 24 tests using 2 workers
+
+(node:79208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:79207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/24] [chrome] › tests/globe-focus.browser.ts:31:1 › both pickers and globe labels ease along the short route, arrive exactly and become idle
+[2/24] [chrome] › tests/enamel.browser.ts:6:1 › older WebGL without explicit texture gradients retains all four maps and a usable globe
+[3/24] [chrome] › tests/enamel.browser.ts:40:1 › four mipmapped maps shade real relief and roughness; Sun, markers and emission remain geographic
+[4/24] [chrome] › tests/globe-focus.browser.ts:78:1 › every facing marker has a readable translucent label without hover
+[5/24] [chrome] › tests/enamel.browser.ts:203:1 › decoded linear PNG data retain seam and pole conventions; full rotation and polar rendering
+[6/24] [chrome] › tests/globe-focus.browser.ts:112:1 › retargeting, direct rotation, hiding and reduced motion stop the focus animation cleanly
+[7/24] [chrome] › tests/enamel.browser.ts:289:1 › context loss stops queued draws and leaves weather, time and Places usable
+[8/24] [chrome] › tests/enamel.browser.ts:319:1 › normal-map failure cleans up a partial load without preventing clock exploration
+(node:79371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[9/24] [firefox-engine] › tests/enamel.browser.ts:6:1 › older WebGL without explicit texture gradients retains all four maps and a usable globe
+[10/24] [firefox-engine] › tests/enamel.browser.ts:40:1 › four mipmapped maps shade real relief and roughness; Sun, markers and emission remain geographic
+(node:79383) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[11/24] [firefox-engine] › tests/globe-focus.browser.ts:31:1 › both pickers and globe labels ease along the short route, arrive exactly and become idle
+[12/24] [firefox-engine] › tests/enamel.browser.ts:203:1 › decoded linear PNG data retain seam and pole conventions; full rotation and polar rendering
+[13/24] [firefox-engine] › tests/globe-focus.browser.ts:78:1 › every facing marker has a readable translucent label without hover
+[14/24] [firefox-engine] › tests/enamel.browser.ts:289:1 › context loss stops queued draws and leaves weather, time and Places usable
+[15/24] [firefox-engine] › tests/enamel.browser.ts:319:1 › normal-map failure cleans up a partial load without preventing clock exploration
+[16/24] [firefox-engine] › tests/globe-focus.browser.ts:112:1 › retargeting, direct rotation, hiding and reduced motion stop the focus animation cleanly
+(node:79428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[17/24] [webkit-engine] › tests/enamel.browser.ts:6:1 › older WebGL without explicit texture gradients retains all four maps and a usable globe
+[18/24] [webkit-engine] › tests/enamel.browser.ts:40:1 › four mipmapped maps shade real relief and roughness; Sun, markers and emission remain geographic
+(node:79482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[19/24] [webkit-engine] › tests/globe-focus.browser.ts:31:1 › both pickers and globe labels ease along the short route, arrive exactly and become idle
+[20/24] [webkit-engine] › tests/enamel.browser.ts:203:1 › decoded linear PNG data retain seam and pole conventions; full rotation and polar rendering
+[21/24] [webkit-engine] › tests/globe-focus.browser.ts:78:1 › every facing marker has a readable translucent label without hover
+[22/24] [webkit-engine] › tests/enamel.browser.ts:289:1 › context loss stops queued draws and leaves weather, time and Places usable
+[23/24] [webkit-engine] › tests/enamel.browser.ts:319:1 › normal-map failure cleans up a partial load without preventing clock exploration
+[24/24] [webkit-engine] › tests/globe-focus.browser.ts:112:1 › retargeting, direct rotation, hiding and reduced motion stop the focus animation cleanly
+  24 passed (33.4s)

@@ -13,7 +13,7 @@ export function rotate(v: number[], yaw: number, pitch: number) {
 }
 const vertex =
   "attribute vec2 position; void main(){gl_Position=vec4(position,0.,1.);}";
-/** One quad, a ray/sphere intersection and four local maps. No animation loop. */
+/** Draws on demand, with a short animation only while focusing a place. */
 export class Globe {
   private gl: WebGLRenderingContext;
   private program: WebGLProgram;
@@ -32,6 +32,21 @@ export class Globe {
   private stopped = false;
   private buffer: WebGLBuffer;
   private gradients: boolean;
+  private flight: {
+    started: number;
+    yaw: number;
+    pitch: number;
+    targetYaw: number;
+    targetPitch: number;
+  } | null = null;
+  private reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  private visibilityChanged = () => {
+    if (document.hidden) {
+      this.finishFlight();
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    } else this.request();
+  };
   readonly canvas = document.createElement("canvas");
   private status = document.createElement("p");
   constructor(
@@ -120,8 +135,10 @@ export class Globe {
     });
     this.observer = new ResizeObserver(() => this.request());
     this.observer.observe(host);
+    document.addEventListener("visibilitychange", this.visibilityChanged);
     let drag: { x: number; y: number } | null = null;
     this.canvas.onpointerdown = (e) => {
+      this.flight = null;
       drag = { x: e.clientX, y: e.clientY };
       this.canvas.setPointerCapture(e.pointerId);
     };
@@ -235,9 +252,11 @@ export class Globe {
     if (this.stopped) return;
     this.stopped = true;
     this.loaded = false;
+    this.flight = null;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.observer.disconnect();
+    document.removeEventListener("visibilitychange", this.visibilityChanged);
     for (const image of this.images) {
       image.onload = image.onerror = null;
       image.removeAttribute("src");
@@ -250,12 +269,42 @@ export class Globe {
   }
   focus(e: Entry) {
     this.selected = e.id;
-    this.yaw = (-e.coordinates.longitude * Math.PI) / 180;
-    this.pitch = (e.coordinates.latitude * Math.PI) / 180;
+    const target = (-e.coordinates.longitude * Math.PI) / 180;
+    const delta = Math.atan2(
+      Math.sin(target - this.yaw),
+      Math.cos(target - this.yaw),
+    );
+    this.flight = {
+      started: performance.now(),
+      yaw: this.yaw,
+      pitch: this.pitch,
+      targetYaw: this.yaw + delta,
+      targetPitch: (e.coordinates.latitude * Math.PI) / 180,
+    };
+    if (
+      !this.loaded ||
+      !this.visible ||
+      document.hidden ||
+      this.reducedMotion.matches ||
+      Math.abs(delta) + Math.abs(this.flight.targetPitch - this.pitch) <
+        0.000001
+    )
+      this.finishFlight();
     this.request();
+  }
+  private finishFlight() {
+    if (!this.flight) return;
+    this.yaw = this.flight.targetYaw;
+    this.pitch = this.flight.targetPitch;
+    this.flight = null;
   }
   show(value: boolean) {
     this.visible = value;
+    if (!value) {
+      this.finishFlight();
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
     if (value) this.request();
   }
   time(ms: number) {
@@ -263,6 +312,7 @@ export class Globe {
     this.request();
   }
   turn(x: number, y: number) {
+    this.flight = null;
     this.yaw = (this.yaw + x) % (2 * Math.PI);
     this.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.pitch + y));
     this.request();
@@ -273,9 +323,25 @@ export class Globe {
   }
   private request() {
     if (!this.visible || this.frame || !this.loaded || document.hidden) return;
-    this.frame = requestAnimationFrame(() => {
+    this.frame = requestAnimationFrame((timestamp) => {
       this.frame = 0;
-      if (this.visible && this.loaded && !document.hidden) this.draw();
+      if (!this.visible || !this.loaded || this.stopped || document.hidden)
+        return;
+      if (this.flight) {
+        const t = Math.min(
+          1,
+          Math.max(0, (timestamp - this.flight.started) / 480),
+        );
+        const eased = t * t * (3 - 2 * t);
+        this.yaw =
+          this.flight.yaw + (this.flight.targetYaw - this.flight.yaw) * eased;
+        this.pitch =
+          this.flight.pitch +
+          (this.flight.targetPitch - this.flight.pitch) * eased;
+        if (t === 1 || this.reducedMotion.matches) this.finishFlight();
+      }
+      this.draw();
+      if (this.flight) this.request();
     });
   }
   private draw() {
@@ -285,8 +351,11 @@ export class Globe {
     const dpr = Math.min(devicePixelRatio || 1, 2),
       r = Math.min(w, h) * 0.405 * this.zoom,
       gl = this.gl;
-    this.canvas.width = Math.round(w * dpr);
-    this.canvas.height = Math.round(h * dpr);
+    // Resizing clears the WebGL backing buffer; avoid doing that every animation frame.
+    if (this.canvas.width !== Math.round(w * dpr))
+      this.canvas.width = Math.round(w * dpr);
+    if (this.canvas.height !== Math.round(h * dpr))
+      this.canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform2f(
       gl.getUniformLocation(this.program, "size"),
@@ -308,12 +377,7 @@ export class Globe {
     this.canvas.dataset.renders = String(
       Number(this.canvas.dataset.renders || 0) + 1,
     );
-    const occupied: { x: number; y: number }[] = [];
-    const sorted = [...this.markers].sort(
-      (a, b) =>
-        Number(b.e.id === this.selected) - Number(a.e.id === this.selected),
-    );
-    for (const { e, button } of sorted) {
+    for (const { e, button } of this.markers) {
       const v = rotate(
         vector(e.coordinates.latitude, e.coordinates.longitude),
         this.yaw,
@@ -321,25 +385,17 @@ export class Globe {
       );
       const x = w / 2 + v[0] * r,
         y = h / 2 - v[1] * r;
-      const collision = occupied.some((p) => Math.hypot(x - p.x, y - p.y) < 26);
-      button.hidden =
-        v[2] < 0.05 ||
-        x < 12 ||
-        x > w - 12 ||
-        y < 12 ||
-        y > h - 12 ||
-        collision;
+      button.hidden = v[2] < 0 || x < 12 || x > w - 12 || y < 12 || y > h - 12;
+      button.classList.toggle("selected", e.id === this.selected);
+      button.setAttribute("aria-pressed", String(e.id === this.selected));
       if (button.hidden) continue;
-      occupied.push({ x, y });
       button.style.left = x + "px";
       button.style.top = y + "px";
-      button.classList.toggle("selected", e.id === this.selected);
       button.classList.toggle(
         "home",
         e.id.toLowerCase() === this.homeID.toLowerCase(),
       );
       button.classList.toggle("label-left", x > w * 0.62);
-      button.setAttribute("aria-pressed", String(e.id === this.selected));
     }
   }
 }

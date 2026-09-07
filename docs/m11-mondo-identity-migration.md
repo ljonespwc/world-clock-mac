@@ -1,6 +1,6 @@
 # M11 Mondo identity migration
 
-**Status:** Naming contract accepted by Lance on September 7, 2026. Source migration and automated verification are complete; Lance's installed native and browser identity review remains open. `mondoclock.com` is attached to the existing Vercel project and its DNS and TLS are verified. Lance has separately authorized committing, pushing, and deploying this reviewed identity source; identity acceptance, App Store submission, and later M11 release work remain separate gates.
+**Status:** Naming contract accepted by Lance on September 7, 2026. Source migration and automated verification are complete; Lance's installed native and browser identity review remains open. `mondoclock.com` is attached to the existing Vercel project with verified DNS and TLS, and the reviewed identity source is committed, pushed, and deployed there. Identity acceptance, the installed-app production-link recipient pass, App Store submission, and later M11 release work remain separate gates.
 
 ## Canonical product language
 
@@ -64,7 +64,7 @@ The custom-domain cutover follows this sequence:
 2. Prove native parsing, generated links, browser handoff, metadata, and tests locally using the final values.
 3. Stop for Lance's native and browser review.
 4. After explicit authorization, attach `mondoclock.com` to the existing Vercel project and verify DNS/TLS. Completed September 7, 2026, without changing unrelated GoDaddy records.
-5. Commit and push the reviewed identity source, deploy that exact revision with the existing production environment, and verify the custom-domain viewer and service paths.
+5. Commit and push the reviewed identity source, deploy that exact revision with the existing production environment, and verify the custom-domain viewer and service paths. Completed September 7, 2026.
 6. Create a fresh World link and test app creation, browser presentation, **Open in Mondo**, paste-to-import, Slack, Messages, metadata, live weather, and immutable retrieval against the final domain.
 
 No redirect or backward-compatibility layer is required for pre-release customer links. The temporary Vercel alias may continue to resolve as infrastructure, but it must not appear in newly generated customer-facing links, metadata, or product copy after the final-domain deployment.
@@ -94,4 +94,4 @@ The migration is not accepted merely because tests pass or deployment succeeds. 
 - The exact verified Release executable, SHA-256 `ec883c5fda48a7f9934d342d813e5cf13145dbbecfcce0e572794a81b6c12f22`, is installed and running from `/Users/clockdev/Applications/Mondo Review.app`. The replaced `/Users/clockdev/Applications/Meridian.app` is recoverable from Trash. This review build is unsigned, so signed WeatherKit behavior is not claimed.
 - Remaining `Meridian` matches are classified as historical milestone evidence, stable internal implementation names, private review-fixture flags/log labels, persisted cache/window/notification keys, or the required private snapshot schema and fixtures. No current rendered native/web product text, metadata, generated share URL, customer-facing error, or accessibility label intentionally retains the provisional name.
 
-This checkpoint does not accept the migration, submit to Apple, or begin another M11 slice. Lance separately authorized the custom-domain attachment and verified it personally, then authorized committing, pushing, and deploying this reviewed identity source on September 7, 2026.
+This checkpoint does not accept the migration, submit to Apple, or begin another M11 slice. Lance separately authorized the custom-domain attachment and verified it personally, then authorized committing, pushing, and deploying this reviewed identity source on September 7, 2026. Production verification confirmed the Mondo homepage and CTAs, a fresh final-domain World link, World-specific metadata and renamed preview art, exact immutable retrieval, live weather, the absent public download route, `mondoclock://` handoff, and both apex and `www` HTTPS names.

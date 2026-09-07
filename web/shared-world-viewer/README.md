@@ -4,7 +4,7 @@ M10.6 Shared World viewer and minimal production transport, accepted September 6
 
 ## Share-link transport review
 
-The accepted public origin is <https://mondoclock.com>. It is attached to the existing Vercel project with verified GoDaddy DNS and TLS; Lance authorized production deployment of the reviewed Mondo identity source on September 7, 2026. The temporary Vercel alias remains operational as infrastructure but is no longer emitted to customers. Production uses a minimal private Supabase store and distributed rate buckets; local review remains available with `npm run transport:review`. See [TRANSPORT-HANDOFF.md](TRANSPORT-HANDOFF.md) for verification and native integration, and [TRANSPORT.md](TRANSPORT.md) for protocol, retention, deletion, controls and rollback.
+The accepted public origin is <https://mondoclock.com>. It is attached to the existing Vercel project with verified GoDaddy DNS and TLS, and the reviewed Mondo identity revision was deployed there on September 7, 2026. The temporary Vercel alias remains operational as infrastructure but is no longer emitted to customers. Production uses a minimal private Supabase store and distributed rate buckets; local review remains available with `npm run transport:review`. See [TRANSPORT-HANDOFF.md](TRANSPORT-HANDOFF.md) for verification and native integration, and [TRANSPORT.md](TRANSPORT.md) for protocol, retention, deletion, controls and rollback.
 
 ## Run and review
 
@@ -90,4 +90,4 @@ The production handler fails closed without transport-bound authorization and ra
 
 With the dev server on 4176, `npm run evidence` regenerates scripted captures. With a production preview on 4178, `npx tsx scripts/profile.ts` measures settled resources. `npm run inventory` refreshes installed-package and bundle inventories. Captures are review evidence, not accepted anchors.
 
-M10.6 is accepted. The M11 direct-link recipient revision passes automated and native review; production deployment of the Mondo identity revision is authorized, while identity acceptance and one final production-link recipient pass remain open.
+M10.6 is accepted. The M11 direct-link recipient revision passes automated and native review, and the Mondo identity revision is live at the final domain. Identity acceptance and one final installed-app production-link recipient pass remain open.

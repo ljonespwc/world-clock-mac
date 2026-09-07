@@ -39,47 +39,166 @@ enum WorldImportStyle {
   }
 }
 
-enum WorldImportLoadResult: Equatable {
-  case ready(MeridianWorldDocument, WorldImportPreview)
-  case failed(String)
+enum SharedWorldLinkStyle {
+  static let minimumWidth: CGFloat = 620
+  static let idealWidth: CGFloat = 700
+  static let minimumHeight: CGFloat = 330
+  static let idealHeight: CGFloat = 380
 }
 
-enum WorldImportLoader {
-  static func load(url: URL) -> WorldImportLoadResult {
-    guard WorldDocumentOpenRoute.route(for: url) == .importPreview else {
-      return .failed("Choose a file ending in .meridianworld.")
+struct SharedWorldLinkView: View {
+  @FocusState private var linkIsFocused: Bool
+  @State private var linkText: String
+  @State private var isOpening = false
+  @State private var errorMessage: String?
+  @State private var hasAutomaticallyOpened = false
+
+  private let automaticallyOpen: Bool
+  private let service: SharedWorldImportService
+  let onDocument: (MeridianWorldDocument) -> Void
+  let onClose: () -> Void
+
+  init(
+    initialURL: URL? = nil,
+    automaticallyOpen: Bool = false,
+    service: SharedWorldImportService = SharedWorldImportService(),
+    onDocument: @escaping (MeridianWorldDocument) -> Void,
+    onClose: @escaping () -> Void
+  ) {
+    _linkText = State(initialValue: initialURL?.absoluteString ?? "")
+    self.automaticallyOpen = automaticallyOpen
+    self.service = service
+    self.onDocument = onDocument
+    self.onClose = onClose
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("OPEN A SHARED WORLD")
+          .font(.system(size: 13, weight: .semibold))
+          .tracking(2.1)
+          .foregroundStyle(MeridianVisualStyle.accent)
+
+        Text("Paste the link you were sent")
+          .font(.system(size: 34, weight: .medium))
+          .tracking(0.4)
+          .foregroundStyle(MeridianVisualStyle.primary)
+
+        Text("Meridian will show you the people and places before anything is added to this Mac.")
+          .font(.title3)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+
+      Spacer(minLength: 24)
+
+      TextField("Paste your Meridian share link", text: $linkText)
+        .textFieldStyle(.roundedBorder)
+        .font(.body.monospaced())
+        .focused($linkIsFocused)
+        .disabled(isOpening)
+        .onSubmit(openWorld)
+        .accessibilityLabel("Shared Meridian link")
+
+      if isOpening {
+        HStack(spacing: 8) {
+          ProgressView()
+            .controlSize(.small)
+          Text("Opening this World…")
+        }
+        .font(.callout.weight(.medium))
+        .foregroundStyle(MeridianVisualStyle.secondary)
+        .padding(.top, 12)
+      } else if let errorMessage {
+        Text(errorMessage)
+          .font(.callout.weight(.medium))
+          .foregroundStyle(MeridianVisualStyle.solar)
+          .padding(.top, 12)
+          .accessibilityLabel("Could not open shared World. \(errorMessage)")
+      }
+
+      Spacer(minLength: 24)
+
+      HStack(spacing: 10) {
+        Button("Cancel") { onClose() }
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+          .keyboardShortcut(.cancelAction)
+
+        Spacer()
+
+        Button("Open World", action: openWorld)
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+          .keyboardShortcut(.defaultAction)
+          .disabled(isOpening || linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+      }
     }
-    do {
-      let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
-      guard values.isRegularFile == true else {
-        return .failed(WorldDocumentError.malformed.localizedDescription)
+    .padding(34)
+    .frame(
+      minWidth: SharedWorldLinkStyle.minimumWidth,
+      idealWidth: SharedWorldLinkStyle.idealWidth,
+      minHeight: SharedWorldLinkStyle.minimumHeight,
+      idealHeight: SharedWorldLinkStyle.idealHeight
+    )
+    .background(MeridianVisualStyle.surface.ignoresSafeArea())
+    .preferredColorScheme(.dark)
+    .task {
+      if automaticallyOpen, !hasAutomaticallyOpened {
+        hasAutomaticallyOpened = true
+        openWorld()
+      } else {
+        await Task.yield()
+        linkIsFocused = true
       }
-      if let size = values.fileSize, size > WorldDocumentLimits.maximumFileBytes {
-        return .failed(
-          WorldDocumentError.oversized(
-            maximumBytes: WorldDocumentLimits.maximumFileBytes
-          ).localizedDescription
-        )
+    }
+  }
+
+  private func openWorld() {
+    guard !isOpening else { return }
+    errorMessage = nil
+    isOpening = true
+    let text = linkText
+    Task {
+      do {
+        let document = try await service.load(text: text)
+        guard !Task.isCancelled else { return }
+        await MainActor.run {
+          isOpening = false
+          onDocument(document)
+        }
+      } catch is CancellationError {
+        await MainActor.run { isOpening = false }
+      } catch {
+        await MainActor.run {
+          isOpening = false
+          errorMessage = error.localizedDescription
+          linkIsFocused = true
+        }
       }
-      let document = try WorldDocumentCodec.decode(Data(contentsOf: url, options: .mappedIfSafe))
-      return .ready(document, WorldImportPreview(world: document.world))
-    } catch {
-      return .failed(error.localizedDescription)
     }
   }
 }
 
 struct WorldImportView: View {
+  private enum Step: Equatable {
+    case preview
+    case identifyRecipient
+  }
+
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @EnvironmentObject private var applicationState: ApplicationState
-  @State private var result: WorldImportLoadResult
   @State private var importedName: String?
+  @State private var step: Step = .preview
+  @State private var selectedRecipientID: UUID?
+  @State private var isChoosingUnlistedHome = false
+  @State private var importError: String?
 
+  let document: MeridianWorldDocument
   let onClose: () -> Void
 
-  init(url: URL, onClose: @escaping () -> Void) {
-    _result = State(initialValue: WorldImportLoader.load(url: url))
+  init(document: MeridianWorldDocument, onClose: @escaping () -> Void) {
+    self.document = document
     self.onClose = onClose
   }
 
@@ -97,12 +216,22 @@ struct WorldImportView: View {
     )
     .background(MeridianVisualStyle.surface.ignoresSafeArea())
     .preferredColorScheme(.dark)
+    .sheet(isPresented: $isChoosingUnlistedHome) {
+      PlaceSearchView(
+        title: "Find Your Place",
+        detail: "Choose your place to make it Home in this independent copy.",
+        actionTitle: "This Is My Place",
+        actionSystemImage: "location.fill",
+        selectionAction: importWithAdditionalHome
+      )
+      .environmentObject(applicationState)
+    }
   }
 
   private var header: some View {
     HStack(alignment: .center, spacing: 18) {
       VStack(alignment: .leading, spacing: 5) {
-        Text(importedName == nil ? "Import World" : "World Imported")
+        Text(headerTitle)
           .font(.system(size: 30, weight: .medium))
           .tracking(1.4)
           .foregroundStyle(MeridianVisualStyle.primary)
@@ -131,44 +260,29 @@ struct WorldImportView: View {
     if let importedName {
       return "\(importedName) is now active as an independent local World."
     }
-    switch result {
-    case .ready:
-      return "Review the people, places, and preferences before adding an independent copy to this Mac."
-    case .failed:
-      return "Meridian didn’t import or change anything on this Mac."
+    if step == .identifyRecipient {
+      return "Choose your place so Meridian can make the World relative to you."
     }
+    return "Review the people and places before adding an independent copy to this Mac."
+  }
+
+  private var headerTitle: String {
+    if importedName != nil { return "World Imported" }
+    if step == .identifyRecipient { return "Which one is you?" }
+    return "Import World"
   }
 
   @ViewBuilder
   private var content: some View {
-    switch result {
-    case .failed(let message):
-      failure(message)
-    case .ready(_, let preview):
+    if step == .identifyRecipient, importedName == nil {
+      identityContent(preview)
+    } else {
       previewContent(preview)
     }
   }
 
-  private func failure(_ message: String) -> some View {
-    VStack(spacing: 14) {
-      Image(systemName: "doc.badge.ellipsis")
-        .font(.system(size: 42, weight: .light))
-        .foregroundStyle(MeridianVisualStyle.accent)
-        .accessibilityHidden(true)
-
-      Text("This World can’t be opened")
-        .font(.system(size: 22, weight: .medium))
-        .foregroundStyle(MeridianVisualStyle.primary)
-
-      Text(message)
-        .font(.callout)
-        .foregroundStyle(MeridianVisualStyle.secondary)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: 460)
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .padding(32)
-    .accessibilityElement(children: .combine)
+  private var preview: WorldImportPreview {
+    WorldImportPreview(world: document.world)
   }
 
   private func previewContent(_ preview: WorldImportPreview) -> some View {
@@ -217,21 +331,36 @@ struct WorldImportView: View {
 
   private var actions: some View {
     HStack(spacing: 10) {
-      Spacer()
+      if importedName != nil || step == .preview {
+        Spacer()
 
-      Button(closeActionTitle) { onClose() }
-        .buttonStyle(MeridianNavigationActionButtonStyle(
-          emphasis: closeActionEmphasis
-        ))
+        Button(closeActionTitle) { onClose() }
+          .buttonStyle(MeridianNavigationActionButtonStyle(
+            emphasis: closeActionEmphasis
+          ))
+          .keyboardShortcut(.cancelAction)
+
+        if importedName == nil {
+          Button("Continue") {
+            step = .identifyRecipient
+          }
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+          .keyboardShortcut(.defaultAction)
+        }
+      } else {
+        Button("Back") {
+          importError = nil
+          step = .preview
+        }
+        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
         .keyboardShortcut(.cancelAction)
 
-      if importedName == nil, case .ready(let document, _) = result {
-        Button("Import World") {
-          guard let id = applicationState.importWorld(document.world) else { return }
-          importedName = applicationState.worlds.first { $0.id == id }?.name
-        }
-        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
-        .keyboardShortcut(.defaultAction)
+        Spacer()
+
+        Button("Import World") { importSelectedRecipient() }
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+          .keyboardShortcut(.defaultAction)
+          .disabled(selectedRecipientID == nil)
       }
     }
     .padding(.horizontal, 24)
@@ -239,22 +368,129 @@ struct WorldImportView: View {
     .padding(.bottom, 20)
   }
 
+  private func identityContent(_ preview: WorldImportPreview) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        Text("YOUR HOME IN \(preview.worldName.uppercased())")
+          .font(.caption.weight(.semibold))
+          .tracking(1.2)
+          .foregroundStyle(MeridianVisualStyle.accent)
+
+        VStack(spacing: 0) {
+          ForEach(Array(preview.entries.enumerated()), id: \.element.id) { index, entry in
+            recipientRow(entry)
+            if index < preview.entries.count - 1 {
+              Rectangle()
+                .fill(separatorColor)
+                .frame(height: 1)
+                .padding(.leading, 50)
+            }
+          }
+        }
+
+        Button {
+          isChoosingUnlistedHome = true
+        } label: {
+          Label("I’m Not Listed", systemImage: "plus.circle")
+        }
+        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+        .disabled(preview.entries.count >= WorldDocumentLimits.maximumEntryCount)
+
+        Text("Your choice becomes Home, moves to the top, anchors the globe, and makes every time difference relative to you.")
+          .font(.callout)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+
+        if let importError {
+          Text(importError)
+            .font(.callout.weight(.medium))
+            .foregroundStyle(MeridianVisualStyle.solar)
+        }
+      }
+      .padding(.horizontal, 28)
+      .padding(.bottom, 22)
+    }
+  }
+
+  private func recipientRow(_ entry: WorldImportPreview.Entry) -> some View {
+    Button {
+      selectedRecipientID = entry.id
+      importError = nil
+    } label: {
+      HStack(spacing: 14) {
+        Image(systemName: selectedRecipientID == entry.id ? "checkmark.circle.fill" : "circle")
+          .font(.system(size: 19, weight: .medium))
+          .foregroundStyle(MeridianVisualStyle.accent)
+          .frame(width: 36)
+
+        VStack(alignment: .leading, spacing: 5) {
+          Text(entry.displayName.uppercased())
+            .font(.system(size: 18, weight: .medium))
+            .tracking(0.55)
+            .foregroundStyle(MeridianVisualStyle.primary)
+            .lineLimit(1)
+
+          Text(placeContext(entry))
+            .font(.caption)
+            .foregroundStyle(MeridianVisualStyle.secondary)
+        }
+
+        Spacer(minLength: 16)
+      }
+      .padding(.horizontal, 6)
+      .frame(
+        minHeight: dynamicTypeSize.isAccessibilitySize
+          ? WorldImportStyle.accessibilityRowHeight
+          : WorldImportStyle.rowHeight
+      )
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .background(selectedRecipientID == entry.id ? MeridianVisualStyle.selection : Color.clear)
+    .accessibilityLabel("\(entry.displayName), \(placeContext(entry))")
+    .accessibilityValue(selectedRecipientID == entry.id ? "Selected as you" : "Not selected")
+  }
+
+  private func importSelectedRecipient() {
+    guard
+      let selectedRecipientID,
+      let id = applicationState.importWorld(
+        document.world,
+        recipient: .existingEntry(selectedRecipientID)
+      )
+    else {
+      importError = "Meridian couldn’t create this independent copy."
+      return
+    }
+    importedName = applicationState.worlds.first { $0.id == id }?.name
+  }
+
+  @MainActor
+  private func importWithAdditionalHome(_ place: PlaceSearchResult) -> Bool {
+    guard
+      let id = applicationState.importWorld(document.world, recipient: .additionalPlace(place))
+    else {
+      importError = "This World already has the maximum number of places."
+      return false
+    }
+    importedName = applicationState.worlds.first { $0.id == id }?.name
+    return true
+  }
+
   private var closeActionTitle: String {
     if importedName != nil { return "Done" }
-    if case .failed = result { return "Close" }
     return "Cancel"
   }
 
   private var closeActionEmphasis: MeridianNavigationActionEmphasis {
     if importedName != nil { return .signature }
-    if case .failed = result { return .signature }
     return .quiet
   }
 
   private func importRow(_ entry: WorldImportPreview.Entry) -> some View {
     HStack(spacing: 14) {
-      Image(systemName: entry.isHome ? "house.fill" : "mappin")
-        .font(.system(size: entry.isHome ? 15 : 16, weight: .medium))
+      Image(systemName: "mappin")
+        .font(.system(size: 16, weight: .medium))
         .foregroundStyle(MeridianVisualStyle.accent)
         .frame(width: 36)
         .accessibilityHidden(true)
@@ -315,7 +551,6 @@ struct WorldImportView: View {
     let supplementaryLabel = labelSummary(entry)
     if !supplementaryLabel.isEmpty { parts.append(supplementaryLabel) }
     parts.append(placeContext(entry))
-    if entry.isHome { parts.append("home") }
     return parts.joined(separator: ", ")
   }
 

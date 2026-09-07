@@ -2,6 +2,8 @@
 
 **Status:** Integrated and deployed to the temporary production origin on September 6, 2026. The native Create Link / Preview / Copy / Share flow and the minimal Vercel/Supabase transport are implemented and under Lance's hands-on review. M10.6 acceptance and M11 remain separately gated.
 
+**M11 recipient-flow revision:** M10.6 was subsequently accepted. The public snapshot download described in this historical execution contract is superseded by direct shared-link import: the web page opens the installed app with its opaque code, and Meridian also accepts the complete HTTPS link. Current product behavior is authoritative in `docs/product-brief.md`, `CHECKLIST.md`, and `docs/m11-onboarding-review.md`.
+
 **Accepted native baseline:** `7ba3b1dbd30ece0289dc0b851cd466aae50ce4df` — Complete M10.5 visual identity refinement.
 
 ## Why this document exists

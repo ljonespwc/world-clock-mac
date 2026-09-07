@@ -3,6 +3,45 @@ import XCTest
 @testable import WorldClock
 
 final class WorldPersistenceTests: XCTestCase {
+  func testFreshLaunchRequiresHomeConfirmationWithoutPersistingTheDevelopmentSeed() {
+    let store = MemoryWorldDataStore()
+
+    let restoration = WorldPersistence(store: store).restoreForLaunch()
+
+    XCTAssertTrue(restoration.requiresHomeConfirmation)
+    XCTAssertEqual(restoration.snapshot, .seed)
+    XCTAssertNil(store.data)
+  }
+
+  @MainActor
+  func testConfirmingFirstRunHomeCreatesOnePlacePrivateWorldAndPersistsIt() throws {
+    let store = MemoryWorldDataStore()
+    let persistence = WorldPersistence(store: store)
+    let state = ApplicationState(persistence: persistence, startsLiveClock: false)
+    let homeID = UUID(uuidString: "E1000000-0000-4000-8000-000000000001")!
+    let victoria = PlaceSearchResult(
+      id: "victoria",
+      name: "Victoria",
+      city: "Victoria",
+      context: "British Columbia, Canada",
+      timeZoneIdentifier: "America/Vancouver",
+      coordinates: WorldCoordinates(latitude: 48.4284, longitude: -123.3656)
+    )
+
+    XCTAssertTrue(state.requiresHomeConfirmation)
+    XCTAssertTrue(state.confirmFirstRunHome(victoria, id: homeID))
+    XCTAssertFalse(state.requiresHomeConfirmation)
+    XCTAssertEqual(state.worlds.count, 1)
+    XCTAssertEqual(state.activeWorldID, PersistedApplicationData.personalWorldID)
+    XCTAssertEqual(state.activeWorld.orderedEntries.map(\.city), ["Victoria"])
+    XCTAssertEqual(state.activeWorld.homeEntryID, homeID)
+    XCTAssertEqual(state.focusedPlace?.source, .saved(homeID))
+
+    let restored = ApplicationState(persistence: persistence, startsLiveClock: false)
+    XCTAssertFalse(restored.requiresHomeConfirmation)
+    XCTAssertEqual(restored.activeWorld.orderedEntries.map(\.city), ["Victoria"])
+  }
+
   func testRoundTripPreservesMultipleWorldsActiveWorldEntriesAndPreferences() {
     let store = MemoryWorldDataStore()
     let persistence = WorldPersistence(store: store)

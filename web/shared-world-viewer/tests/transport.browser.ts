@@ -1,10 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { readFile } from "node:fs/promises";
 import { fixtureBytes, fixture, REVIEW_NOW } from "../src/review";
 const code = (n: number) => String(n).padStart(32, "0");
 const origin = "http://127.0.0.1:4191";
 const url = (n = 3, port = 4191) => `http://127.0.0.1:${port}/s/${code(n)}`;
-test("short link renders Places and Globe from one snapshot, exact download, one authorized weather call", async ({
+test("short link renders Places and Globe from one snapshot, direct Mac handoff and one authorized weather call", async ({
   page,
 }) => {
   await page.clock.setFixedTime(REVIEW_NOW);
@@ -38,11 +37,11 @@ test("short link renders Places and Globe from one snapshot, exact download, one
     .getByRole("button", { name: "Return to Now", exact: true })
     .click();
   await expect(page.locator("#app")).toHaveAttribute("data-mode", "live");
-  const downloading = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download World" }).click();
-  const download = await downloading;
-  expect(await readFile((await download.path())!)).toEqual(
-    Buffer.from(fixtureBytes("five")),
+  await expect(
+    page.getByRole("link", { name: "Open in Meridian ↗" }),
+  ).toHaveAttribute("href", `meridian://share/${code(3)}`);
+  await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
+    0,
   );
   expect(bodies).toEqual([null]);
   expect(external).toEqual([]);
@@ -86,9 +85,7 @@ test("native-like upload preserves bytes and immutable old links after edited re
     "Five Places Across the Day",
   );
   expect(
-    await (
-      await request.get(origin + `/api/snapshots/${first.code}/download`)
-    ).body(),
+    await (await request.get(origin + `/api/snapshots/${first.code}`)).body(),
   ).toEqual(raw);
   await page.goto(second.url);
   await expect(page.locator(".world-name")).toHaveText(changed.world.name);
@@ -113,9 +110,9 @@ test("64 entries and exact 256 KiB upload survive short-link browser flow at 390
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  const downloading = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download World" }).click();
-  expect(await readFile((await (await downloading).path())!)).toEqual(padded);
+  await expect(
+    page.getByRole("link", { name: "Open in Meridian ↗" }),
+  ).toHaveAttribute("href", `meridian://share/${created.code}`);
   await page.screenshot({
     path: `evidence/transport-${test.info().project.name}-dense-phone.png`,
   });
@@ -161,9 +158,7 @@ test("expired, removed, missing and malformed shared links show honest HTTP and 
     const response = await page.goto(url(n));
     expect(response?.status()).toBe(status);
     await expect(page.getByRole("alert")).toContainText(copy);
-    await expect(
-      page.getByRole("link", { name: "Download World" }),
-    ).toHaveCount(0);
+    await expect(page.locator(".open-in-mac")).toHaveCount(0);
   }
   const response = await page.goto(origin + "/s/bad");
   expect(response?.status()).toBe(400);
@@ -208,7 +203,7 @@ test("weather failure preserves complete viewer and selected instant", async ({
     .click();
   await expect(page.locator("#app")).toHaveAttribute("data-mode", "live");
   await expect(
-    page.getByRole("link", { name: "Download World" }),
+    page.getByRole("link", { name: "Open in Meridian ↗" }),
   ).toBeVisible();
   await page.screenshot({
     path: `evidence/transport-${test.info().project.name}-no-weather.png`,
@@ -231,8 +226,8 @@ test("product rename changes presentation and acquisition, never user content or
   );
   expect(await page.title()).toBe("Meridian family · Other & Name");
   const response = await request.get(
-    `http://127.0.0.1:4193/api/snapshots/${code(5)}/download`,
+    `http://127.0.0.1:4193/api/snapshots/${code(5)}`,
   );
-  expect(response.headers()["content-disposition"]).toContain(".meridianworld");
+  expect(response.headers()["content-disposition"]).toBeUndefined();
   expect((await response.json()).format).toBe("com.lancejones.meridian.world");
 });

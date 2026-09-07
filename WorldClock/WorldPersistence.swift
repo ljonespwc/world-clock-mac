@@ -30,6 +30,29 @@ struct WorldPersistence {
     decoder = JSONDecoder()
   }
 
+  func restoreForLaunch() -> WorldLaunchRestoration {
+    do {
+      guard let data = try store.loadData() else {
+        return WorldLaunchRestoration(snapshot: .seed, requiresHomeConfirmation: true)
+      }
+      guard let restored = try? decoder.decode(PersistedApplicationData.self, from: data) else {
+        return WorldLaunchRestoration(
+          snapshot: repairWithSeed(),
+          requiresHomeConfirmation: false
+        )
+      }
+      if restored.isValid {
+        return WorldLaunchRestoration(snapshot: restored, requiresHomeConfirmation: false)
+      }
+      return WorldLaunchRestoration(snapshot: repair(restored), requiresHomeConfirmation: false)
+    } catch {
+      return WorldLaunchRestoration(
+        snapshot: repairWithSeed(),
+        requiresHomeConfirmation: false
+      )
+    }
+  }
+
   func restore() -> PersistedApplicationData {
     do {
       guard let data = try store.loadData() else { return repairWithSeed() }
@@ -85,4 +108,9 @@ struct WorldPersistence {
     _ = save(repaired)
     return repaired
   }
+}
+
+struct WorldLaunchRestoration: Equatable, Sendable {
+  var snapshot: PersistedApplicationData
+  var requiresHomeConfirmation: Bool
 }

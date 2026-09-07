@@ -75,7 +75,7 @@ Durable decisions for the product and its development environment. The product b
 
 - The menu-bar panel is Meridian's normal and default surface.
 - **Open Meridian** reveals the expanded standard window. Both surfaces continue to present the same active World and selected instant from the shared `ApplicationState`.
-- On first run, Meridian should infer a suggested home city from the system timezone without requesting location permission, then ask the user to confirm that city or choose another.
+- On first run, Meridian should infer a suggested home city from the system timezone without requesting location permission, then ask the user to confirm that city or choose another. This first-run suggestion was superseded by the explicit M11 choice recorded on 2026-09-06 below.
 - The inferred city must not become permanent until the user confirms it.
 - Vancouver remains only the development seed until the first-run confirmation flow exists.
 - Place search and first-run onboarding are not part of M3 and remain deferred to their later milestones.
@@ -400,3 +400,31 @@ Durable decisions for the product and its development environment. The product b
 - Closeout verification passed 60 web unit/integration tests, 126 browser tests across Chrome, Firefox, and WebKit, 29 focused native sharing/visual tests, all 176 native tests, and a warnings-as-errors universal `x86_64 arm64` Release build. A final production smoke verified snapshot creation, exact-byte download, current weather, Globe, synchronized time travel, crawler metadata, the intentional 1200×630 preview image, and rejection of malformed or private-range requests.
 - M10.6 remains the narrow exception recorded above: immutable bearer-link snapshots, read-only presentation, exact independent download/import, bounded live WeatherKit, and acquisition. It does not authorize accounts, editing, synchronization, presence, analytics, or a general browser product.
 - Final product naming, custom domain, App Store destination, signed clean-install acquisition verification, beta, archive validation, and submission readiness remain M11 work. M11 has not begun.
+
+## 2026-09-06 — Begin M11 with one shared Home-confirmation foundation
+
+- M11 begins with one bounded onboarding slice rather than the complete release-candidate checklist. Packaging, store presentation, signing, beta, archive, submission, and final-domain work remain separately gated.
+- On an ordinary clean launch, Meridian does not guess a city from the Mac's timezone. The welcome screen leads with one bright **Choose My City** action, and the person chooses Home through the existing place-search path without precise-location permission.
+- Confirmation replaces the five-place development seed with a protected private `My World` containing only the confirmed Home. Meridian then offers **Add People and Places** or **Not Now**; Find Place adds to that existing World and never creates a World implicitly.
+- Find Place is an explicit two-step interaction with one save: first choose a geographic result, then optionally enter a name used only in that World, such as a person, family role, or office. The final Add action persists both together; leaving the name blank keeps the city as the display name. This removes the need to discover Edit Places immediately after adding someone.
+- Every incoming `.meridianworld` keeps its untrusted-file validation and exact preview, then adds a required **Which one is you?** step. A recipient selects an existing entry or uses **I'm not listed** to find a place. The resulting independent copy gives that entry fresh local identity, puts it first, makes it Home, focuses it, and sets offsets to Relative to Home.
+- If a shared import is the clean installation's first interaction, that single recipient choice atomically creates the one-place private `My World` and the personalized imported World. The imported World becomes active; the hosted snapshot and downloaded document remain unchanged.
+- Existing users keep their private `My World` unchanged when importing. No account, sender-recipient link, synchronization, location permission, second mutable state owner, or alternate persistence path is introduced.
+- Acceptance for this slice requires focused and complete Hooli tests plus native review of four journeys: ordinary clean launch, clean launch through import, existing-user import with a listed recipient, and existing-user import with an unlisted recipient. This decision does not accept the slice, authorize a commit or push, or complete M11.
+
+## 2026-09-06 — Replace the unused public World file with direct shared-link import
+
+- No external user depends on the provisional `.meridianworld` handoff, so version 1 does not carry backward-compatibility work for that unused public format. The versioned bounded codec remains an internal snapshot contract; Meridian no longer registers the extension or exposes a file picker, website download, or recipient-facing file workflow.
+- The ordinary HTTPS share remains the single thing a sender sends and a recipient retains. A shared page offers **Open in Meridian**, which hands only the opaque code to the installed app through the provisional `meridian://share/<code>` scheme. The final product name and domain may replace that scheme during release packaging.
+- A recipient may instead paste the complete HTTPS link from the first-launch **Open a Shared World** action or **File → Open Shared World…**. Meridian accepts only its exact production share origin or app scheme, validates the 32-character opaque code, retrieves one bounded immutable JSON snapshot with an ephemeral request, and runs the existing strict preview and recipient-personalization flow.
+- Someone who does not yet have Meridian explores the World on the web and uses the Mac acquisition action. After installation, they revisit the same link or paste it into Meridian; they never download or locate a World document.
+- The hosted raw-snapshot endpoint remains necessary for the native app and viewer. Removing the attachment route does not add accounts, editable server state, synchronization, presence, or a continuing sender-recipient relationship.
+- This decision authorizes the bounded native/web implementation and verification only. It does not accept the M11 slice, commit, push, deploy, select the final name or domain, or begin another release task.
+
+## 2026-09-07 — Accept M11 Home onboarding on native surfaces
+
+- Lance accepts the native part of the first bounded M11 slice after hands-on Hooli review of ordinary first launch, explicit Home selection, optional person/place naming, a real shared-recipient journey, restored local state, and the Settings **Quit Meridian** action.
+- A missing local store no longer persists the development seed. Ordinary onboarding creates a protected one-place private `My World`; import-led onboarding uses one recipient choice to create that private World and personalize an independent imported copy.
+- The public `.meridianworld` file association and website download are removed. Shared pages hand their opaque code directly to `meridian://share/<code>`, while first launch and **File → Open Shared World…** also accept the complete production HTTPS link. The bounded version 1 codec remains the private immutable snapshot contract.
+- Verification closes on 185 native tests, a clean universal `x86_64 arm64` Release build, signed WeatherKit and URL-scheme checks, 60 web tests, and 126 browser checks across Chrome, Firefox, and WebKit. The installed signed build is the sole Meridian application exposed to Lance on Hooli and is left quit for an ordinary restart.
+- Final interactive-web feedback, deployment of the direct-link revision, and one production-link recipient pass remain open before the cross-surface slice closes. This native acceptance does not complete M11. Final name/domain resolution, application and document identity, sandbox and distribution signing, privacy/legal surfaces, App Store assets and metadata, a focused release code audit, clean-install beta, archive validation, and submission remain separately gated.

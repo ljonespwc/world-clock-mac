@@ -17,18 +17,36 @@ struct PlaceSearchView: View {
   @State private var selectedResultID: String?
   @State private var isSearching = false
   @State private var resolvingSuggestionID: String?
+  @State private var pendingPlace: PlaceSearchResult?
+  @State private var personalLabel = ""
   @State private var searchSequence = 0
   @FocusState private var searchFieldFocused: Bool
+  @FocusState private var labelFieldFocused: Bool
 
   private let provider: any PlaceSearchProviding
+  private let title: String
+  private let detail: String
+  private let actionTitle: String
+  private let actionSystemImage: String
+  private let selectionAction: ((PlaceSearchResult) -> Bool)?
   private let onComplete: () -> Void
 
   @MainActor
   init(
     provider: any PlaceSearchProviding = ApplePlaceSearchProvider(),
+    title: String = "Add a Person or Place",
+    detail: String = "First find where they are, then optionally give them a name.",
+    actionTitle: String = "Add Place",
+    actionSystemImage: String = "plus",
+    selectionAction: ((PlaceSearchResult) -> Bool)? = nil,
     onComplete: @escaping () -> Void = {}
   ) {
     self.provider = provider
+    self.title = title
+    self.detail = detail
+    self.actionTitle = actionTitle
+    self.actionSystemImage = actionSystemImage
+    self.selectionAction = selectionAction
     self.onComplete = onComplete
   }
 
@@ -36,12 +54,12 @@ struct PlaceSearchView: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(alignment: .center, spacing: 20) {
         VStack(alignment: .leading, spacing: 5) {
-          Text("Find Place")
+          Text(title)
             .font(.system(size: 30, weight: .medium))
             .tracking(1.4)
             .foregroundStyle(MeridianVisualStyle.primary)
 
-          Text("Search cities, regions, airports, and timezones.")
+          Text(detail)
             .font(.callout)
             .foregroundStyle(MeridianVisualStyle.secondary)
         }
@@ -58,6 +76,33 @@ struct PlaceSearchView: View {
       .padding(.top, 26)
       .padding(.bottom, 18)
 
+      if let pendingPlace {
+        namingStep(for: pendingPlace)
+      } else {
+        searchStep
+      }
+
+    }
+    .frame(
+      minWidth: PlaceSearchStyle.minimumWidth,
+      idealWidth: PlaceSearchStyle.idealWidth,
+      minHeight: PlaceSearchStyle.minimumHeight,
+      idealHeight: PlaceSearchStyle.idealHeight
+    )
+    .background(MeridianVisualStyle.surface.ignoresSafeArea())
+    .preferredColorScheme(.dark)
+    .onAppear { searchFieldFocused = true }
+    .task(id: query) {
+      do {
+        try await Task.sleep(for: .milliseconds(280))
+        guard !Task.isCancelled else { return }
+        await search()
+      } catch {}
+    }
+  }
+
+  private var searchStep: some View {
+    VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 12) {
         Image(systemName: "magnifyingglass")
           .font(.system(size: 17, weight: .medium))
@@ -69,7 +114,7 @@ struct PlaceSearchView: View {
           .foregroundStyle(MeridianVisualStyle.primary)
           .tint(MeridianVisualStyle.accent)
           .focused($searchFieldFocused)
-          .onSubmit { addSelectedResult() }
+          .onSubmit { chooseSelectedResult() }
           .onKeyPress(keys: [.upArrow, .downArrow, .escape]) { keyPress in
             switch keyPress.key {
             case .upArrow: moveSelection(-1)
@@ -162,23 +207,89 @@ struct PlaceSearchView: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
       .frame(minHeight: 310)
-
     }
-    .frame(
-      minWidth: PlaceSearchStyle.minimumWidth,
-      idealWidth: PlaceSearchStyle.idealWidth,
-      minHeight: PlaceSearchStyle.minimumHeight,
-      idealHeight: PlaceSearchStyle.idealHeight
-    )
-    .background(MeridianVisualStyle.surface.ignoresSafeArea())
-    .preferredColorScheme(.dark)
-    .onAppear { searchFieldFocused = true }
-    .task(id: query) {
-      do {
-        try await Task.sleep(for: .milliseconds(280))
-        guard !Task.isCancelled else { return }
-        await search()
-      } catch {}
+  }
+
+  private func namingStep(for place: PlaceSearchResult) -> some View {
+    VStack(alignment: .leading, spacing: 24) {
+      HStack(spacing: 16) {
+        Image(systemName: "mappin.and.ellipse")
+          .font(.system(size: 24, weight: .medium))
+          .foregroundStyle(MeridianVisualStyle.accent)
+          .frame(width: 30)
+          .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 4) {
+          Text(place.city.uppercased())
+            .font(.system(size: 23, weight: .medium))
+            .tracking(0.9)
+            .foregroundStyle(MeridianVisualStyle.primary)
+
+          if !place.context.isEmpty {
+            Text(place.context)
+              .font(.callout)
+              .foregroundStyle(MeridianVisualStyle.secondary)
+          }
+        }
+      }
+      .padding(20)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 12))
+      .overlay {
+        RoundedRectangle(cornerRadius: 12)
+          .stroke(Color.white.opacity(0.13), lineWidth: 1)
+      }
+
+      VStack(alignment: .leading, spacing: 9) {
+        Text("Name in this World (optional)")
+          .font(.system(size: 16, weight: .semibold))
+          .foregroundStyle(MeridianVisualStyle.primary)
+
+        TextField("e.g. Noah, Mum, Montréal office", text: $personalLabel)
+          .textFieldStyle(.plain)
+          .font(.system(size: 18, weight: .regular))
+          .foregroundStyle(MeridianVisualStyle.primary)
+          .tint(MeridianVisualStyle.accent)
+          .focused($labelFieldFocused)
+          .onSubmit { savePendingPlace() }
+          .padding(.horizontal, 16)
+          .frame(height: 52)
+          .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+              .stroke(
+                labelFieldFocused
+                  ? MeridianVisualStyle.accent.opacity(colorSchemeContrast == .increased ? 0.90 : 0.62)
+                  : Color.white.opacity(colorSchemeContrast == .increased ? 0.28 : 0.14),
+                lineWidth: labelFieldFocused ? 1.5 : 1
+              )
+          }
+
+        Text("Leave this blank to use \(place.city).")
+          .font(.callout)
+          .foregroundStyle(MeridianVisualStyle.secondary)
+      }
+
+      Spacer(minLength: 12)
+
+      HStack(spacing: 10) {
+        Button("Back") { returnToSearch() }
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+
+        Spacer()
+
+        Button("Add to World") { savePendingPlace() }
+          .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
+          .keyboardShortcut(.defaultAction)
+      }
+    }
+    .padding(.horizontal, 28)
+    .padding(.top, 10)
+    .padding(.bottom, 28)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .task {
+      try? await Task.sleep(for: .milliseconds(80))
+      labelFieldFocused = true
     }
   }
 
@@ -219,14 +330,17 @@ struct PlaceSearchView: View {
       .buttonStyle(.plain)
 
       Button {
-        Task { await add(suggestion) }
+        Task { await choose(suggestion) }
       } label: {
         if isResolving {
           ProgressView()
             .controlSize(.small)
-            .accessibilityLabel("Adding \(suggestion.title)")
+            .accessibilityLabel("Choosing \(suggestion.title)")
         } else {
-          Label("Add Place", systemImage: "plus")
+          Label(
+            selectionAction == nil ? "Choose" : actionTitle,
+            systemImage: selectionAction == nil ? "chevron.right" : actionSystemImage
+          )
         }
       }
       .disabled(resolvingSuggestionID != nil)
@@ -289,31 +403,59 @@ struct PlaceSearchView: View {
   }
 
   @MainActor
-  private func add(_ suggestion: PlaceSearchSuggestion) async {
+  private func choose(_ suggestion: PlaceSearchSuggestion) async {
     guard resolvingSuggestionID == nil else { return }
     resolvingSuggestionID = suggestion.id
     defer { resolvingSuggestionID = nil }
 
     do {
-      guard let result = try await provider.resolve(suggestion),
-        applicationState.addPlace(result) != nil
-      else {
+      guard let result = try await provider.resolve(suggestion) else {
         suggestions = []
         selectedResultID = nil
         return
       }
-      _ = applicationState.setWorldView(.globe)
-      dismiss()
-      onComplete()
+      if let selectionAction {
+        guard selectionAction(result) else {
+          suggestions = []
+          selectedResultID = nil
+          return
+        }
+        dismiss()
+        onComplete()
+      } else {
+        pendingPlace = result
+        personalLabel = ""
+      }
     } catch {
       suggestions = []
       selectedResultID = nil
     }
   }
 
-  private func addSelectedResult() {
+  private func chooseSelectedResult() {
     guard let suggestion = selectedSuggestion else { return }
-    Task { await add(suggestion) }
+    Task { await choose(suggestion) }
+  }
+
+  @MainActor
+  private func savePendingPlace() {
+    guard let pendingPlace else { return }
+    guard applicationState.addPlace(pendingPlace, personalLabel: personalLabel) != nil else {
+      returnToSearch()
+      return
+    }
+    _ = applicationState.setWorldView(.globe)
+    dismiss()
+    onComplete()
+  }
+
+  private func returnToSearch() {
+    pendingPlace = nil
+    personalLabel = ""
+    Task { @MainActor in
+      await Task.yield()
+      searchFieldFocused = true
+    }
   }
 
   private func moveSelection(_ direction: Int) {

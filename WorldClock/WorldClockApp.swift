@@ -107,8 +107,8 @@ private struct MeridianCommands: Commands {
 
       Divider()
 
-      Button("Import World…") {
-        presentationCoordinator.showImportPicker()
+      Button("Open Shared World…") {
+        presentationCoordinator.showSharedWorldLink()
       }
       .keyboardShortcut("i", modifiers: [.command, .shift])
     }
@@ -176,10 +176,10 @@ private final class MeridianAppDelegate: NSObject, NSApplicationDelegate {
 
   func application(_ application: NSApplication, open urls: [URL]) {
     guard let url = urls.first(where: {
-      WorldDocumentOpenRoute.route(for: $0) == .importPreview
+      SharedWorldImportLink(url: $0) != nil
     }) else { return }
     NotificationCenter.default.post(
-      name: .meridianOpenWorldDocument,
+      name: .meridianOpenSharedWorld,
       object: nil,
       userInfo: ["url": url]
     )

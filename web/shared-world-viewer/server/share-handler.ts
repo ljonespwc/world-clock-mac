@@ -78,9 +78,7 @@ export function createShareHandler(options: {
     const url = new URL(request.url);
     const page = url.pathname === "/s" || url.pathname.startsWith("/s/");
     const previewCrawler = crawler(request);
-    const match = /^\/api\/snapshots\/([^/]+)(\/download|\/weather)?$/.exec(
-      url.pathname,
-    );
+    const match = /^\/api\/snapshots\/([^/]+)(\/weather)?$/.exec(url.pathname);
     const create = url.pathname === "/api/snapshots";
     const failure = (code: string, status: number) => {
       const message =
@@ -238,12 +236,6 @@ export function createShareHandler(options: {
             ...privateHeaders,
             "Content-Type": "application/json",
             "Content-Length": String(snapshot.bytes.length),
-            ...(match?.[2] === "/download"
-              ? {
-                  "Content-Disposition":
-                    'attachment; filename="Shared World.meridianworld"',
-                }
-              : {}),
           },
         },
       );

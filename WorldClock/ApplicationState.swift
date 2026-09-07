@@ -23,6 +23,7 @@ final class ApplicationState: ObservableObject {
   @Published private(set) var selectedInstantMode: SelectedInstantMode
   @Published private(set) var focusedPlace: FocusedPlace?
   @Published private(set) var removableUndo: RemovedWorldEntry?
+  @Published private(set) var requiresHomeConfirmation: Bool
 
   private let persistence: WorldPersistence
   private let nowProvider: () -> Date
@@ -46,7 +47,8 @@ final class ApplicationState: ObservableObject {
     self.nowProvider = nowProvider
     liveClockEnabled = startsLiveClock
     self.liveClockInterval = liveClockInterval
-    let restored = persistence.restore()
+    let restoration = persistence.restoreForLaunch()
+    let restored = restoration.snapshot
     let orderedWorlds = Self.personalFirst(restored.worlds)
     worlds = orderedWorlds
     activeWorldID = restored.activeWorldID
@@ -57,6 +59,7 @@ final class ApplicationState: ObservableObject {
       .homeEntry
       .map(FocusedPlace.init(entry:))
     removableUndo = nil
+    requiresHomeConfirmation = restoration.requiresHomeConfirmation
     if orderedWorlds != restored.worlds {
       _ = persistence.save(
         PersistedApplicationData(
@@ -69,6 +72,38 @@ final class ApplicationState: ObservableObject {
     if startsLiveClock {
       startLiveClock()
     }
+  }
+
+  @discardableResult
+  func confirmFirstRunHome(
+    _ result: PlaceSearchResult,
+    id: UUID = UUID()
+  ) -> Bool {
+    confirmFirstRunHome(entry: Self.entry(from: result, id: id), id: id)
+  }
+
+  @discardableResult
+  func confirmFirstRunHome(
+    entry source: WorldEntry,
+    id: UUID = UUID()
+  ) -> Bool {
+    guard requiresHomeConfirmation else { return false }
+    var home = source
+    home.id = id
+    home.order = 0
+    let personal = World(
+      id: PersistedApplicationData.personalWorldID,
+      name: "My World",
+      entries: [home],
+      homeEntryID: id,
+      viewPreferences: .defaults
+    )
+    guard personal.isValid else { return false }
+    guard replaceWorlds([personal], activeWorldID: personal.id) else { return false }
+    requiresHomeConfirmation = false
+    removableUndo = nil
+    focusedPlace = FocusedPlace(entry: home)
+    return true
   }
 
   deinit {
@@ -254,6 +289,47 @@ final class ApplicationState: ObservableObject {
   }
 
   @discardableResult
+  func importWorld(
+    _ source: World,
+    recipient: WorldImportRecipient,
+    makeID: () -> UUID = UUID.init
+  ) -> UUID? {
+    guard let imported = WorldImportMaterializer.independentCopy(
+      of: source,
+      existingNames: worlds.map(\.name),
+      recipient: recipient,
+      makeID: makeID
+    ) else { return nil }
+
+    var updatedWorlds: [World]
+    if requiresHomeConfirmation {
+      guard var personalHome = imported.homeEntry else { return nil }
+      let personalHomeID = makeID()
+      let occupiedIDs = Set(imported.entries.map(\.id)).union([imported.id])
+      guard !occupiedIDs.contains(personalHomeID) else { return nil }
+      personalHome.id = personalHomeID
+      personalHome.order = 0
+      let personal = World(
+        id: PersistedApplicationData.personalWorldID,
+        name: "My World",
+        entries: [personalHome],
+        homeEntryID: personalHomeID,
+        viewPreferences: .defaults
+      )
+      guard personal.isValid else { return nil }
+      updatedWorlds = [personal, imported]
+    } else {
+      updatedWorlds = worlds + [imported]
+    }
+
+    guard replaceWorlds(updatedWorlds, activeWorldID: imported.id) else { return nil }
+    requiresHomeConfirmation = false
+    removableUndo = nil
+    focusedPlace = imported.homeEntry.map(FocusedPlace.init(entry:))
+    return imported.id
+  }
+
+  @discardableResult
   func setOffsetMode(_ mode: OffsetMode) -> Bool {
     guard
       let worldIndex = worlds.firstIndex(where: { $0.id == activeWorldID }),
@@ -352,6 +428,19 @@ final class ApplicationState: ObservableObject {
     removableUndo = nil
     focusedPlace = FocusedPlace(entry: entry)
     return id
+  }
+
+  private static func entry(from result: PlaceSearchResult, id: UUID) -> WorldEntry {
+    let placeLabel = result.name == result.city ? nil : result.name
+    return WorldEntry(
+      id: id,
+      city: result.city,
+      timeZoneIdentifier: result.timeZoneIdentifier,
+      coordinates: result.coordinates,
+      order: 0,
+      personLabel: nil,
+      placeLabel: placeLabel
+    )
   }
 
   @discardableResult

@@ -1,12 +1,7 @@
 import Foundation
-import UniformTypeIdentifiers
-
-extension UTType {
-  static let meridianWorld = UTType(exportedAs: "com.lancejones.meridian.world")
-}
 
 enum WorldDocumentLimits {
-  static let maximumFileBytes = 256 * 1_024
+  static let maximumSnapshotBytes = 256 * 1_024
   static let maximumEntryCount = 64
   static let maximumWorldNameLength = 80
   static let maximumCityLength = 100
@@ -48,11 +43,11 @@ enum WorldDocumentError: Error, Equatable, LocalizedError {
   var errorDescription: String? {
     switch self {
     case .oversized(let maximumBytes):
-      "This World file is larger than the " + String(maximumBytes / 1_024) + " KB safety limit."
+      "This shared World is larger than the " + String(maximumBytes / 1_024) + " KB safety limit."
     case .malformed:
-      "This file is not a valid Meridian World."
+      "This link does not contain a valid Meridian World."
     case .unsupportedFormat:
-      "This file is not a Meridian World."
+      "This link does not contain a Meridian World."
     case .unsupportedVersion(let version):
       "This World uses unsupported format version " + String(version) + "."
     case .invalidWorldName:
@@ -89,15 +84,15 @@ enum WorldDocumentCodec {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
     let data = try encoder.encode(MeridianWorldDocument(world: world))
-    guard data.count <= WorldDocumentLimits.maximumFileBytes else {
-      throw WorldDocumentError.oversized(maximumBytes: WorldDocumentLimits.maximumFileBytes)
+    guard data.count <= WorldDocumentLimits.maximumSnapshotBytes else {
+      throw WorldDocumentError.oversized(maximumBytes: WorldDocumentLimits.maximumSnapshotBytes)
     }
     return data
   }
 
   static func decode(_ data: Data) throws -> MeridianWorldDocument {
-    guard data.count <= WorldDocumentLimits.maximumFileBytes else {
-      throw WorldDocumentError.oversized(maximumBytes: WorldDocumentLimits.maximumFileBytes)
+    guard data.count <= WorldDocumentLimits.maximumSnapshotBytes else {
+      throw WorldDocumentError.oversized(maximumBytes: WorldDocumentLimits.maximumSnapshotBytes)
     }
     let decoder = JSONDecoder()
     let header: Header
@@ -211,6 +206,69 @@ enum WorldImportMaterializer {
   static func independentCopy(
     of source: World,
     existingNames: [String],
+    recipient: WorldImportRecipient,
+    makeID: () -> UUID = UUID.init
+  ) -> World? {
+    guard (try? WorldDocumentCodec.validate(world: source)) != nil else { return nil }
+
+    let orderedSourceEntries: [WorldEntry]
+    let additionalPlace: PlaceSearchResult?
+    switch recipient {
+    case .existingEntry(let selectedID):
+      guard let selected = source.entries.first(where: { $0.id == selectedID }) else { return nil }
+      orderedSourceEntries = [selected] + source.orderedEntries.filter { $0.id != selectedID }
+      additionalPlace = nil
+    case .additionalPlace(let result):
+      guard source.entries.count < WorldDocumentLimits.maximumEntryCount else { return nil }
+      orderedSourceEntries = source.orderedEntries
+      additionalPlace = result
+      guard result.timeZone != nil, result.coordinates.isValid else { return nil }
+    }
+
+    let newWorldID = makeID()
+    var usedIDs: Set<UUID> = [newWorldID]
+    var entries: [WorldEntry] = []
+
+    if let additionalPlace {
+      let newID = makeID()
+      guard usedIDs.insert(newID).inserted else { return nil }
+      entries.append(
+        WorldEntry(
+          id: newID,
+          city: additionalPlace.city,
+          timeZoneIdentifier: additionalPlace.timeZoneIdentifier,
+          coordinates: additionalPlace.coordinates,
+          order: 0,
+          personLabel: nil,
+          placeLabel: additionalPlace.name == additionalPlace.city ? nil : additionalPlace.name
+        )
+      )
+    }
+
+    for sourceEntry in orderedSourceEntries {
+      let newID = makeID()
+      guard usedIDs.insert(newID).inserted else { return nil }
+      var entry = sourceEntry
+      entry.id = newID
+      entry.order = entries.count
+      entries.append(entry)
+    }
+    guard let newHomeID = entries.first?.id else { return nil }
+    var preferences = source.viewPreferences
+    preferences.offsetMode = .relativeToHome
+    let world = World(
+      id: newWorldID,
+      name: WorldNaming.uniqueName(requested: source.name, existingNames: existingNames),
+      entries: entries,
+      homeEntryID: newHomeID,
+      viewPreferences: preferences
+    )
+    return (try? WorldDocumentCodec.validate(world: world)) != nil ? world : nil
+  }
+
+  static func independentCopy(
+    of source: World,
+    existingNames: [String],
     makeID: () -> UUID = UUID.init
   ) -> World? {
     guard (try? WorldDocumentCodec.validate(world: source)) != nil else { return nil }
@@ -242,8 +300,14 @@ enum WorldImportMaterializer {
   }
 }
 
+enum WorldImportRecipient: Equatable, Sendable {
+  case existingEntry(UUID)
+  case additionalPlace(PlaceSearchResult)
+}
+
 struct WorldImportPreview: Equatable, Sendable {
   struct Entry: Equatable, Sendable {
+    var id: UUID
     var displayName: String
     var personLabel: String?
     var placeLabel: String?
@@ -264,6 +328,7 @@ struct WorldImportPreview: Equatable, Sendable {
     worldName = world.name
     entries = world.orderedEntries.map {
       Entry(
+        id: $0.id,
         displayName: $0.displayName,
         personLabel: $0.personLabel,
         placeLabel: $0.placeLabel,
@@ -277,14 +342,5 @@ struct WorldImportPreview: Equatable, Sendable {
     units = world.viewPreferences.units
     offsetMode = world.viewPreferences.offsetMode
     preferredView = world.viewPreferences.lastUsedView
-  }
-}
-
-enum WorldDocumentOpenRoute: Equatable {
-  case importPreview
-  case unsupportedFile
-
-  static func route(for url: URL) -> WorldDocumentOpenRoute {
-    url.pathExtension.lowercased() == "meridianworld" ? .importPreview : .unsupportedFile
   }
 }

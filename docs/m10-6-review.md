@@ -2,6 +2,8 @@
 
 **Status:** Accepted and complete on September 6, 2026 after Lance's hands-on native, browser, Slack, and Messages review plus the final automated and production verification pass. M11 has not begun.
 
+**Post-acceptance M11 revision:** the exact-download recipient handoff recorded below was valid M10.6 evidence, but it is no longer the version 1 customer journey. The active M11 slice removes the public file route and lets the same shared link open or paste directly into Meridian before the existing validation, preview, and recipient-personalization steps.
+
 ## What is ready
 
 - Native Share World shows the World name and included people/places before any upload.

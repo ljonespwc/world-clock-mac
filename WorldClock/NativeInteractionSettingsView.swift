@@ -231,6 +231,18 @@ struct NativeInteractionSettingsView: View {
           .frame(width: 190, height: 32)
         }
       }
+
+      HStack {
+        Spacer()
+        Button {
+          NSApplication.shared.terminate(nil)
+        } label: {
+          Label("Quit Meridian", systemImage: "power")
+        }
+        .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
+        .accessibilityHint("Closes Meridian and removes it from the menu bar")
+      }
+      .padding(.top, 4)
     }
   }
 

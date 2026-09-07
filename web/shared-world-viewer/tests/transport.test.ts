@@ -45,7 +45,7 @@ async function setup(
     }),
   };
 }
-test("five-place exact-byte upload, shared metadata, frozen resolution and download; independent repeated sharing", async () => {
+test("five-place exact-byte upload, shared metadata and frozen resolution; independent repeated sharing", async () => {
   const { handler } = await setup();
   const raw = new Uint8Array([...fixtureBytes("five"), 13, 10, 32]);
   const response = await handler(upload(raw));
@@ -69,15 +69,15 @@ test("five-place exact-byte upload, shared metadata, frozen resolution and downl
   edited.world.name = "Later local edit";
   const next = await (await handler(upload(bytes(edited)))).json();
   assert.notEqual(next.code, created.code);
-  for (const suffix of ["", "/download"]) {
-    const read = await handler(
-      request(`/api/snapshots/${created.code}${suffix}`),
-    );
-    assert.equal(read.status, 200);
-    assert.deepEqual(new Uint8Array(await read.arrayBuffer()), raw);
-    assert.equal(read.headers.get("cache-control"), "private, no-store");
-    assert.equal(read.headers.get("referrer-policy"), "no-referrer");
-  }
+  const read = await handler(request(`/api/snapshots/${created.code}`));
+  assert.equal(read.status, 200);
+  assert.deepEqual(new Uint8Array(await read.arrayBuffer()), raw);
+  assert.equal(read.headers.get("cache-control"), "private, no-store");
+  assert.equal(read.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(
+    (await handler(request(`/api/snapshots/${created.code}/download`))).status,
+    404,
+  );
   const page = await handler(request("/s/" + created.code));
   const text = await page.text();
   assert.match(text, /Five Places Across the Day/);
@@ -218,7 +218,7 @@ test("persistent store restart, caller mutation, expiry, deletion, tombstone ret
     await rm(directory, { recursive: true, force: true });
   }
 });
-test("safe crawler metadata, escaping and rename-safe protocol; no WeatherKit on preview, HEAD or download", async () => {
+test("safe crawler metadata and rename-safe protocol; no WeatherKit on preview or HEAD", async () => {
   let calls = 0;
   const { store, handler } = await setup({
     productName: "New & Name",
@@ -265,7 +265,6 @@ test("safe crawler metadata, escaping and rename-safe protocol; no WeatherKit on
     );
   }
   await handler(request("/s/" + code, { method: "HEAD" }));
-  await handler(request(`/api/snapshots/${code}/download`));
   assert.equal(calls, 0);
   assert.equal(
     (await store.get(code)).document.format,

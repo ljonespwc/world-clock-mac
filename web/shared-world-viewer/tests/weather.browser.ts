@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFile } from "node:fs/promises";
 import { encodeFragment } from "../src/document";
 import { fixtureBytes, REVIEW_NOW } from "../src/review";
 const basePort = Number(process.env.WEATHER_TEST_PORT ?? 4180);
 const route = (port = basePort) =>
   "http://127.0.0.1:" + port + "/" + encodeFragment(fixtureBytes("five"));
-test("weather success, hourly selection, no scrub requests, legal treatment and exact download", async ({
+test("weather success, hourly selection, no scrub requests and legal treatment", async ({
   page,
 }) => {
   const errors: string[] = [],
@@ -47,10 +46,8 @@ test("weather success, hourly selection, no scrub requests, legal treatment and 
     .click();
   await page.getByRole("button", { name: "Globe", exact: false }).click();
   await expect(page.locator(".weather-context")).toContainText("Current");
-  const downloadEvent = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download World" }).click();
-  expect(await readFile((await (await downloadEvent).path())!)).toEqual(
-    Buffer.from(fixtureBytes("five")),
+  await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
+    0,
   );
   expect(requests).toHaveLength(1);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -109,13 +106,8 @@ for (const [port, expected] of [
     await expect(page.locator(".hero-clock")).toHaveText("11:34AM");
     await expect(
       page.getByRole("link", { name: "Download World" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    const downloaded = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Download World" }).click();
-    expect(await readFile((await (await downloaded).path())!)).toEqual(
-      Buffer.from(fixtureBytes("five")),
-    );
     expect(errors).toEqual([]);
     await page.screenshot({
       path:

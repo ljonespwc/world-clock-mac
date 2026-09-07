@@ -31,7 +31,7 @@ Meridian should win in three layers, in this order:
 
 1. **The living world experience.** Time, daylight, weather, geography, typography, and motion make the people and places someone cares about feel present. This is the product people first notice and return to use.
 2. **Worlds.** A World is a named, personal collection of people and places—Family, Toyo, Clients, or a project team—seen through the same living clock. Worlds turn a generic timezone list into something that reflects the user’s actual life.
-3. **Sharing as distribution.** A World can be shared as a link to a beautiful, read-only web presentation of that specific World. The recipient can explore its Places and Globe views before installing Meridian, then download the Mac app and import an independent copy without creating an account.
+3. **Sharing as distribution.** A World can be shared as a link to a beautiful, read-only web presentation of that specific World. The recipient can explore its Places and Globe views before installing Meridian, then install the Mac app and open or paste that same link to import an independent copy without creating an account.
 
 The intended acquisition loop is deliberately simple:
 
@@ -228,7 +228,7 @@ As a teammate receiving a World in Slack or another service, I want to open its 
 
 **US-30 — Import without an account**
 
-As a Meridian user, I want to download and import the shared World from its web presentation as my own local copy so setup takes seconds and no account, team administration, or continuing connection to the sender is required.
+As a Meridian user, I want to open or paste the shared link in the Mac app and import that World as my own local copy so setup takes seconds and requires no file management, account, team administration, or continuing connection to the sender.
 
 ## Product vision: Solar Almanac
 
@@ -304,14 +304,16 @@ These screens show how Meridian can make the people and places in someone’s wo
 ### Worlds and sharing
 
 - Create, rename, switch, and delete named Worlds. Keep the private Personal World first, followed by additional Worlds in stable local creation or import order.
-- Begin with one private personal World and let the user create additional Worlds for family, teams, clients, or any other context.
-- Add people and places with a display name, city, IANA timezone, and coordinates; email addresses, Slack identities, and employee metadata are not required.
+- Begin with one private personal World containing only the user's confirmed Home. Lead with a clear **Choose My City** action and require an explicit place-search choice; do not guess from the Mac's timezone or request precise location. Then invite the user to add people and places, with a clear option to continue with Home alone.
+- Add people and places by finding their city first, then optionally naming them in that World (for example a person, family role, or office). A single final Add action saves the optional display name, city, IANA timezone, and coordinates together; when the name is blank, the city remains the display name. Email addresses, Slack identities, and employee metadata are not required.
 - Preserve each World’s entries, order, home/reference place, and preferred view locally.
-- Export a versioned `.meridianworld` snapshot that contains the World definition but no weather cache, usage history, account identifier, or precise device location.
+- Encode a bounded, versioned internal snapshot containing the World definition but no weather cache, usage history, account identifier, or precise device location.
 - Generate one shareable World link through the standard macOS share sheet. Slack is an important destination, not a version 1.0 integration.
 - Open that link as a polished, read-only web presentation of the exact World snapshot, with Places and Globe views, synchronized time travel, and a prominent Meridian-for-Mac App Store invitation.
-- Make the importable `.meridianworld` snapshot available from the shared page rather than requiring the sender to manage a separate attachment.
-- Preview and validate an incoming World before import, explain that it becomes an independent local copy, and handle duplicate names without overwriting an existing World silently.
+- Let the shared page open that same HTTPS link directly in Meridian through a provisional app-link handoff. Do not expose a document download or make the recipient manage a file.
+- Also let a recipient paste the complete shared link from first launch or **File → Open Shared World…**. Resolve, bound, decode, validate, and preview the hosted snapshot before import; explain that it becomes an independent local copy, and handle duplicate names without overwriting an existing World silently.
+- Before import, require the recipient to identify their listed place or choose **I'm not listed** and find it. In the imported local copy, that place becomes Home, moves first, anchors initial Globe focus and the Home radar treatment, and makes offsets relative to the recipient.
+- When import is a clean installation's first interaction, use the same confirmed place to initialize the protected one-place private `My World` and the personalized imported World. Do not ask the recipient the same home question twice.
 
 ### Shared World web presentation
 
@@ -320,10 +322,10 @@ These screens show how Meridian can make the people and places in someone’s wo
 - Places supports row selection and synchronized shared time travel. Globe supports place selection, rotation, zoom, accurate markers, and day/night lighting for the same selected instant.
 - Current time, local dates, offsets, relative-day labels, daylight, solar transitions, and globe lighting continue to calculate in the browser from the snapshot's IANA timezones, coordinates, and one selected instant.
 - The viewer is read-only. It has no Find Place, Edit Places, World management, Settings, persistence, or Living Clock controls.
-- The page always offers a prominent **Get Meridian for Mac** action and a clear route to download the `.meridianworld` snapshot for import after Meridian is installed.
-- Weather is live, explicitly sourced place-level information obtained from Apple Weather through a narrowly scoped Meridian WeatherKit REST service. It is not stored in the World definition or downloadable document.
+- The page always offers a prominent **Get Meridian for Mac** action. A shared page also offers **Open in Meridian**; after installation, the recipient may revisit or paste the same link. There is no public World-file download.
+- Weather is live, explicitly sourced place-level information obtained from Apple Weather through a narrowly scoped Meridian WeatherKit REST service. It is not stored in the World definition or hosted snapshot.
 - The browser never contains a WeatherKit private key, signing key, or reusable provider credential. Responses retain provider timestamps and expiration metadata, refresh conservatively, and distinguish current, forecast, stale, out-of-range, loading, and unavailable states.
-- One restrained viewer-level Apple Weather trademark and legal data-sources link satisfies attribution without repeating it in every row. Time, daylight, downloads, and Globe behaviour remain complete when weather is unavailable.
+- One restrained viewer-level Apple Weather trademark and legal data-sources link satisfies attribution without repeating it in every row. Time, daylight, direct app opening, and Globe behaviour remain complete when weather is unavailable.
 - Sharing remains explicit. Before creating the link, Meridian shows exactly which World name, display names, cities, and coordinates will leave the Mac and explains that opening the page may send those shared-place coordinates to Apple Weather through Meridian's weather service.
 
 ### Shared time travel
@@ -464,27 +466,28 @@ This is a product constraint, not a complete technical design.
 - Store canonical IANA timezone identifiers with each saved place.
 - Calculate local dates and relative-day labels from the shared selected instant.
 
-### World model and portable documents
+### World model and shared snapshots
 
 - Model a World as a stable ID, name, ordered entries, home/reference place, and view preferences. An entry contains a stable ID, display name, city, IANA timezone, and coordinates.
 - Keep the active World and shared selected `Date` in one observable app state so the panel, globe, Living Clock, and export renderer never disagree.
 - Persist Worlds in the same small local Codable store as the rest of the application. A person or place may appear independently in more than one World.
-- Define a versioned, Codable import/export envelope for the provisional `.meridianworld` document type. Treat imports as untrusted data: validate the schema, bound collection and string sizes, and present a preview before writing locally.
-- Derive the share-link payload and downloadable `.meridianworld` document from the same validated World snapshot so the browser presentation, import preview, and imported local copy cannot disagree.
+- Define one versioned, Codable internal snapshot envelope. Treat every hosted response as untrusted data: require the exact service origin and opaque-code shape, bound the response, validate the schema, and present a preview before writing locally.
+- Derive the browser presentation, native import preview, and imported local copy from the same immutable validated snapshot so they cannot disagree. Do not register or expose a public World-file type in version 1.0.
+- Keep recipient personalization local and explicit. It may reorder entries, change the imported copy's Home and relative-offset preference, or add the recipient's chosen place, but it never mutates the hosted snapshot or creates a continuing sender-recipient relationship.
 - Use the standard macOS sharing system for the link. Do not introduce a service-specific Slack SDK.
 
 ### Shared World web viewer
 
 - Implement the viewer as a focused web presentation rather than a port of the complete SwiftUI application. It owns no writable World store and exposes only Places and Globe.
-- Consume a bounded, versioned, validated web-share envelope derived from the `.meridianworld` schema. Resolve it from a short HTTPS link containing a high-entropy opaque identifier for one immutable hosted snapshot. The host must remain a narrow snapshot and weather-authorization service rather than a general application backend.
-- Derive the browser presentation, World-specific link-preview metadata, downloadable `.meridianworld` file, and later imported local copy from the same frozen snapshot. Do not fetch live weather for link-preview crawlers.
+- Consume a bounded, versioned, validated web-share envelope derived from the internal World snapshot schema. Resolve it from a short HTTPS link containing a high-entropy opaque identifier for one immutable hosted snapshot. The host must remain a narrow snapshot and weather-authorization service rather than a general application backend.
+- Derive the browser presentation, World-specific link-preview metadata, and later imported local copy from the same frozen snapshot. The shared page hands the opaque code to Meridian directly and never offers a file download. Do not fetch live weather for link-preview crawlers.
 - Never update an existing shared snapshot when its sender edits the local World. Sharing the revised World creates a new snapshot and link.
 - Maintain one selected instant in the browser so Places, daylight lanes, local dates, and Globe lighting remain synchronized during time travel.
 - Reproduce the accepted visual system and interaction intent with appropriate web technology; do not attempt to run SwiftUI or ship the Metal renderer to the browser.
 - Keep shared Worlds immutable and read-only. The viewer provides no account, editing, synchronization, presence, administration, analytics, or continuing sender-recipient relationship.
 - Fetch live place-level weather from Apple Weather through a separately deployed, narrowly scoped WeatherKit REST service. Never ship Apple credentials to the browser or store weather in the World definition.
 - Keep the service state limited to expiring immutable World snapshots, bounded abuse counters, and weather response caching. Derive weather coordinates and presentation preferences only from the validated snapshot; enforce entry, request, response, rate, and abuse limits; and return only Meridian's current/hourly weather fields with provider timestamps and expiration metadata.
-- Preserve complete time, daylight, Globe, and download behavior when weather is loading, stale, outside the available forecast, or unavailable. Do not invent historical weather or precision beyond the provider window.
+- Preserve complete time, daylight, Globe, and direct-app handoff behavior when weather is loading, stale, outside the available forecast, or unavailable. Do not invent historical weather or precision beyond the provider window.
 
 ### Rendering and motion
 
@@ -534,9 +537,8 @@ This is a product constraint, not a complete technical design.
 
 - Sandboxed Mac App Store application.
 - Paid upfront; provisional price target is **US$19.99**, subject to positioning and beta feedback.
-- Register the portable World document type so a received `.meridianworld` file can open directly in Meridian after installation.
 - Treat the shared World link as the version 1.0 acquisition surface: it opens without installation, demonstrates the exact World through Places and Globe, and leads prominently to the Mac App Store.
-- Keep `.meridianworld` as the validated portable import format and make it downloadable from the shared presentation. A generated card may support link metadata or fallback previews, but it is not a second attachment the sender must manage.
+- After installation, let the same link open Meridian directly or be pasted into the clean-launch/shared-import flow. Do not expose a document download, public file association, or backward-compatibility path for the unused provisional format.
 - Keep direct Slack support out of version 1.0; ordinary links and the standard macOS share sheet are sufficient.
 - Full-screen Living Clock ships in the App Store app.
 - The version 1.0 Living Clock may ship with the complete static scene catalogue if generated-video quality, bundle size, power use, or looping does not meet the release bar; video is an enhancement over the same approved scene contract, not a separate product promise.
@@ -558,17 +560,18 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 - A new user understands that Meridian is about the people and places they care about, not merely timezone conversion.
 - A shared World link opens reliably in current desktop browsers, represents the intended immutable World, and remains understandable at ordinary laptop sizes.
 - Its Places and Globe views share one selected instant, present current/hourly Apple Weather honestly when available, remain useful without weather, and expose no editing or persistence affordances.
-- The App Store invitation is prominent without obscuring the World, and the downloadable snapshot imports faithfully on a clean Meridian installation.
+- The App Store invitation is prominent without obscuring the World, and the same shared link opens or pastes into a clean Meridian installation and imports the matching snapshot faithfully.
 - An exported World imports faithfully on a clean installation without an account, hidden network dependency, or silent overwrite.
+- First launch never persists the five-place development seed. Ordinary onboarding creates a one-place private `My World` only after Home confirmation; import-led onboarding creates that private World and the independent imported copy from one recipient choice.
 
 ## Open product decisions
 
-The default-surface and first-run home-city decisions are resolved in the decision log: Meridian opens from its menu-bar panel, while first run suggests a home city from the system timezone without location permission and requires confirmation before saving it.
+The default-surface and first-run home-city decisions are resolved in the decision log: Meridian opens from its menu-bar panel, while first run requires the person to choose their city explicitly without location permission or a timezone-derived shortcut.
 
 1. Should the menu-bar item show only an icon, local time, or one chosen remote time?
 2. How many visual systems should launch with 1.0: one adaptive system or several authored palettes?
 3. Should multilingual local greetings earn a place in 1.0, or follow once linguistic quality can be assured?
-4. What final extension, icon, and public type identifier should the portable World document use if the product name changes before release?
+4. What final universal/app-link form should replace the provisional `meridian://share/<code>` handoff after the product name and domain are final?
 5. Should a second import of the same World offer replacement, duplication, or an explicit merge—and can version 1.0 remain snapshot-only by supporting only the first two?
 6. Should sharing the selected instant separately from a World be a 1.0 feature or a small follow-up?
 7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?

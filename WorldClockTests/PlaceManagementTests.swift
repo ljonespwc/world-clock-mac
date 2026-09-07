@@ -41,6 +41,58 @@ final class PlaceManagementTests: XCTestCase {
   }
 
   @MainActor
+  func testAddPlaceCanPersistAnOptionalWorldNameImmediately() throws {
+    let store = PlaceMemoryStore()
+    let persistence = WorldPersistence(store: store)
+    let state = ApplicationState(persistence: persistence, startsLiveClock: false)
+    let montrealID = UUID(uuidString: "B1000000-0000-4000-8000-000000000002")!
+    let montreal = searchResult(
+      id: "montreal",
+      name: "Montreal",
+      city: "Montreal",
+      timeZone: "America/Toronto",
+      latitude: 45.5017,
+      longitude: -73.5673
+    )
+
+    XCTAssertEqual(
+      state.addPlace(montreal, personalLabel: "  Noah  ", id: montrealID),
+      montrealID
+    )
+    let saved = try XCTUnwrap(state.activeWorld.entries.first { $0.id == montrealID })
+    XCTAssertEqual(saved.displayName, "Noah")
+    XCTAssertEqual(saved.city, "Montreal")
+
+    let restored = ApplicationState(persistence: persistence, startsLiveClock: false)
+    let restoredEntry = try XCTUnwrap(restored.activeWorld.entries.first { $0.id == montrealID })
+    XCTAssertEqual(restoredEntry.displayName, "Noah")
+    XCTAssertEqual(restoredEntry.city, "Montreal")
+  }
+
+  @MainActor
+  func testAddPlaceWithBlankWorldNameFallsBackToTheCity() throws {
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: PlaceMemoryStore()),
+      startsLiveClock: false
+    )
+    let montrealID = UUID(uuidString: "B1000000-0000-4000-8000-000000000003")!
+    let montreal = searchResult(
+      id: "montreal-blank-label",
+      name: "Montreal",
+      city: "Montreal",
+      timeZone: "America/Toronto",
+      latitude: 45.5017,
+      longitude: -73.5673
+    )
+
+    XCTAssertEqual(state.addPlace(montreal, personalLabel: "   ", id: montrealID), montrealID)
+    let saved = try XCTUnwrap(state.activeWorld.entries.first { $0.id == montrealID })
+    XCTAssertEqual(saved.displayName, "Montreal")
+    XCTAssertNil(saved.personLabel)
+    XCTAssertNil(saved.placeLabel)
+  }
+
+  @MainActor
   func testRemovingHomeSelectsValidReplacementAndUndoRestoresHome() {
     let state = ApplicationState(
       persistence: WorldPersistence(store: PlaceMemoryStore()),

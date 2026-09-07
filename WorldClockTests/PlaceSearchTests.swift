@@ -118,6 +118,7 @@ final class PlaceSearchTests: XCTestCase {
     XCTAssertEqual(suggestions, [suggestion])
     XCTAssertEqual(resolved, expected)
   }
+
 }
 
 @MainActor

@@ -42,3 +42,7 @@ export function acquisitionURL() {
     return null;
   }
 }
+
+export function nativeShareURL(code: string) {
+  return `meridian://share/${code}`;
+}

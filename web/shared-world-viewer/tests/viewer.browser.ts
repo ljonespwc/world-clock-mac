@@ -42,7 +42,7 @@ async function open(page: Page, name = "five") {
   await page.goto(route(name));
   await expect(page.locator(".world-name")).toBeVisible();
 }
-test("Places and exact snapshot download; no persistence or external network", async ({
+test("Places render without a file download, persistence or external network", async ({
   page,
 }) => {
   const external: string[] = [];
@@ -56,11 +56,8 @@ test("Places and exact snapshot download; no persistence or external network", a
   await open(page);
   await expect(page.locator(".place-row")).toHaveCount(5);
   await expect(page.locator(".hero-clock")).toHaveText("11:34AM");
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download World" }).click();
-  const download = await downloadPromise;
-  expect(await readFile((await download.path())!)).toEqual(
-    Buffer.from(fixtureBytes("five")),
+  await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
+    0,
   );
   expect(external).toEqual([]);
   expect(
@@ -161,7 +158,7 @@ test("globe markers, drag, keyboard rotation and zoom change pixels without chan
     String(REVIEW_NOW),
   );
 });
-test("invalid, unsupported, oversized and missing input never renders places or download", async ({
+test("invalid, unsupported, oversized and missing input never renders places or import action", async ({
   page,
 }) => {
   for (const name of [

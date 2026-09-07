@@ -1,11 +1,10 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFile } from "node:fs/promises";
 import { encodeFragment } from "../src/document";
 import { exampleWorld } from "../src/example-world";
 import { fixtureBytes, REVIEW_NOW } from "../src/review";
 
-test("homepage shows an explicit public example with a live clock and exact download", async ({
+test("homepage shows an explicit public example with a live clock and no import file", async ({
   page,
 }) => {
   const instant = REVIEW_NOW + 86400000;
@@ -25,7 +24,7 @@ test("homepage shows an explicit public example with a live clock and exact down
     "Your people. Their places. One world.",
   );
   await expect(page.locator("#shared-world-note")).toBeHidden();
-  await expect(page.locator("#app .get-mac")).toHaveCount(0);
+  await expect(page.locator("#app .get-mac")).toHaveCount(1);
   await expect(page.locator(".local-story h2")).toHaveText(
     "Feel closer to the people who matter, wherever they are.",
   );
@@ -59,11 +58,8 @@ test("homepage shows an explicit public example with a live clock and exact down
   await expect(
     page.locator('img[src*="meridian-personal-worlds"]'),
   ).toHaveCount(0);
-  const pending = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download World" }).click();
-  const downloaded = await pending;
-  expect(await readFile((await downloaded.path())!)).toEqual(
-    Buffer.from(exampleWorld().bytes),
+  await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
+    0,
   );
   await page.getByRole("button", { name: "+1 hour", exact: true }).click();
   await expect(page.locator("#app")).toHaveAttribute(
@@ -97,11 +93,8 @@ test("a World URL parameter uses the supplied snapshot instead of the example", 
   await expect(page.locator(".place-row")).toHaveCount(5);
   await expect(page.locator(".hero-name")).toContainText("Kiritimati");
   await expect(page.locator("#worlds-title")).toBeAttached();
-  const pending = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download World" }).click();
-  const downloaded = await pending;
-  expect(await readFile((await downloaded.path())!)).toEqual(
-    Buffer.from(bytes),
+  await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
+    0,
   );
 });
 

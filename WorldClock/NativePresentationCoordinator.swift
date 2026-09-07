@@ -1,14 +1,13 @@
 import AppKit
 import Combine
 import SwiftUI
-import UniformTypeIdentifiers
 
 extension Notification.Name {
   static let meridianOpenSearch = Notification.Name("MeridianOpenSearch")
   static let meridianManagePlaces = Notification.Name("MeridianManagePlaces")
   static let meridianManageWorlds = Notification.Name("MeridianManageWorlds")
   static let meridianShareWorld = Notification.Name("MeridianShareWorld")
-  static let meridianOpenWorldDocument = Notification.Name("MeridianOpenWorldDocument")
+  static let meridianOpenSharedWorld = Notification.Name("MeridianOpenSharedWorld")
 }
 
 @MainActor
@@ -30,6 +29,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private var settingsHostingController: NSViewController?
   private var importWindow: NSWindow?
   private var importHostingController: NSViewController?
+  private var onboardingWindow: NSWindow?
+  private var onboardingHostingController: NSViewController?
   private var keyMonitor: Any?
   private var outsideClickMonitor: Any?
   private var cancellables: Set<AnyCancellable> = []
@@ -47,8 +48,13 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     super.init()
     configureStatusItem()
     observeMenuBarLabel()
-    observeWorldDocuments()
+    observeSharedWorldLinks()
     installKeyboardMonitor()
+    Task { @MainActor [weak self] in
+      try? await Task.sleep(for: .milliseconds(250))
+      guard let self, self.applicationState.requiresHomeConfirmation else { return }
+      self.showHomeOnboarding()
+    }
   }
 
   func toggleCompactPanel() {
@@ -60,6 +66,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   }
 
   func showCompactPanel() {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
     guard let button = statusItem.button, compactPanel?.isVisible != true else { return }
     activateApplication()
     let screen = button.window?.screen ?? NSScreen.main
@@ -119,6 +126,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   }
 
   func showExpandedWindow() {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
     dismissCompactPanel()
     let window = expandedWindow ?? makeExpandedWindow()
     if expandedHostingController == nil {
@@ -155,6 +163,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   }
 
   func showAmbientWindow(reviewOverrides: AmbientReviewOverrides? = nil) {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
     dismissCompactPanel()
     let window = ambientWindow ?? makeAmbientWindow()
     let wasVisible = window.isVisible
@@ -188,6 +197,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   }
 
   func showSearch() {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
     showExpandedWindow()
     Task { @MainActor in
       await Task.yield()
@@ -196,6 +206,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   }
 
   func showWorldManagement() {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
     showExpandedWindow()
     Task { @MainActor in
       await Task.yield()
@@ -204,6 +215,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   }
 
   func showWorldShare() {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
     showExpandedWindow()
     Task { @MainActor in
       await Task.yield()
@@ -211,35 +223,45 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     }
   }
 
-  func showImportPicker() {
+  func showSharedWorldLink(initialURL: URL? = nil) {
     dismissCompactPanel()
-    let panel = NSOpenPanel()
-    panel.title = "Import Meridian World"
-    panel.prompt = "Preview"
-    panel.allowsMultipleSelection = false
-    panel.canChooseDirectories = false
-    panel.allowedContentTypes = [.meridianWorld]
+    onboardingWindow?.orderOut(nil)
+    let window = importWindow ?? makeImportWindow()
+    let root = SharedWorldLinkView(
+      initialURL: initialURL,
+      automaticallyOpen: initialURL != nil,
+      onDocument: { [weak self] document in
+        self?.showWorldImport(document: document)
+      },
+      onClose: { [weak self] in self?.closeImportWindow() }
+    )
+    let controller = NSHostingController(rootView: root)
+    importHostingController = controller
+    window.contentViewController = controller
+    window.title = "Open a Shared World"
+    window.setContentSize(
+      NSSize(width: SharedWorldLinkStyle.idealWidth, height: SharedWorldLinkStyle.idealHeight)
+    )
     activateApplication()
-    panel.begin { [weak self] response in
-      guard response == .OK, let url = panel.url else { return }
-      Task { @MainActor in self?.showWorldImport(url: url) }
-    }
+    if window.isMiniaturized { window.deminiaturize(nil) }
+    window.center()
+    window.makeKeyAndOrderFront(nil)
+    window.orderFrontRegardless()
   }
 
-  func showWorldImport(url: URL) {
+  func showWorldImport(document: MeridianWorldDocument) {
     dismissCompactPanel()
-    let isNewWindow = importWindow == nil
+    onboardingWindow?.orderOut(nil)
     let window = importWindow ?? makeImportWindow()
-    let root = WorldImportView(url: url) { [weak self] in self?.closeImportWindow() }
+    let root = WorldImportView(document: document) { [weak self] in self?.closeImportWindow() }
       .environmentObject(applicationState)
     let controller = NSHostingController(rootView: root)
     importHostingController = controller
     window.contentViewController = controller
-    if isNewWindow {
-      window.setContentSize(
-        NSSize(width: WorldImportStyle.idealWidth, height: WorldImportStyle.idealHeight)
-      )
-    }
+    window.title = "Import Shared World"
+    window.setContentSize(
+      NSSize(width: WorldImportStyle.idealWidth, height: WorldImportStyle.idealHeight)
+    )
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
     window.center()
@@ -249,6 +271,44 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
 
   private func closeImportWindow() {
     importWindow?.close()
+    if applicationState.requiresHomeConfirmation {
+      showHomeOnboarding()
+    } else {
+      showExpandedWindow()
+    }
+  }
+
+  private func routeToHomeOnboardingIfNeeded() -> Bool {
+    guard applicationState.requiresHomeConfirmation else { return false }
+    showHomeOnboarding()
+    return true
+  }
+
+  private func showHomeOnboarding() {
+    guard importWindow?.isVisible != true else { return }
+    dismissCompactPanel()
+    let window = onboardingWindow ?? makeOnboardingWindow()
+    if onboardingHostingController == nil {
+      let root = HomeOnboardingView(
+        onOpenSharedWorld: { [weak self] in self?.showSharedWorldLink() },
+        onAddPlaces: { [weak self] in
+          self?.onboardingWindow?.orderOut(nil)
+          self?.showSearch()
+        },
+        onFinish: { [weak self] in
+          self?.onboardingWindow?.orderOut(nil)
+          self?.showExpandedWindow()
+        }
+      )
+      .environmentObject(applicationState)
+      let controller = NSHostingController(rootView: root)
+      onboardingHostingController = controller
+      window.contentViewController = controller
+    }
+    activateApplication()
+    window.center()
+    window.makeKeyAndOrderFront(nil)
+    window.orderFrontRegardless()
   }
 
   private func configureStatusItem() {
@@ -281,11 +341,11 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     .store(in: &cancellables)
   }
 
-  private func observeWorldDocuments() {
-    NotificationCenter.default.publisher(for: .meridianOpenWorldDocument)
+  private func observeSharedWorldLinks() {
+    NotificationCenter.default.publisher(for: .meridianOpenSharedWorld)
       .compactMap { $0.userInfo?["url"] as? URL }
       .receive(on: RunLoop.main)
-      .sink { [weak self] url in self?.showWorldImport(url: url) }
+      .sink { [weak self] url in self?.showSharedWorldLink(initialURL: url) }
       .store(in: &cancellables)
   }
 
@@ -454,7 +514,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Import Meridian World"
+    window.title = "Open a Shared World"
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace]
@@ -472,6 +532,37 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     )
     window.delegate = self
     importWindow = window
+    return window
+  }
+
+  private func makeOnboardingWindow() -> NSWindow {
+    let window = NSWindow(
+      contentRect: NSRect(
+        origin: .zero,
+        size: NSSize(width: HomeOnboardingStyle.idealWidth, height: HomeOnboardingStyle.idealHeight)
+      ),
+      styleMask: [.titled, .closable],
+      backing: .buffered,
+      defer: false
+    )
+    window.title = "Welcome to Meridian"
+    window.isReleasedWhenClosed = false
+    window.tabbingMode = .disallowed
+    window.collectionBehavior = [.moveToActiveSpace]
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.backgroundColor = NSColor(
+      calibratedRed: MeridianVisualStyle.surfaceRed,
+      green: MeridianVisualStyle.surfaceGreen,
+      blue: MeridianVisualStyle.surfaceBlue,
+      alpha: 1
+    )
+    window.titlebarSeparatorStyle = .none
+    window.minSize = NSSize(
+      width: HomeOnboardingStyle.minimumWidth,
+      height: HomeOnboardingStyle.minimumHeight
+    )
+    window.delegate = self
+    onboardingWindow = window
     return window
   }
 
@@ -653,6 +744,9 @@ extension NativePresentationCoordinator: NSWindowDelegate {
       } else if self.importWindow === closingWindow {
         closingWindow.contentViewController = NSViewController()
         self.importHostingController = nil
+        if self.applicationState.requiresHomeConfirmation {
+          self.showHomeOnboarding()
+        }
       }
     }
   }

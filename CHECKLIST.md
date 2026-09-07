@@ -14,7 +14,7 @@ This is the durable implementation tracker for World Clock for Mac. The product 
 
 ## Current state
 
-**Current authorized work:** M1 through M10.7 are accepted and complete. M10.6 closes with the responsive read-only Places/Globe viewer, satin-enamel globe, live WeatherKit path, exact immutable document download, minimal Vercel/Supabase service, native Create Link / Preview / Copy / Share flow, World-specific unfurls, and complete native, browser, transport, and production verification. M10.7 remains locked at the static V1 boundary with its 30 Deep Vapour scenes, deterministic WeatherKit mapping, 60-second featured-place rotation, direct place selection, pause rules, native dissolve, accessibility behavior, and honest neutral fallback. M11 is the single next milestone and has not begun.
+**Current authorized work:** M1 through M10.7 are accepted and complete. M11's first bounded onboarding and recipient-personalization slice is implemented, verified, and accepted on its native surfaces. Final feedback on the Shared World interactive web presentation and deployment of the direct-link revision remain open before the cross-surface slice closes. The rest of M11 remains gated separately.
 
 - [x] Product direction, user stories, version 1.0 scope, and light architecture documented.
 - [x] Ten visual studies created and connected to the relevant user stories.
@@ -266,7 +266,7 @@ Implementation and verification evidence lives in [`docs/m7-review.md`](docs/m7-
 - [x] Verify the complete acquisition loop using an ordinary Slack message: create, share, preview, open Meridian, and import. Clean App Store installation remains an M11 distribution check.
 - [x] Keep a hosted World builder, hosted preview page, live sync, shared editing, team administration, and direct Slack support out of version 1.0.
 
-M9 proves the native snapshot, preview, import, and collision-safety foundations. The release target was subsequently revised: a single shared World link will replace the two-attachment customer flow, while `.meridianworld` remains the downloadable import format. That implementation belongs to M10.6 and does not reopen M9 acceptance.
+M9 proves the native snapshot, preview, import, and collision-safety foundations. The release target was subsequently revised to a single shared World link in M10.6, then simplified again in M11 so the link opens or pastes directly into Meridian without a public file download. Neither revision reopens M9 acceptance.
 
 **Acceptance gate:** From a clean installation, a recipient can understand a shared World from its Slack preview, open the attached file in Meridian, inspect exactly what it contains, and reproduce the sender’s snapshot locally without creating an account or overwriting existing data.
 
@@ -312,7 +312,7 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 
 ## M10.6 — Shared World web viewer and link distribution
 
-**Status:** Accepted and complete on September 6, 2026 after Lance's hands-on native/browser/messaging review and the final native, cross-browser, transport, production, and unfurl verification pass. The minimal Vercel/Supabase service has no accounts or editable user state. Native creation, browser preview, immutable retrieval, exact download, World-specific metadata, and snapshot-authorized live WeatherKit are wired and verified. See [`docs/m10-6-review.md`](docs/m10-6-review.md).
+**Status:** Accepted and complete on September 6, 2026 after Lance's hands-on native/browser/messaging review and the final native, cross-browser, transport, production, and unfurl verification pass. The minimal Vercel/Supabase service has no accounts or editable user state. Native creation, browser preview, immutable retrieval, World-specific metadata, and snapshot-authorized live WeatherKit are wired and verified. Its original download handoff is superseded by the active M11 direct-link import slice. See [`docs/m10-6-review.md`](docs/m10-6-review.md).
 
 **Purpose:** Replace the proven but cumbersome World Card plus document attachment flow with one compelling link that lets a recipient experience a specific World before installing Meridian.
 
@@ -371,13 +371,19 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 **Purpose:** Turn the finished product into a reviewable, sellable Mac application.
 
 - [ ] Apply the M10.5 product name, identity, icon, default-view, menu-bar, and launch-palette decisions to final App Store packaging.
-- [ ] Complete first-run home-city onboarding: infer a suggestion from the system timezone without requesting precise location, then require confirmation or a manual choice before saving it.
+- [x] Complete first-run home-city onboarding: lead with a bright **Choose My City** action and require an explicit search choice without a timezone-derived suggestion or precise-location permission.
+- [x] Let Find Place collect an optional person, family, office, or place name after the city is selected, then save the name and location together through one final Add action; a blank name keeps the city as the display name.
+- [x] On shared-World import, require the recipient to choose their listed place or find an unlisted place; make it Home, first in order, initially focused, and the reference for relative offsets in the independent local copy.
+- [ ] Replace the unused public World-file flow with one direct link: the shared page opens Meridian through the opaque code, and first launch plus **File → Open Shared World…** accept the complete HTTPS link. Resolve and validate the same immutable snapshot before the existing preview and recipient choice. Implementation and tests pass; final interactive-web feedback and production deployment remain open.
+- [x] If a shared import is the first interaction, use that same confirmed place to create the protected one-place private `My World` and personalize the imported World without showing a redundant generic onboarding step.
+- [ ] Verify four onboarding journeys on Hooli: ordinary clean launch, clean launch through import, existing-user import with a listed recipient, and existing-user import with an unlisted recipient. Native and deterministic coverage pass; repeat the production-link journey after the final web revision is deployed.
 - [ ] Let the user change each World’s home/reference place from Edit Places. Clearly identify the current home, preserve exactly one valid home, and verify that relative offsets, heroes, weather, Globe treatment, and Living Clock all update from the canonical `homeEntryID`.
 - [ ] Configure sandbox entitlements, WeatherKit, signing, hardened runtime, and App Store distribution under the intended developer account.
-- [ ] Finalize the portable World document extension, icon, public type identifier, and safe open/import behaviour.
+- [ ] Remove the provisional public World document registration and download UI. Keep the bounded versioned codec only as the private snapshot contract between the native app and sharing service; no backward-compatibility work is required before launch.
 - [ ] Package and re-verify the accepted M10.6 shared-link flow against the final signed build and live App Store destination.
 - [ ] Package and re-verify the accepted M10.7 Living Clock scene catalogue, rotation behaviour, and asset provenance against the final signed build; inspect final target displays and prepare higher-resolution assets only if a visible benefit justifies the bundle cost.
 - [ ] Add the required privacy, weather attribution, support, and legal surfaces without adding analytics or accounts.
+- [ ] Complete a focused release code audit for correctness, unnecessary complexity, dead paths, duplicated state or networking, privacy boundaries, accessibility regressions, and resource behavior; resolve material findings before archive validation.
 - [ ] Complete App Store screenshots, description, keywords, pricing, category, support URL, and privacy answers.
 - [ ] Test a clean install and upgrade path outside the development account.
 - [ ] Archive and validate the release candidate in Xcode.
@@ -391,14 +397,14 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 These open decisions should be resolved only when their milestone gives us real evidence:
 
 - [x] **Before M2 polish:** Retain macOS 15 compatibility; the M2 APIs compile cleanly with the macOS 15 deployment target.
-- [x] **Before M3 completion:** Use the menu-bar panel as the default surface; infer a suggested home city from the system timezone without location permission, then require confirmation before saving it.
+- [x] **Before M3 completion:** Use the menu-bar panel as the default surface. The earlier timezone-derived home suggestion was superseded during M11: first launch now leads with an explicit **Choose My City** action and does not request location permission.
 - [x] **Before M7 completion:** Default to the quiet globe icon; retain local time and one named remote saved-place time as explicit Settings choices.
 - [x] **During M7.1:** Choose the interactive globe background and home-marker treatment from native coded comparisons while leaving the accepted atmosphere unchanged. Lance selected deep ink blue-charcoal and accepted the restrained home halo on 2026-09-02.
 - [x] **Before M8 completion:** Use one adaptive day–twilight–night visual system for 1.0 rather than a theme picker.
 - [x] **Before M9 completion:** Use provisional `.meridianworld` snapshots for M9. Every import is an independent duplicate; collisions receive names such as `Toyo (2)`. Final public UTI and extension presentation remain an M11 release decision.
 - [x] **Before M10 completion:** Multilingual or local greetings do not earn version 1.0 scope. Reconsider them after launch only if there is evidence that they materially improve the product.
 - [x] **Before M10 completion:** Sharing the selected instant separately from a World does not earn version 1.0 scope. A whole-World share remains the unit of distribution.
-- [x] **Before M10.6:** Replace the World Card plus file customer flow with one read-only shared World link. The page presents Places and Globe, keeps one synchronized selected instant, promotes the Mac App Store app, and offers the independent `.meridianworld` snapshot for download.
+- [x] **Before M10.6:** Replace the World Card plus file customer flow with one read-only shared World link. The page presents Places and Globe, keeps one synchronized selected instant, and promotes the Mac App Store app. M11 subsequently removed the unused file download in favour of direct link-to-app import.
 - [x] **During M10.6:** Keep the shared World definition immutable while allowing its weather to stay live. Use WeatherKit REST behind one narrow cached service; never expose Apple credentials in the browser, and preserve the complete no-weather experience.
 - [x] **Before M10.7:** Keep regular product surfaces visually stable; give Living Clock one featured place, a 60-second calm rotation, a 30-state weather-by-solar catalogue, static scene masters, and an evidence-gated three-state local-video proof.
 - [x] **During M10.5:** Use **Meridian** as the product name and a cyan-blue filled globe as the native menu-bar signature. Final application and `.meridianworld` document icon production remains an M11 packaging task.
@@ -409,4 +415,4 @@ Do not add calendar access, events, meetings, availability scoring, runtime AI f
 
 ## Prompt for the next Codex task
 
-> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/m10-6-web-execution-contract.md`, `docs/m10-6-review.md`, `docs/m10-7-visual-production-contract.md`, `docs/m10-7-review.md`, `docs/visual-system.md`, `docs/decision-log.md`, and `docs/development-runbook.md` before changing anything. M1 through M10.7 are accepted and complete. M11 is the single next milestone but has not begun; do not begin it without Lance's explicit authorization. Preserve the accepted native visual system, immutable Shared World service and acquisition boundary, Living Clock static catalogue and interaction boundary, canonical selected instant, World order, WeatherCoordinator, and catalogue source hashes. Video motion remains post-V1. Do not modify, commit, push, publish, deploy, or begin another milestone without explicit authorization.
+> Read `AGENTS.md`, `README.md`, `CHECKLIST.md`, `docs/product-brief.md`, `docs/m10-6-web-execution-contract.md`, `docs/m10-6-review.md`, `docs/m10-7-visual-production-contract.md`, `docs/m10-7-review.md`, `docs/m11-onboarding-review.md`, `docs/visual-system.md`, `docs/decision-log.md`, and `docs/development-runbook.md` before changing anything. M1 through M10.7 are accepted and complete. M11's bounded onboarding/direct-link slice is implemented, verified, and native-reviewed; final interactive-web feedback, deployment, and a production-link acceptance pass remain open. Do not broaden into another M11 release slice until Lance selects it explicitly. Preserve the accepted native visual system, immutable Shared World service and acquisition boundary, Living Clock static catalogue and interaction boundary, canonical selected instant, World order, WeatherCoordinator, and catalogue source hashes. Video motion remains post-V1. Do not commit, push, publish, or deploy without explicit authorization.

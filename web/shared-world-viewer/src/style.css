@@ -150,10 +150,7 @@ button[aria-pressed="true"] {
   letter-spacing: 0.3px;
   margin-right: auto;
 }
-.download {
-  font-size: 13px;
-  padding: 12px 0;
-}
+.open-in-mac,
 .get-mac {
   display: inline-block;
   background: #7ad6db17;
@@ -885,12 +882,7 @@ dialog button {
   .brand {
     font-size: 19px;
   }
-  .download {
-    order: 3;
-    flex-basis: 100%;
-    font-size: 12px;
-    padding: 0;
-  }
+  .open-in-mac,
   .get-mac {
     font-size: 12px;
     padding: 10px 12px;

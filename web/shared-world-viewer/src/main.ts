@@ -20,7 +20,12 @@ import {
 import { altitude, fraction, moonPhase, solarDay, transition } from "./solar";
 import { Globe } from "./globe";
 import { exampleWorld } from "./example-world";
-import { brandName, acquisitionURL, weatherEndpoint } from "./config";
+import {
+  brandName,
+  acquisitionURL,
+  nativeShareURL,
+  weatherEndpoint,
+} from "./config";
 import { WeatherClient, liveWeatherCopy, legalURLs } from "./live-weather";
 import { weatherGlyph } from "./weather-glyph";
 import type { WeatherCopyResult } from "./weather";
@@ -267,14 +272,14 @@ async function start() {
   app.replaceChildren();
   const header = el("header", "site-header");
   const brand = el("span", "brand", `◉ ${brandName}`);
-  const download = el("a", "download", "Download World ↓");
-  const blob = new Blob([snapshot.bytes.slice().buffer as ArrayBuffer], {
-    type: "application/json",
-  });
-  download.href = URL.createObjectURL(blob);
-  download.download = "Shared World.meridianworld";
-  download.title = `Download the exact World snapshot to open in ${brandName} for Mac`;
-  header.append(brand, download);
+  const headerAction = code
+    ? el("a", "open-in-mac", `Open in ${brandName} ↗`)
+    : acquisition();
+  if (code && headerAction instanceof HTMLAnchorElement) {
+    headerAction.href = nativeShareURL(code);
+    headerAction.title = `Open this shared World in ${brandName} for Mac`;
+  }
+  header.append(brand, headerAction);
   app.append(header);
   if (review)
     header.append(
@@ -505,7 +510,7 @@ async function start() {
     el(
       "p",
       "",
-      `Globe artwork: ${brandName}, informed by Natural Earth geography, GMT SRTM15+ terrain and Beck et al. historical climate data. Night lights: NASA Earth Observatory / Suomi NPP VIIRS / Black Marble, 2016 observed illumination, not live lights or population counts. Rajdhani Light: SIL Open Font License. Solar times are calculated approximations for an unobstructed horizon. When enabled, weather sends only shared-place coordinates through ${brandName} to Apple Weather. Weather is never saved in the World download.`,
+      `Globe artwork: ${brandName}, informed by Natural Earth geography, GMT SRTM15+ terrain and Beck et al. historical climate data. Night lights: NASA Earth Observatory / Suomi NPP VIIRS / Black Marble, 2016 observed illumination, not live lights or population counts. Rajdhani Light: SIL Open Font License. Solar times are calculated approximations for an unobstructed horizon. When enabled, weather sends only shared-place coordinates through ${brandName} to Apple Weather. Weather is never saved in a shared World.`,
     ),
   );
   footer.append(credits);
@@ -769,7 +774,6 @@ async function start() {
   window.addEventListener("pagehide", (event) => {
     clearTimeout(timer);
     if (!event.persisted) {
-      URL.revokeObjectURL(download.href);
       liveWeather.dispose();
       globe?.dispose();
     }

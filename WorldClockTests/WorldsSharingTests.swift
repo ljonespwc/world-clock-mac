@@ -129,7 +129,7 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(restored.format, MeridianWorldDocument.formatIdentifier)
     XCTAssertEqual(restored.version, 1)
     XCTAssertEqual(restored.world, world)
-    XCTAssertLessThan(data.count, WorldDocumentLimits.maximumFileBytes)
+    XCTAssertLessThan(data.count, WorldDocumentLimits.maximumSnapshotBytes)
   }
 
   func testShareLinkValidationRequiresOpaqueCodeAndExactHTTPSOrigin() {
@@ -232,6 +232,96 @@ final class WorldsSharingTests: XCTestCase {
     }
   }
 
+  func testSharedWorldImportLinkAcceptsExactWebAndAppURLs() throws {
+    let code = "Abcdefghijklmnopqrstuvwxyz_12345"
+    let webURL = try XCTUnwrap(
+      URL(string: "https://world-clock-shared-viewer.vercel.app/s/\(code)")
+    )
+    let appURL = try XCTUnwrap(URL(string: "meridian://share/\(code)"))
+
+    XCTAssertEqual(SharedWorldImportLink(url: webURL)?.code, code)
+    XCTAssertEqual(SharedWorldImportLink(url: appURL)?.code, code)
+    XCTAssertEqual(SharedWorldImportLink(text: "  \(webURL.absoluteString)\n")?.appURL, appURL)
+    XCTAssertEqual(SharedWorldImportLink(url: appURL)?.pageURL, webURL)
+
+    XCTAssertNil(SharedWorldImportLink(text: "https://example.com/s/\(code)"))
+    XCTAssertNil(SharedWorldImportLink(text: "meridian://share/short"))
+    XCTAssertNil(SharedWorldImportLink(text: "\(webURL.absoluteString)?unexpected=true"))
+    XCTAssertNil(SharedWorldImportLink(text: "meridian://other/\(code)"))
+  }
+
+  func testSharedWorldImportServiceFetchesAndValidatesExactSnapshot() async throws {
+    let origin = URL(string: "https://share.example")!
+    let code = "Abcdefghijklmnopqrstuvwxyz_12345"
+    let world = PersistedApplicationData.seed.worlds[0]
+    let bytes = try WorldDocumentCodec.encode(world: world)
+    let capture = ShareRequestCapture()
+    let service = SharedWorldImportService(origin: origin) { request in
+      await capture.record(request)
+      return (
+        bytes,
+        HTTPURLResponse(
+          url: request.url!,
+          statusCode: 200,
+          httpVersion: "HTTP/1.1",
+          headerFields: ["Content-Type": "application/json; charset=utf-8"]
+        )!
+      )
+    }
+
+    let document = try await service.load(text: "meridian://share/\(code)")
+    let capturedRequest = await capture.request
+    let request = try XCTUnwrap(capturedRequest)
+
+    XCTAssertEqual(document.world, world)
+    XCTAssertEqual(request.url, URL(string: "https://share.example/api/snapshots/\(code)"))
+    XCTAssertEqual(request.httpMethod, "GET")
+    XCTAssertEqual(request.value(forHTTPHeaderField: "Accept"), "application/json")
+    XCTAssertNil(request.httpBody)
+  }
+
+  func testSharedWorldImportServiceRejectsBadLinksAndMapsServiceFailures() async throws {
+    let origin = URL(string: "https://share.example")!
+    let code = "Abcdefghijklmnopqrstuvwxyz_12345"
+    let neverCalled = SharedWorldImportService(origin: origin) { _ in
+      XCTFail("An invalid link must not make a request")
+      throw URLError(.badURL)
+    }
+    await XCTAssertThrowsSharedWorldImportError(.invalidLink) {
+      _ = try await neverCalled.load(text: "not a Meridian link")
+    }
+
+    let expired = SharedWorldImportService(origin: origin) { request in
+      (
+        Data(#"{"error":"expired"}"#.utf8),
+        HTTPURLResponse(
+          url: request.url!,
+          statusCode: 410,
+          httpVersion: nil,
+          headerFields: ["Content-Type": "application/json"]
+        )!
+      )
+    }
+    await XCTAssertThrowsSharedWorldImportError(.expired) {
+      _ = try await expired.load(text: "meridian://share/\(code)")
+    }
+
+    let invalid = SharedWorldImportService(origin: origin) { request in
+      (
+        Data("not a World".utf8),
+        HTTPURLResponse(
+          url: request.url!,
+          statusCode: 200,
+          httpVersion: nil,
+          headerFields: ["Content-Type": "application/json"]
+        )!
+      )
+    }
+    await XCTAssertThrowsSharedWorldImportError(.invalidWorld) {
+      _ = try await invalid.load(text: "meridian://share/\(code)")
+    }
+  }
+
   @MainActor
   func testEveryImportCreatesIndependentIDsAndCollisionSafeNames() throws {
     let state = makeState()
@@ -258,6 +348,92 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(imported.viewPreferences, source.viewPreferences)
   }
 
+  @MainActor
+  func testCleanInstallImportUsesSelectedRecipientForPrivateAndImportedHomes() throws {
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: SharingWorldStore()),
+      startsLiveClock: false
+    )
+    var source = PersistedApplicationData.seed.worlds[0]
+    source.id = UUID(uuidString: "D2000000-0000-4000-8000-000000000001")!
+    source.name = "Family"
+    source.entries[2].personLabel = "Mum"
+    source.viewPreferences.offsetMode = .utc
+
+    let importedID = try XCTUnwrap(
+      state.importWorld(source, recipient: .existingEntry(PersistedApplicationData.londonID))
+    )
+    let personal = try XCTUnwrap(
+      state.worlds.first { $0.id == PersistedApplicationData.personalWorldID }
+    )
+    let imported = try XCTUnwrap(state.worlds.first { $0.id == importedID })
+
+    XCTAssertFalse(state.requiresHomeConfirmation)
+    XCTAssertEqual(state.worlds.count, 2)
+    XCTAssertEqual(personal.orderedEntries.count, 1)
+    XCTAssertEqual(personal.homeEntry?.city, "London")
+    XCTAssertEqual(personal.homeEntry?.personLabel, "Mum")
+    XCTAssertEqual(imported.orderedEntries.first?.city, "London")
+    XCTAssertEqual(imported.homeEntry?.city, "London")
+    XCTAssertEqual(imported.viewPreferences.offsetMode, .relativeToHome)
+    XCTAssertEqual(state.activeWorldID, importedID)
+    XCTAssertEqual(state.focusedPlace?.source, imported.homeEntry.map { .saved($0.id) })
+  }
+
+  @MainActor
+  func testExistingUserImportPersonalizesCopyWithoutChangingPrivateWorld() throws {
+    let store = SharingWorldStore()
+    let persistence = WorldPersistence(store: store)
+    XCTAssertTrue(persistence.save(.seed))
+    let state = ApplicationState(persistence: persistence, startsLiveClock: false)
+    let originalPersonal = state.worlds[0]
+    var source = PersistedApplicationData.seed.worlds[0]
+    source.id = UUID(uuidString: "D2000000-0000-4000-8000-000000000002")!
+    source.name = "Toyo"
+
+    let importedID = try XCTUnwrap(
+      state.importWorld(source, recipient: .existingEntry(PersistedApplicationData.tokyoID))
+    )
+    let imported = try XCTUnwrap(state.worlds.first { $0.id == importedID })
+
+    XCTAssertFalse(state.requiresHomeConfirmation)
+    XCTAssertEqual(state.worlds.count, 2)
+    XCTAssertEqual(state.worlds[0], originalPersonal)
+    XCTAssertEqual(imported.homeEntry?.city, "Tokyo")
+    XCTAssertEqual(imported.orderedEntries.first?.city, "Tokyo")
+    XCTAssertEqual(imported.viewPreferences.offsetMode, .relativeToHome)
+  }
+
+  @MainActor
+  func testUnlistedRecipientIsAddedAsHomeAndPromotedAheadOfSharedEntries() throws {
+    let store = SharingWorldStore()
+    let persistence = WorldPersistence(store: store)
+    XCTAssertTrue(persistence.save(.seed))
+    let state = ApplicationState(persistence: persistence, startsLiveClock: false)
+    var source = PersistedApplicationData.seed.worlds[0]
+    source.id = UUID(uuidString: "D2000000-0000-4000-8000-000000000003")!
+    source.name = "Friends"
+    let paloAlto = PlaceSearchResult(
+      id: "palo-alto",
+      name: "Palo Alto",
+      city: "Palo Alto",
+      context: "California, United States",
+      timeZoneIdentifier: "America/Los_Angeles",
+      coordinates: WorldCoordinates(latitude: 37.4419, longitude: -122.1430)
+    )
+
+    let importedID = try XCTUnwrap(
+      state.importWorld(source, recipient: .additionalPlace(paloAlto))
+    )
+    let imported = try XCTUnwrap(state.worlds.first { $0.id == importedID })
+
+    XCTAssertEqual(imported.entries.count, source.entries.count + 1)
+    XCTAssertEqual(imported.orderedEntries.first?.city, "Palo Alto")
+    XCTAssertEqual(imported.homeEntry?.city, "Palo Alto")
+    XCTAssertEqual(imported.orderedEntries.dropFirst().map(\.city), source.orderedEntries.map(\.city))
+    XCTAssertEqual(imported.viewPreferences.offsetMode, .relativeToHome)
+  }
+
   func testRejectsUnsupportedMalformedAndOversizedDocuments() throws {
     var document = MeridianWorldDocument(world: PersistedApplicationData.seed.worlds[0])
     document.version = 2
@@ -268,11 +444,11 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertThrowsError(try WorldDocumentCodec.decode(Data("not json".utf8))) {
       XCTAssertEqual($0 as? WorldDocumentError, .malformed)
     }
-    let oversized = Data(repeating: 0, count: WorldDocumentLimits.maximumFileBytes + 1)
+    let oversized = Data(repeating: 0, count: WorldDocumentLimits.maximumSnapshotBytes + 1)
     XCTAssertThrowsError(try WorldDocumentCodec.decode(oversized)) {
       XCTAssertEqual(
         $0 as? WorldDocumentError,
-        .oversized(maximumBytes: WorldDocumentLimits.maximumFileBytes)
+        .oversized(maximumBytes: WorldDocumentLimits.maximumSnapshotBytes)
       )
     }
   }
@@ -342,17 +518,6 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(preview.preferredView, .ambient)
   }
 
-  func testDocumentOpenRoutingOnlyAcceptsMeridianWorldExtension() {
-    XCTAssertEqual(
-      WorldDocumentOpenRoute.route(for: URL(fileURLWithPath: "/tmp/Family.meridianworld")),
-      .importPreview
-    )
-    XCTAssertEqual(
-      WorldDocumentOpenRoute.route(for: URL(fileURLWithPath: "/tmp/Family.json")),
-      .unsupportedFile
-    )
-  }
-
   private func XCTAssertValidationError(
     _ world: World,
     _ expected: WorldDocumentError,
@@ -375,6 +540,20 @@ final class WorldsSharingTests: XCTestCase {
       XCTFail("Expected WorldShareLinkError", file: file, line: line)
     } catch {
       XCTAssertEqual(error as? WorldShareLinkError, expected, file: file, line: line)
+    }
+  }
+
+  private func XCTAssertThrowsSharedWorldImportError(
+    _ expected: SharedWorldImportError,
+    operation: () async throws -> Void,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) async {
+    do {
+      try await operation()
+      XCTFail("Expected SharedWorldImportError", file: file, line: line)
+    } catch {
+      XCTAssertEqual(error as? SharedWorldImportError, expected, file: file, line: line)
     }
   }
 

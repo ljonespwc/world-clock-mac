@@ -1,6 +1,6 @@
 # Meridian Shared World viewer
 
-M10.6 Shared World viewer and minimal production transport, awaiting Lance’s acceptance. The browser project is self-contained; native Meridian uses the same exact `.meridianworld` v1 bytes when creating a link.
+M10.6 Shared World viewer and minimal production transport, accepted September 6, 2026. The browser project is self-contained; native Meridian and the viewer use the same bounded version 1 snapshot bytes. The active M11 recipient-flow revision removes the public file download and hands the shared code directly to Meridian.
 
 ## Share-link transport review
 
@@ -18,13 +18,13 @@ Open <http://127.0.0.1:4176/?fixture=five>. The review banner identifies fiction
 
 The root URL shows the existing example landing World. A missing or invalid `/s/<code>` link shows an honest error; it never substitutes the example. There is no file picker or World switcher. Review query parameters work only in development or an explicit Vite `review` build.
 
-To review a document locally without uploading it, generate a fragment link:
+For internal fixture review without uploading, generate a fragment link:
 
 ```sh
 npm run link -- fixtures/five.meridianworld
 ```
 
-Copy the printed URL into a browser. The decoder preserves input bytes, including whitespace, and Download World returns exactly those bytes. This older fragment seam stays local/backward compatible. Short-code links fetch the exact World from the snapshot service.
+Copy the printed URL into a browser. This is a test-only seam; it is not part of the recipient journey. Short-code links fetch the exact World from the snapshot service, and production shared pages offer **Open in Meridian** rather than a file download.
 
 ## Verify and build
 
@@ -45,7 +45,7 @@ To run production, stop the dev server first:
 npm run build && npm run preview
 ```
 
-Then use a generated fragment URL locally; `?fixture=five` intentionally does not work in production. Vercel serves `dist/` and the same-origin snapshot/weather functions.
+Then use a generated fragment URL locally; `?fixture=five` intentionally does not work in production. Vercel serves `dist/` and the same-origin snapshot/weather functions. A production `/s/<code>` page links to `meridian://share/<code>` for the installed app.
 
 ## Review controls
 
@@ -61,7 +61,7 @@ The hero, Rajdhani numerals, 2px period gap, palette, row dividers and quiet con
 
 ## Data and authority
 
-`src/document.ts` validates native version 1: 256 KiB, 1–64 entries, bounded names, complete order, UUIDs, Home, finite coordinates, IANA zones and supported preferences. UUID equality is case-insensitive. Display order uses `order`; the source array and download bytes remain untouched. A saved `ambient` preference opens Places here and remains unchanged in the download.
+`src/document.ts` validates native version 1: 256 KiB, 1–64 entries, bounded names, complete order, UUIDs, Home, finite coordinates, IANA zones and supported preferences. UUID equality is case-insensitive. Display order uses `order`; the immutable source snapshot remains untouched. A saved `ambient` preference opens Places here and remains unchanged in the snapshot.
 
 Web validation is stricter about unknown keys, duplicate JSON keys, nesting, UTF-8 and unsafe control/bidi characters. Names use grapheme-cluster counts, matching Swift’s string-count intent. It uses browser IANA support rather than an exported Foundation allowlist; exact alias parity requires primary-owner review (see HANDOFF).
 
@@ -73,7 +73,7 @@ Temporal supplies civil-day/DST resolution: gaps move forward preserving smaller
 
 ## Weather and acquisition
 
-Weather is ephemeral presentation data, never part of native version 1 or the exact download. The browser endpoint client and server-side WeatherKit REST implementation are complete locally, with current/hourly selection, loading, stale, out-of-range and unavailable states. The default build keeps weather disabled. Captured first-pass fixtures remain review-only.
+Weather is ephemeral presentation data, never part of the native version 1 snapshot. The browser endpoint client and server-side WeatherKit REST implementation are complete locally, with current/hourly selection, loading, stale, out-of-range and unavailable states. The default build keeps weather disabled. Captured first-pass fixtures remain review-only.
 
 Run `npm run weather:canary` after private provisioning, then `npm run weather:live` and open <http://127.0.0.1:4180/?fixture=five> for actual WeatherKit data and the real clock. `weather:review` now aliases this real-provider runner; it refuses to start without signing configuration. The signed canary and all five real current/hourly responses are now verified; see `evidence/weatherkit-canary.json` and `evidence/apple-live-five-places.json`. For explicitly synthetic testing only, use `npm run weather:fixtures`. See [WEATHER.md](WEATHER.md) for the exact private environment-variable names, ignored local file, alternate states, server adapter interfaces, cache/abuse requirements, key rotation and rollback. Production controls remain unverified.
 
@@ -90,4 +90,4 @@ The production handler fails closed without transport-bound authorization and ra
 
 With the dev server on 4176, `npm run evidence` regenerates scripted captures. With a production preview on 4178, `npx tsx scripts/profile.ts` measures settled resources. `npm run inventory` refreshes installed-package and bundle inventories. Captures are review evidence, not accepted anchors.
 
-Deployment and native integration do not imply M10.6 acceptance. The final hands-on sharing, unfurl, download/import, and acquisition checks remain explicit.
+M10.6 is accepted. The M11 direct-link recipient revision passes automated and native review; final interactive-web feedback, production deployment, and one production-link recipient pass remain open.

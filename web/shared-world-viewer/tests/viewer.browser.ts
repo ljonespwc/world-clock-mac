@@ -1,3 +1,4 @@
+import { scrubBy } from "./widget-actions";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFile } from "node:fs/promises";
@@ -17,8 +18,8 @@ test("time ruler expands honestly beyond three days and resets", async ({
   page,
 }) => {
   await open(page);
-  for (let i = 0; i < 5; i++)
-    await page.getByRole("button", { name: "+1 day", exact: true }).click();
+  for (let i = 0; i < 120; i++)
+    await page.locator(".lane-input").first().press("Shift+ArrowRight");
   await expect(page.locator(".shared-ruler")).toHaveAttribute("max", "7200");
   await expect(page.locator(".ruler-labels")).toContainText("+5 days");
   await page
@@ -72,7 +73,7 @@ test("one instant survives view switches, row focus, time travel and Return to N
   page,
 }) => {
   await open(page);
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await expect(page.locator("#app")).toHaveAttribute(
     "data-instant",
     String(REVIEW_NOW + 3600000),
@@ -83,7 +84,9 @@ test("one instant survives view switches, row focus, time travel and Return to N
     "data-instant",
     String(REVIEW_NOW + 3600000),
   );
-  await page.locator(".place-picker button").nth(2).click();
+  await page
+    .getByRole("button", { name: "Focus Mum, London", exact: true })
+    .click();
   await expect(page.locator(".detail-name")).toHaveText("London (Mum)");
   await expect(page.locator(".detail-clock")).toHaveText("8:34PM");
   await page
@@ -147,9 +150,6 @@ test("globe markers, drag, keyboard rotation and zoom change pixels without chan
     steps: 8,
   });
   await page.mouse.up();
-  await page
-    .getByRole("button", { name: "Focus selected", exact: true })
-    .click();
   await page
     .getByRole("button", { name: "Focus Lance, Vancouver", exact: true })
     .click();
@@ -264,7 +264,7 @@ test("core works offline after loading; texture failure retains usable details",
     String(REVIEW_NOW),
   );
   await context.setOffline(true);
-  await page.getByRole("button", { name: "+1 day", exact: true }).click();
+  await scrubBy(page, 1440);
   await expect(page.locator("#app")).toHaveAttribute(
     "data-instant",
     String(REVIEW_NOW + 86400000),
@@ -275,9 +275,11 @@ test("core works offline after loading; texture failure retains usable details",
   await open(page);
   await page.getByRole("button", { name: "◎ Globe", exact: true }).click();
   await expect(page.locator(".globe-status")).toContainText(
-    "imagery is unavailable",
+    "Globe imagery unavailable",
   );
-  await page.locator(".place-picker button").nth(2).click();
+  await page.getByRole("button", { name: "▤ Places", exact: true }).click();
+  await page.locator(".place-row .identity").nth(2).click();
+  await page.getByRole("button", { name: "◎ Globe", exact: true }).click();
   await expect(page.locator(".detail-name")).toHaveText("London (Mum)");
 });
 test("production has no review-mode fallback, no page errors", async ({

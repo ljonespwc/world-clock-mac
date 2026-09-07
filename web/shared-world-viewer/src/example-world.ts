@@ -32,7 +32,7 @@ export function exampleWorld() {
         clockFormat: "twelveHour",
         units: "metric",
         offsetMode: "relativeToHome",
-        lastUsedView: "globe",
+        lastUsedView: "list",
       },
     },
   };

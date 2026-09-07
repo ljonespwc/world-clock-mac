@@ -1,3 +1,4 @@
+import { scrubBy } from "./widget-actions";
 import { test, expect } from "@playwright/test";
 import { fixtureBytes, fixture, REVIEW_NOW } from "../src/review";
 const code = (n: number) => String(n).padStart(32, "0");
@@ -21,17 +22,21 @@ test("short link renders Places and Globe from one snapshot, direct Mac handoff 
   });
   await page.goto(url());
   await expect(page.locator(".place-row")).toHaveCount(5);
-  await expect(page.locator(".row-weather").first()).toContainText("Current");
+  await expect(page.locator(".row-weather").first()).toContainText(
+    "18°C Partly Cloudy",
+  );
   await expect(page.locator(".world-name")).toHaveText(
     "Five Places Across the Day",
   );
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await page.getByRole("button", { name: "◎ Globe", exact: true }).click();
   await expect(page.locator("#earth")).toHaveAttribute(
     "data-instant",
     String(REVIEW_NOW + 3600000),
   );
-  await page.locator(".place-picker button").nth(2).click();
+  await page
+    .getByRole("button", { name: "Focus Mum, London", exact: true })
+    .click();
   await expect(page.locator(".detail-name")).toHaveText("London (Mum)");
   await page
     .getByRole("button", { name: "Return to Now", exact: true })
@@ -179,7 +184,7 @@ test("unavailable snapshot response cannot fall back to example or injected prox
   );
   await page.goto(url());
   await expect(page.getByRole("alert")).toContainText(
-    "temporarily unavailable",
+    "This World is unavailable",
   );
   await expect(page.locator(".place-row")).toHaveCount(0);
   await expect(page.getByText("private proxy internals")).toHaveCount(0);
@@ -191,7 +196,7 @@ test("weather failure preserves complete viewer and selected instant", async ({
   await expect(page.locator(".row-weather").first()).toContainText(
     "Weather unavailable",
   );
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   const instant = await page.locator("#app").getAttribute("data-instant");
   await page.getByRole("button", { name: "◎ Globe", exact: true }).click();
   await expect(page.locator("#earth")).toHaveAttribute(

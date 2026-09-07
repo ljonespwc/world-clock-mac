@@ -1,3 +1,4 @@
+import { scrubBy } from "./widget-actions";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { encodeFragment } from "../src/document";
@@ -13,8 +14,9 @@ test("homepage shows an explicit public example with a live clock and no import 
   await expect(page.locator(".world-name")).toHaveText(
     "Friends across the world",
   );
-  await expect(page.locator(".shared-note")).toContainText("An example World");
-  await expect(page.locator(".globe-section")).toBeVisible();
+  await expect(page.locator(".shared-note")).toHaveCount(0);
+  await expect(page.locator(".places")).toBeVisible();
+  await expect(page.locator(".globe-section")).toBeHidden();
   await expect(page.locator("#app")).toHaveAttribute(
     "data-instant",
     String(instant),
@@ -24,7 +26,7 @@ test("homepage shows an explicit public example with a live clock and no import 
     "Your people. Their places. One world.",
   );
   await expect(page.locator("#shared-world-note")).toBeHidden();
-  await expect(page.locator("#app .get-mac")).toHaveCount(1);
+  await expect(page.locator("#app .get-mac")).toHaveCount(0);
   await expect(page.locator(".local-story h2")).toHaveText(
     "Feel closer to the people who matter, wherever they are.",
   );
@@ -61,7 +63,7 @@ test("homepage shows an explicit public example with a live clock and no import 
   await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await expect(page.locator("#app")).toHaveAttribute(
     "data-instant",
     String(instant + 3600000),
@@ -80,7 +82,7 @@ test("a World URL parameter uses the supplied snapshot instead of the example", 
 }) => {
   const bytes = fixtureBytes("boundaries");
   await page.goto("/?world=" + encodeFragment(bytes).slice(7));
-  await expect(page.locator(".shared-note")).toContainText("Shared World");
+  await expect(page.locator(".shared-note")).toHaveCount(0);
   await expect(page.locator("#shared-world-note")).toBeVisible();
   await expect(page.locator("#shared-world-note")).toHaveText(
     "A World, shared with you.",
@@ -123,9 +125,21 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
   await page.goto("/");
   await expect(page.locator(".page-hero-note")).toHaveCount(2);
   await expect(page.locator(".page-hero-note")).toHaveText([
-    "Made for Mac. No account required.",
-    "Made for Mac. No account required.",
+    "macOS 15 or later. No account required.",
+    "macOS 15 or later. No account required.",
   ]);
+  await expect(page.locator(".mac-feature-grid > li")).toHaveCount(4);
+  expect(
+    await page
+      .locator(".worlds-story")
+      .evaluate((worlds) =>
+        Boolean(
+          worlds.compareDocumentPosition(
+            document.querySelector(".living-story")!,
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ),
+  ).toBe(true);
   const acquisitionStyles = await page
     .locator(".landing-acquisition .get-mac")
     .evaluateAll((buttons) =>
@@ -141,8 +155,9 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
         };
       }),
     );
-  expect(acquisitionStyles).toHaveLength(2);
+  expect(acquisitionStyles).toHaveLength(3);
   expect(acquisitionStyles[1]).toEqual(acquisitionStyles[0]);
+  expect(acquisitionStyles[2]).toEqual(acquisitionStyles[0]);
   const acquisitionNoteStyles = await page
     .locator(".page-hero-note")
     .evaluateAll((notes) =>
@@ -219,6 +234,12 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
         }),
       );
     expect(Math.max(...marketingGrids)).toBeLessThanOrEqual(2);
+    const featureColumns = await page
+      .locator(".mac-feature-grid")
+      .evaluate(
+        (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      );
+    expect(featureColumns).toBeLessThanOrEqual(2);
     const editorialImages = page.locator(".editorial-figure img");
     for (let index = 0; index < (await editorialImages.count()); index += 1)
       await editorialImages.nth(index).scrollIntoViewIfNeeded();
@@ -238,6 +259,15 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
   }
   const violations = await new AxeBuilder({ page }).analyze();
   expect(violations.violations).toEqual([]);
+  await page.locator("#benefits-acquisition .get-mac").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  const offlineQuestion = page.locator(".landing-questions details").last();
+  await offlineQuestion.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(offlineQuestion.locator("p")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(offlineQuestion.locator("p")).toBeHidden();
   await page.locator("#page-hero-acquisition .get-mac").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Close", exact: true }).click();

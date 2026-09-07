@@ -1,3 +1,4 @@
+import { scrubBy } from "./widget-actions";
 import { test, expect } from "@playwright/test";
 import { weatherCodes, weatherGlyphDefinition } from "../src/weather-glyph";
 import { fixture, fixtureBytes, REVIEW_NOW } from "../src/review";
@@ -23,8 +24,8 @@ test("built live-mode Places and Globe render the selected current/hourly glyph"
     "rgb(174, 199, 217)",
   );
   await expect(first.locator(".wx-sun")).toBeVisible();
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
-  await expect(first).toContainText("Forecast");
+  await scrubBy(page, 60);
+  await expect(first).toContainText("Clear");
   await expect(first.locator("svg.weather-glyph")).toHaveAttribute(
     "data-kind",
     "clear",
@@ -36,7 +37,7 @@ test("built live-mode Places and Globe render the selected current/hourly glyph"
   );
   await expect(page.locator(".place-details .weather-glyph")).toHaveCSS(
     "width",
-    "26px",
+    "36px",
   );
   await page
     .getByRole("button", { name: "Return to Now", exact: true })
@@ -96,7 +97,7 @@ test("all conditions and fallback render visibly; night, narrow, contrast and da
   const painted = await glyphs.evaluateAll((nodes) =>
     nodes.every(
       (n) =>
-        n.getBoundingClientRect().width === 22 &&
+        n.getBoundingClientRect().width === 36 &&
         [...n.querySelectorAll("path,circle")].every((p) => {
           const s = getComputedStyle(p);
           return (
@@ -124,8 +125,7 @@ test("all conditions and fallback render visibly; night, narrow, contrast and da
         ),
       ),
   ).toBe(true);
-  for (let i = 0; i < 12; i++)
-    await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  for (let i = 0; i < 12; i++) await scrubBy(page, 60);
   await expect(glyphs.first()).toHaveAttribute("data-phase", "night");
   await expect(glyphs.first().locator(".wx-moon")).toBeVisible();
   await expect(glyphs.first().locator(".wx-sun")).toHaveCount(0);

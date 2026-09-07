@@ -180,8 +180,7 @@ export class Globe {
       e.preventDefault();
       this.dispose();
       this.status.hidden = false;
-      this.status.textContent =
-        "Earth rendering was interrupted. Reload to restore it; Places remains available.";
+      this.status.textContent = "Globe unavailable. Reload to try again.";
       this.markers.forEach((m) => (m.button.hidden = true));
     });
     Promise.all(globeMaps.map(([name], i) => this.loadTexture(name, i)))
@@ -195,8 +194,7 @@ export class Globe {
         if (this.stopped) return;
         this.dispose();
         this.status.hidden = false;
-        this.status.textContent =
-          "Earth imagery is unavailable. Times and daylight remain available below and in Places.";
+        this.status.textContent = "Globe imagery unavailable. Try Places.";
       });
   }
   private loadTexture(name: string, index: number) {

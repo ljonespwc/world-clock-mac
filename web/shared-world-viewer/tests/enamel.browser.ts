@@ -1,3 +1,4 @@
+import { scrubBy } from "./widget-actions";
 import { test, expect } from "@playwright/test";
 import { fixtureBytes, REVIEW_NOW } from "../src/review";
 import { encodeFragment } from "../src/document";
@@ -146,16 +147,18 @@ test("four mipmapped maps shade real relief and roughness; Sun, markers and emis
   result.sun.forEach((x, i) =>
     expect(x).toBeCloseTo(sunDirection(REVIEW_NOW)[i], 6),
   );
-  for (const name of [
-    "Lance · Vancouver",
-    "Mum · London",
-    "Kenji · Tokyo",
-    "Ava · Sydney",
+  for (const [accessibleName, title] of [
+    ["Focus Lance, Vancouver", "Lance · Vancouver"],
+    ["Focus Mum, London", "Mum · London"],
+    ["Focus Kenji, Tokyo", "Kenji · Tokyo"],
+    ["Focus Ava, Sydney", "Ava · Sydney"],
   ]) {
-    await page.getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("button", { name: accessibleName, exact: true })
+      .click();
     await expect(page.locator(".marker.selected")).toHaveAttribute(
       "title",
-      name,
+      title,
     );
     await expect
       .poll(() =>
@@ -183,7 +186,7 @@ test("four mipmapped maps shade real relief and roughness; Sun, markers and emis
     expect(alignment.visible).toBe(true);
   }
   const before = await page.locator("#earth").screenshot();
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await expect(page.locator("#earth")).toHaveAttribute(
     "data-instant",
     String(REVIEW_NOW + 3600000),
@@ -297,9 +300,11 @@ test("context loss stops queued draws and leaves weather, time and Places usable
       .getExtension("WEBGL_lose_context")!
       .loseContext(),
   );
-  await expect(page.locator(".globe-status")).toContainText("interrupted");
+  await expect(page.locator(".globe-status")).toContainText(
+    "Globe unavailable",
+  );
   const renders = await page.locator("#earth").getAttribute("data-renders");
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await expect(page.locator("#app")).toHaveAttribute(
     "data-instant",
     String(REVIEW_NOW + 3600000),
@@ -324,9 +329,9 @@ test("normal-map failure cleans up a partial load without preventing clock explo
   await page.goto(url);
   await page.getByRole("button", { name: "◎ Globe", exact: true }).click();
   await expect(page.locator(".globe-status")).toContainText(
-    "imagery is unavailable",
+    "Globe imagery unavailable",
   );
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await expect(page.locator(".detail-clock")).toBeVisible();
   expect(await page.locator("#earth").getAttribute("data-renders")).toBe(null);
 });

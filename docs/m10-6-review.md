@@ -37,3 +37,7 @@ Lance reviewed the native link flow, read-only browser experience, live weather,
 
 - Final product name, custom domain, and Mac App Store destination.
 - Final signed clean-install acquisition loop and release packaging in M11.
+
+## Post-acceptance web polish — September 7, 2026
+
+The landing page and embedded viewer received one bounded visual and copy pass after M10.6 acceptance. The viewer removes review/provider noise, keeps concise weather states, simplifies Globe controls while preserving keyboard guidance, vertically balances the Globe detail rail, and retains the canonical selected instant across Places and Globe. The landing page presents four benefit-led editorial chapters and now opens the public example in Places; actual shared Worlds still respect their saved view. No native source, snapshot format, storage contract, short-code route, or M11 release decision changed. Final verification passed 63 unit tests, 144 browser checks across Chrome, Firefox and WebKit, formatting, and the production build.

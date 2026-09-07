@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#earth")).toHaveAttribute("data-renders", /[1-9]/);
 });
 
-test("both pickers and globe labels ease along the short route, arrive exactly and become idle", async ({
+test("globe labels ease along the short route, arrive exactly and become idle", async ({
   page,
 }) => {
   const frames = await page.evaluate(async () => {
@@ -40,10 +40,8 @@ test("both pickers and globe labels ease along the short route, arrive exactly a
         gl.getUniform(program, gl.getUniformLocation(program, "rotation")!),
       ) as number[];
     const values = [rotation()];
-    Array.from(
-      document.querySelectorAll<HTMLButtonElement>(".place-picker button"),
-    )
-      .find((b) => b.textContent === "Kenji · Tokyo")!
+    Array.from(document.querySelectorAll<HTMLButtonElement>(".marker"))
+      .find((b) => b.getAttribute("aria-label") === "Focus Kenji, Tokyo")!
       .click();
     const started = performance.now();
     do {
@@ -78,7 +76,11 @@ test("both pickers and globe labels ease along the short route, arrive exactly a
 test("every facing marker has a readable translucent label without hover", async ({
   page,
 }) => {
-  for (const name of ["Lance · Vancouver", "Kenji · Tokyo", "Mum · London"]) {
+  for (const name of [
+    "Focus Lance, Vancouver",
+    "Focus Kenji, Tokyo",
+    "Focus Mum, London",
+  ]) {
     await page.getByRole("button", { name, exact: true }).click();
     await centered(page);
     const labels = await page
@@ -113,13 +115,15 @@ test("retargeting, direct rotation, hiding and reduced motion stop the focus ani
   page,
 }) => {
   await page
-    .getByRole("button", { name: "Kenji · Tokyo", exact: true })
+    .getByRole("button", { name: "Focus Kenji, Tokyo", exact: true })
     .click();
-  await page.getByRole("button", { name: "Mum · London", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Focus Mum, London", exact: true })
+    .click();
   await centered(page);
   await expect(page.locator(".detail-name")).toHaveText("London (Mum)");
   await page
-    .getByRole("button", { name: "Kenji · Tokyo", exact: true })
+    .getByRole("button", { name: "Focus Kenji, Tokyo", exact: true })
     .click();
   await page.locator("#earth").press("ArrowLeft");
   await page.waitForTimeout(80);
@@ -128,7 +132,9 @@ test("retargeting, direct rotation, hiding and reduced motion stop the focus ani
   expect(await page.locator("#earth").getAttribute("data-renders")).toBe(
     interrupted,
   );
-  await page.getByRole("button", { name: "Mum · London", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Focus Mum, London", exact: true })
+    .click();
   await page.getByRole("button", { name: "▤ Places", exact: true }).click();
   const hidden = await page.locator("#earth").getAttribute("data-renders");
   await page.waitForTimeout(550);
@@ -139,7 +145,7 @@ test("retargeting, direct rotation, hiding and reduced motion stop the focus ani
   await centered(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page
-    .getByRole("button", { name: "Kenji · Tokyo", exact: true })
+    .getByRole("button", { name: "Focus Kenji, Tokyo", exact: true })
     .click();
   await centered(page);
   const reduced = await page.locator("#earth").getAttribute("data-renders");

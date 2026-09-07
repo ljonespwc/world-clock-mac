@@ -1,3 +1,4 @@
+import { scrubBy } from "./widget-actions";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { encodeFragment } from "../src/document";
@@ -5,7 +6,7 @@ import { fixtureBytes, REVIEW_NOW } from "../src/review";
 const basePort = Number(process.env.WEATHER_TEST_PORT ?? 4180);
 const route = (port = basePort) =>
   "http://127.0.0.1:" + port + "/" + encodeFragment(fixtureBytes("five"));
-test("weather success, hourly selection, no scrub requests and legal treatment", async ({
+test("weather success, hourly selection and compact presentation without scrub requests", async ({
   page,
 }) => {
   const errors: string[] = [],
@@ -17,9 +18,13 @@ test("weather success, hourly selection, no scrub requests and legal treatment",
   await page.clock.setFixedTime(REVIEW_NOW);
   await page.goto(route());
   await expect(page.locator(".row-weather").first()).toContainText("18°C");
-  await expect(page.locator(".row-weather").first()).toContainText("Current");
-  await expect(page.locator(".weather-credit")).toHaveText(" · Data sources");
-  await expect(page.getByRole("img", { name: "Apple Weather" })).toBeVisible();
+  await expect(page.locator(".row-weather").first()).toContainText(
+    "Partly Cloudy",
+  );
+  await expect(page.locator(".weather-credit, .row-weather small")).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("img", { name: "Apple Weather" })).toHaveCount(0);
   await page.screenshot({
     path: "evidence/live-weather-places-" + test.info().project.name + ".png",
     fullPage: true,
@@ -30,22 +35,24 @@ test("weather success, hourly selection, no scrub requests and legal treatment",
       new TextDecoder().decode(fixtureBytes("five")),
     ).world.entries.map((e: { coordinates: unknown }) => e.coordinates),
   });
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
-  await expect(page.locator(".row-weather").first()).toContainText("Forecast");
+  await scrubBy(page, 60);
+  await expect(page.locator(".row-weather").first()).toContainText("Clear");
   await page.screenshot({
     path: "evidence/weather-forecast-" + test.info().project.name + ".png",
     fullPage: true,
   });
-  for (let i = 0; i < 4; i++)
-    await page.getByRole("button", { name: "+1 day", exact: true }).click();
+  await page.locator(".shared-ruler").press("End");
   await expect(page.locator(".row-weather").first()).toContainText(
-    "out of range",
+    "Weather unavailable",
   );
   await page
     .getByRole("button", { name: "Return to Now", exact: true })
     .click();
   await page.getByRole("button", { name: "Globe", exact: false }).click();
-  await expect(page.locator(".weather-context")).toContainText("Current");
+  await expect(page.locator(".place-details .weather-reading")).toContainText(
+    "18°C Partly Cloudy",
+  );
+  await expect(page.locator(".weather-context")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
     0,
   );
@@ -84,14 +91,14 @@ test("slow weather leaves clock and interaction ready", async ({ page }) => {
     fullPage: true,
   });
   await expect(page.locator(".hero-clock")).toBeVisible();
-  await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+  await scrubBy(page, 60);
   await expect(page.locator(".hero-clock")).toHaveText("12:34PM");
-  await expect(page.locator(".row-weather").first()).toContainText("Forecast");
+  await expect(page.locator(".row-weather").first()).toContainText("Clear");
 });
 for (const [port, expected] of [
   [basePort + 2, "Weather unavailable"],
   [basePort + 3, "Weather unavailable"],
-  [basePort + 4, "Stale"],
+  [basePort + 4, "18°C"],
 ] as const) {
   test("weather state " + port + " preserves the viewer", async ({ page }) => {
     const errors: string[] = [];
@@ -99,7 +106,7 @@ for (const [port, expected] of [
     await page.clock.setFixedTime(REVIEW_NOW);
     await page.goto(route(port));
     await expect(page.locator(".row-weather").first()).toContainText(expected);
-    await page.getByRole("button", { name: "+1 hour", exact: true }).click();
+    await scrubBy(page, 60);
     await page
       .getByRole("button", { name: "Return to Now", exact: true })
       .click();

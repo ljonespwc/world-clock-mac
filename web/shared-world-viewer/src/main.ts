@@ -1,5 +1,6 @@
 import "./style.css";
 import "./landing.css";
+import { animateLandingDisclosures } from "./landing-disclosures";
 import {
   decodeDocument,
   decodeFragment,
@@ -26,7 +27,12 @@ import {
   nativeShareURL,
   weatherEndpoint,
 } from "./config";
-import { WeatherClient, liveWeatherCopy, legalURLs } from "./live-weather";
+import { WeatherClient, liveWeatherCopy } from "./live-weather";
+import {
+  coordinatesLabel,
+  worldErrorCopy,
+  widgetWeatherReading,
+} from "./widget-presentation";
 import { weatherGlyph } from "./weather-glyph";
 import type { WeatherCopyResult } from "./weather";
 import { weatherCopy, validateWeather, type CapturedWeather } from "./weather";
@@ -58,9 +64,19 @@ function weatherLine(
   tag: "span" | "p" = "span",
 ) {
   const line = el(tag, "weather-reading");
-  if (value.conditionCode)
-    line.append(weatherGlyph(value.conditionCode, daylight));
-  line.append(el("span", "", value.reading));
+  if (value.conditionCode) {
+    const [temperature, ...description] =
+      widgetWeatherReading(value).split(" · ");
+    const copy = el("span", "weather-copy");
+    copy.append(
+      el("span", "weather-temperature", temperature),
+      document.createTextNode(" "),
+      el("span", "weather-description", description.join(" · ")),
+    );
+    line.append(weatherGlyph(value.conditionCode, daylight), copy);
+  } else {
+    line.append(el("span", "", widgetWeatherReading(value)));
+  }
   return line;
 }
 function clockNode(value: { digits: string; period: string }, className = "") {
@@ -105,6 +121,8 @@ macDialog.append(
 document.body.append(macDialog);
 document.querySelector("#page-hero-acquisition")!.append(acquisition());
 document.querySelector("#landing-acquisition")!.append(acquisition());
+document.querySelector("#benefits-acquisition")!.append(acquisition());
+animateLandingDisclosures();
 document
   .querySelectorAll<HTMLElement>(".landing-weather-glyph")
   .forEach((slot) => {
@@ -116,7 +134,6 @@ document
 async function start() {
   let snapshot: ReturnType<typeof decodeDocument>;
   let now: () => number = Date.now;
-  let review = false;
   let example = false;
   let weather: CapturedWeather | undefined;
   let code: string | null = null;
@@ -160,7 +177,6 @@ async function start() {
           "This review fixture is unavailable.",
         );
       snapshot = decodeDocument(fixtures.fixtureBytes(name));
-      review = true;
       if (!liveReview) now = () => fixtures.REVIEW_NOW;
       if (!liveReview && (name === "weather" || name === "stale"))
         weather = validateWeather(
@@ -195,16 +211,14 @@ async function start() {
         params.has("world") ? "#world=" + queryWorld : location.hash,
       );
       if (import.meta.env.MODE === "review") {
-        review = true;
         const fixtures = await import("./review");
         now = () => fixtures.REVIEW_NOW;
       }
-      if (liveReview) review = true;
     }
   } catch (error) {
     app.replaceChildren();
     const header = el("header", "site-header");
-    header.append(el("span", "brand", `◉ ${brandName}`), acquisition());
+    header.append(el("span", "brand", `◉ ${brandName}`));
     app.append(header);
     const section = el("main", "error");
     section.append(
@@ -215,14 +229,7 @@ async function start() {
           ? "World unavailable"
           : "This World could not be opened",
       ),
-      el(
-        "p",
-        "",
-        error instanceof Error
-          ? error.message
-          : "Please ask the sender for a new link.",
-      ),
-      el("p", "secondary", "Nothing has been imported or saved."),
+      el("p", "", worldErrorCopy(error)),
     );
     section.setAttribute("role", "alert");
     app.append(section);
@@ -255,8 +262,6 @@ async function start() {
           state.mode === "live",
           world.viewPreferences.units,
         );
-    if (import.meta.env.MODE === "review")
-      copy.context = "Fixture · " + copy.context;
     return copy;
   }
   let selected = reference.id;
@@ -271,51 +276,23 @@ async function start() {
   document.querySelector<HTMLElement>("#shared-world-note")!.hidden = example;
   app.replaceChildren();
   const header = el("header", "site-header");
-  const brand = el("span", "brand", `◉ ${brandName}`);
-  const headerAction = code
-    ? el("a", "open-in-mac", `Open in ${brandName} ↗`)
-    : acquisition();
-  if (code && headerAction instanceof HTMLAnchorElement) {
+  header.append(el("span", "brand", `◉ ${brandName}`));
+  if (code) {
+    const headerAction = el("a", "open-in-mac", `Open in ${brandName} ↗`);
     headerAction.href = nativeShareURL(code);
     headerAction.title = `Open this shared World in ${brandName} for Mac`;
+    header.append(headerAction);
   }
-  header.append(brand, headerAction);
   app.append(header);
-  if (review)
-    header.append(
-      el(
-        "p",
-        "review-note",
-        liveReview
-          ? "Local live review · Sample places · Apple WeatherKit"
-          : import.meta.env.MODE === "review"
-            ? "Fixture weather · Fixed review time · Not live Apple Weather"
-            : weather
-              ? "Captured fixture weather · Fixed review time · Not live"
-              : "Local fixture review · Fixed review time · Weather disabled",
-      ),
-    );
   const titlebar = el("section", "titlebar");
   titlebar.setAttribute("aria-label", "Shared World identity");
-  const titleblock = el("div");
-  titleblock.append(
-    el("h2", "world-name", world.name),
-    el(
-      "p",
-      "shared-note",
-      example
-        ? "An example World · Five places, one moment · Explore it here"
-        : "Shared World · " +
-            entries.length +
-            " places · An independent snapshot",
-    ),
-  );
+  titlebar.append(el("h2", "world-name", world.name));
   const nav = el("nav", "view-nav");
   nav.setAttribute("aria-label", "World views");
   const placesButton = button("▤ Places", () => setView("places"));
   const globeButton = button("◎ Globe", () => setView("globe"));
   nav.append(placesButton, globeButton);
-  titlebar.append(titleblock, nav);
+  titlebar.append(nav);
   app.append(titlebar);
   const main = el("main");
   app.append(main);
@@ -417,33 +394,9 @@ async function start() {
   const details = el("section", "place-details");
   details.setAttribute("aria-label", "Selected place");
   details.tabIndex = 0;
-  const globeControls = el("div", "globe-controls");
-  globeControls.append(
-    button("−", () => globe?.changeZoom(-0.1)),
-    button("+", () => globe?.changeZoom(0.1)),
-    button("Focus selected", () =>
-      globe?.focus(entries.find((e) => e.id === selected)!),
-    ),
-  );
-  globeControls.children[0].setAttribute("aria-label", "Zoom out");
-  globeControls.children[1].setAttribute("aria-label", "Zoom in");
-  const hint = el(
-    "p",
-    "globe-hint",
-    "Drag to turn · Focus Earth to use arrow keys or scroll to zoom",
-  );
   const globeArea = el("div", "globe-area");
-  globeArea.append(earth, globeControls, hint);
+  globeArea.append(earth);
   globeSection.append(globeArea, details);
-  const placePicker = el("div", "place-picker");
-  placePicker.setAttribute("aria-label", "Focus a saved place");
-  const picks = entries.map((e) => {
-    const b = button(displayName(e) + " · " + e.city, () => selectPlace(e.id));
-    b.setAttribute("aria-pressed", String(e.id === selected));
-    placePicker.append(b);
-    return b;
-  });
-  globeSection.append(placePicker);
   main.append(places, globeSection);
   const travel = el("section", "time-travel");
   travel.setAttribute("aria-label", "Shared time travel");
@@ -484,41 +437,11 @@ async function start() {
   );
   const stepControls = el("div", "step-controls");
   stepControls.append(
-    button("−1 day", () => step(-DAY)),
     button("−1 hour", () => step(-3600000)),
     button("+1 hour", () => step(3600000)),
-    button("+1 day", () => step(DAY)),
   );
   travel.append(travelTop, range, rulerLabels, stepControls);
   app.append(travel);
-  const footer = el("footer", "footer");
-  footer.append(
-    el(
-      "p",
-      "",
-      `Explore this World here. Make it yours in ${brandName} for Mac.`,
-    ),
-    el(
-      "p",
-      "secondary",
-      "The shared places stay as they were sent. Time and daylight follow the moment you select.",
-    ),
-  );
-  const credits = el("details", "credits");
-  credits.append(
-    el("summary", "", "About this view"),
-    el(
-      "p",
-      "",
-      `Globe artwork: ${brandName}, informed by Natural Earth geography, GMT SRTM15+ terrain and Beck et al. historical climate data. Night lights: NASA Earth Observatory / Suomi NPP VIIRS / Black Marble, 2016 observed illumination, not live lights or population counts. Rajdhani Light: SIL Open Font License. Solar times are calculated approximations for an unobstructed horizon. When enabled, weather sends only shared-place coordinates through ${brandName} to Apple Weather. Weather is never saved in a shared World.`,
-    ),
-  );
-  footer.append(credits);
-  const weatherCredit = el("p", "weather-credit");
-  weatherCredit.hidden = true;
-  footer.append(weatherCredit);
-  app.append(footer);
-
   function step(amount: number) {
     state.explore(state.selected + amount);
     update();
@@ -538,15 +461,9 @@ async function start() {
       try {
         globe = new Globe(earth, entries, reference.id, selectPlace);
         globe.focus(entries.find((e) => e.id === selected)!);
-      } catch (error) {
+      } catch {
         earth.replaceChildren(
-          el(
-            "p",
-            "globe-status",
-            error instanceof Error
-              ? error.message
-              : "Earth is unavailable. Select a place below.",
-          ),
+          el("p", "globe-status", "Globe unavailable. Try Places."),
         );
       }
     }
@@ -600,7 +517,7 @@ async function start() {
     mode.textContent =
       state.mode === "live" ? "Now" : "Exploring · " + distance(now(), ms);
     mode.classList.toggle("exploring", state.mode === "exploring");
-    returnNow.disabled = state.mode === "live";
+    returnNow.hidden = state.mode === "live";
     const span = Math.max(
       Number(range.max),
       Math.ceil(Math.abs(ms - rulerAnchor) / DAY) * 1440,
@@ -647,14 +564,8 @@ async function start() {
         el("span", "sr-only", value.date),
       );
       const wc = weatherFor(r.e);
-      r.weatherNode.classList.toggle(
-        "has-weather",
-        !!weather || liveWeather.state.status !== "disabled",
-      );
+      r.weatherNode.classList.add("has-weather");
       r.weatherNode.replaceChildren(weatherLine(wc, light));
-      r.weatherNode.title = wc.context;
-      if (weather || liveWeather.state.status !== "disabled")
-        r.weatherNode.append(el("small", "", wc.context));
       r.bands.replaceChildren(
         ...day.ranges.map(([a, b]) => {
           const band = el("span", "day-band");
@@ -685,6 +596,11 @@ async function start() {
     const e = entries.find((e) => e.id === selected)!,
       value = reading(ms, e, world, reference),
       wc = weatherFor(e);
+    const detailTime = el("div", "detail-time");
+    detailTime.append(
+      clockNode(value.clock, "detail-clock"),
+      el("span", "detail-zone", value.zone),
+    );
     details.replaceChildren(
       el("p", "eyebrow", state.mode === "live" ? "Now in" : "Exploring"),
       el(
@@ -692,8 +608,7 @@ async function start() {
         "detail-name",
         e.city + (displayName(e) !== e.city ? " (" + displayName(e) + ")" : ""),
       ),
-      clockNode(value.clock, "detail-clock"),
-      el("p", "secondary", value.zone),
+      detailTime,
       el("p", "detail-date", value.date),
       el(
         "p",
@@ -704,44 +619,15 @@ async function start() {
             ? "Home"
             : value.offset + " from " + reference.city),
       ),
-      el(
-        "p",
-        "coordinates",
-        e.coordinates.latitude.toFixed(2) +
-          "° latitude · " +
-          e.coordinates.longitude.toFixed(2) +
-          "° longitude",
-      ),
+      el("p", "coordinates", coordinatesLabel(e.coordinates)),
       el("h3", "", "Weather"),
       weatherLine(wc, altitude(ms, e) >= 0, "p"),
-      el("p", "secondary weather-context", wc.context),
       el("h3", "", "Daylight"),
       el("p", "", altitude(ms, e) >= 0 ? "☀ In daylight" : "☾ In darkness"),
       el("p", "secondary", transition(ms, e)),
       solarText(e),
     );
-    picks.forEach((b, i) =>
-      b.setAttribute("aria-pressed", String(entries[i].id === selected)),
-    );
     globe?.time(ms);
-    const urls = legalURLs(liveWeather.state);
-    weatherCredit.hidden = !urls.length;
-    const weatherMark = el("img");
-    weatherMark.src = "/assets/apple-weather.png?v=20260906a";
-    weatherMark.alt = "Apple Weather";
-    weatherMark.width = 88;
-    weatherMark.height = 16;
-    weatherCredit.replaceChildren(weatherMark, document.createTextNode(" · "));
-    urls.forEach((url, index) => {
-      const link = el(
-        "a",
-        "",
-        index ? " · Additional data sources" : "Data sources",
-      );
-      link.href = url;
-      link.rel = "noreferrer";
-      weatherCredit.append(link);
-    });
   }
   setView(view);
   void liveWeather.refresh();

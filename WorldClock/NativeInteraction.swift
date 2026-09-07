@@ -48,7 +48,7 @@ enum GlobalShortcutValidationError: Error, Equatable, LocalizedError {
     case .voiceOverReserved:
       "Control–Option combinations are reserved for VoiceOver. Choose another shortcut."
     case .unsupportedKey:
-      "That key cannot be used as Meridian’s global shortcut."
+      "That key cannot be used as Mondo’s global shortcut."
     }
   }
 }

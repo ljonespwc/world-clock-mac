@@ -310,8 +310,8 @@ test("private environment material and server signer never enter browser build",
     {
       env: {
         ...process.env,
-        VITE_MERIDIAN_WEATHER_MODE: "live",
-        VITE_MERIDIAN_WEATHER_URL: "/api/weather",
+        VITE_WEATHER_MODE: "live",
+        VITE_WEATHER_URL: "/api/weather",
         WEATHERKIT_PRIVATE_KEY: secret,
         WEATHERKIT_TEAM_ID: secret,
         WEATHERKIT_KEY_ID: secret,

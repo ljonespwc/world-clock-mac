@@ -428,3 +428,26 @@ Durable decisions for the product and its development environment. The product b
 - The public `.meridianworld` file association and website download are removed. Shared pages hand their opaque code directly to `meridian://share/<code>`, while first launch and **File → Open Shared World…** also accept the complete production HTTPS link. The bounded version 1 codec remains the private immutable snapshot contract.
 - Verification closes on 185 native tests, a clean universal `x86_64 arm64` Release build, signed WeatherKit and URL-scheme checks, 60 web tests, and 126 browser checks across Chrome, Firefox, and WebKit. The installed signed build is the sole Meridian application exposed to Lance on Hooli and is left quit for an ordinary restart.
 - Final interactive-web feedback, deployment of the direct-link revision, and one production-link recipient pass remain open before the cross-surface slice closes. This native acceptance does not complete M11. Final name/domain resolution, application and document identity, sandbox and distribution signing, privacy/legal surfaces, App Store assets and metadata, a focused release code audit, clean-install beta, archive validation, and submission remain separately gated.
+
+## 2026-09-07 — Adopt Mondo Clock and begin the bounded M11 identity migration
+
+- Lance adopts **Mondo Clock** as the complete product name and **Mondo** as the short application name. The product name is always two title-cased words without a dash; `MondoClock` and `mondoClock` are incorrect display forms.
+- The accepted surface map, exact CTAs, public domain, native scheme, stable technical boundaries, sequencing, and verification gate are authoritative in [`docs/m11-mondo-identity-migration.md`](m11-mondo-identity-migration.md).
+- The App Store name is **Mondo Clock** and the subtitle is **Time zones, daylight & weather**. The website title is **Mondo — A world clock for Mac**; acquisition and handoff actions are **Get Mondo for Mac** and **Open in Mondo**.
+- Public shared links will use `https://mondoclock.com/s/CODE` and native handoff will use `mondoclock://share/CODE`. The repository, `WorldClock` target/module, `com.lancejones.WorldClock` bundle identifier, internal snapshot schema, stored data, and non-visible internal type names remain stable.
+- There is no customer-facing World file to rename. Historical evidence may retain Meridian; current user-visible and externally emitted branding may not.
+- This decision authorizes local implementation and verification of this bounded M11 slice. It does not accept the migration, authorize commit or push, attach the domain, change DNS, deploy production, create App Store assets, submit a build, or begin another M11 release slice.
+
+## 2026-09-07 — Complete Mondo identity implementation for review
+
+- Current customer-visible native and web presentation now uses **Mondo Clock** or **Mondo** according to the accepted surface map. Native and web handoff emits and accepts `mondoclock://share/CODE`; new shared links use `https://mondoclock.com/s/CODE` in local configuration without attaching or deploying the domain.
+- The built application, executable, display metadata, Dock/application-menu identity inputs, windows, onboarding, Settings/About, sharing, errors, accessibility text, web metadata, CTA copy, server defaults, and current branded asset names migrated together. One native `ProductIdentity` owner and the existing web product-name seam keep the runtime names bounded.
+- The `WorldClock` Xcode target/module, `com.lancejones.WorldClock` bundle identifier, WeatherKit entitlement, `com.lancejones.meridian.world` private schema, stored snapshots, internal state keys, and non-visible implementation identifiers remain stable.
+- Verification passed 63 web tests, a production web build, 144 browser checks across Chrome, Firefox, and WebKit, 53 focused native identity/onboarding/share/settings/menu tests, all 186 native tests, and a clean warnings-as-errors universal `x86_64 arm64` Release build. The exact unsigned Release is installed and running as `/Users/clockdev/Applications/Mondo Review.app` for Lance's review.
+- This implementation checkpoint is not acceptance. No commit, push, production deploy, domain/DNS change, Vercel/Supabase production change, Apple submission, or later M11 work is authorized by it.
+
+## 2026-09-07 — Attach the Mondo domain and authorize the identity cutover
+
+- Lance authorized attaching `mondoclock.com` and `www.mondoclock.com` to the existing Vercel project while retaining GoDaddy nameservers. Only the GoDaddy parking A record and existing `www` CNAME were replaced; unrelated nameserver, DMARC, and Domain Connect records were preserved.
+- The authoritative apex records are `216.150.1.1` and `216.150.16.1`; `www` points to `ba298bdda7af5761.vercel-dns-016.com`. Vercel reports both names correctly configured and verified, HTTPS certificates are active for both, and Lance independently confirmed the domain resolves.
+- Lance then authorized a systematic commit, push, and production deployment of the reviewed Mondo identity source. This authorization does not by itself mark the identity migration accepted, complete the final production-link recipient pass, submit to Apple, or begin another M11 slice.

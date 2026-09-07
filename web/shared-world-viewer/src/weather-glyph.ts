@@ -1,4 +1,4 @@
-/** Original Meridian weather geometry. No SF Symbols, emoji, external SVG or network assets. */
+/** Original Mondo weather geometry. No SF Symbols, emoji, external SVG or network assets. */
 export const weatherCodes = [
   "Clear",
   "MostlyClear",

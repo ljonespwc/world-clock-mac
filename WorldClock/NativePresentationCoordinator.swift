@@ -315,8 +315,8 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     guard let button = statusItem.button else { return }
     button.target = self
     button.action = #selector(statusItemPressed)
-    button.toolTip = "Meridian — open the world clock"
-    button.setAccessibilityLabel("Meridian world clock")
+    button.toolTip = "Mondo — open the world clock"
+    button.setAccessibilityLabel("Mondo world clock")
     button.font = NSFont.monospacedDigitSystemFont(
       ofSize: MenuBarItemStyle.titlePointSize,
       weight: .medium
@@ -388,7 +388,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    panel.title = "Meridian"
+    panel.title = ProductIdentity.appName
     panel.titleVisibility = .hidden
     panel.titlebarAppearsTransparent = true
     panel.standardWindowButton(.closeButton)?.isHidden = true
@@ -446,7 +446,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Meridian World Clock"
+    window.title = ProductIdentity.fullName
     window.titlebarAppearsTransparent = true
     window.titlebarSeparatorStyle = .none
     window.backgroundColor = NSColor(
@@ -484,7 +484,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Meridian"
+    window.title = ProductIdentity.appName
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace]
@@ -545,7 +545,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Welcome to Meridian"
+    window.title = "Welcome to Mondo"
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace]
@@ -573,7 +573,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       backing: .buffered,
       defer: false
     )
-    window.title = "Meridian — Living Clock"
+    window.title = "Mondo — Living Clock"
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.titlebarSeparatorStyle = .none

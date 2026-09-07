@@ -327,7 +327,7 @@ private struct WorldManagementRow: View {
     if isPersonal {
       return "Your personal World cannot be deleted"
     }
-    return canDelete ? "Delete \(world.name)" : "Meridian must keep at least one World"
+    return canDelete ? "Delete \(world.name)" : "Mondo must keep at least one World"
   }
 
   private var selectionColor: Color {
@@ -383,7 +383,7 @@ private struct WorldNameEditorView: View {
 
       Text(isCreating
         ? "Give this group of people and places a name."
-        : "Choose the name shown throughout Meridian.")
+        : "Choose the name shown throughout Mondo.")
         .font(.callout)
         .foregroundStyle(MeridianVisualStyle.secondary)
         .padding(.top, 5)

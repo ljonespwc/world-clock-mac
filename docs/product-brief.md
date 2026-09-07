@@ -1,10 +1,10 @@
-# World Clock for Mac — Initial Product Brief
+# Mondo Clock — Product Brief
 
 **Status:** Working product definition
 
 **Platform:** Native macOS application, distributed through the Mac App Store
 
-**Working name:** Meridian (provisional)
+**Product name:** Mondo Clock; the installed application is Mondo
 
 **Document purpose:** Define the core user experience, user stories, feature priorities, scope boundaries, and a light implementation direction. This is intentionally not a full PRD.
 
@@ -12,7 +12,7 @@
 
 **Your world, alive.**
 
-Meridian is a living world clock for the people and places you care about—bringing their time, daylight, and weather into one beautiful view.
+Mondo is a living world clock for the people and places you care about—bringing their time, daylight, and weather into one beautiful view.
 
 ## Product idea
 
@@ -27,19 +27,19 @@ It should be immediately useful from the menu bar, unusually satisfying to inter
 
 ## Product strategy and differentiation
 
-Meridian should win in three layers, in this order:
+Mondo should win in three layers, in this order:
 
 1. **The living world experience.** Time, daylight, weather, geography, typography, and motion make the people and places someone cares about feel present. This is the product people first notice and return to use.
 2. **Worlds.** A World is a named, personal collection of people and places—Family, Toyo, Clients, or a project team—seen through the same living clock. Worlds turn a generic timezone list into something that reflects the user’s actual life.
-3. **Sharing as distribution.** A World can be shared as a link to a beautiful, read-only web presentation of that specific World. The recipient can explore its Places and Globe views before installing Meridian, then install the Mac app and open or paste that same link to import an independent copy without creating an account.
+3. **Sharing as distribution.** A World can be shared as a link to a beautiful, read-only web presentation of that specific World. The recipient can explore its Places and Globe views before installing Mondo, then install the Mac app and open or paste that same link to import an independent copy without creating an account.
 
 The intended acquisition loop is deliberately simple:
 
 1. Create a World.
 2. Share its link in Slack or anywhere else.
 3. A teammate opens the World in a browser and explores its Places and Globe views.
-4. A prominent App Store invitation leads the teammate to Meridian for Mac.
-5. The teammate installs Meridian and imports the World as an independent local copy.
+4. A prominent App Store invitation leads the teammate to Mondo for Mac.
+5. The teammate installs Mondo and imports the World as an independent local copy.
 
 This is not a collaboration suite. Version 1.0 shares an immutable, thoughtfully designed snapshot through a living web presentation, not a live workspace. The page may keep current time, local dates, daylight, globe lighting, and place-level weather moving, but the World definition does not change. Each imported World becomes the recipient’s own local copy.
 
@@ -94,7 +94,7 @@ A restrained switcher and editor for named collections of people and places. A W
 
 ### 6. Shared World viewer
 
-A public, read-only web presentation reached through a short shared World link. The link contains a high-entropy opaque identifier for one bounded, validated, immutable snapshot held by a narrowly scoped Meridian service; it does not carry the complete World in the URL. The page offers only the two core viewing modes: **Places** and **Globe**. A recipient can inspect places, select rows or markers, rotate and zoom the globe, and scrub the shared instant without installing Meridian. The viewer cannot find, add, rename, reorder, remove, save, switch Worlds, open Settings, or launch Living Clock. A prominent **Get Meridian for Mac** action is always available.
+A public, read-only web presentation reached through a short shared World link. The link contains a high-entropy opaque identifier for one bounded, validated, immutable snapshot held by a narrowly scoped Mondo service; it does not carry the complete World in the URL. The page offers only the two core viewing modes: **Places** and **Globe**. A recipient can inspect places, select rows or markers, rotate and zoom the globe, and scrub the shared instant without installing Mondo. The viewer cannot find, add, rename, reorder, remove, save, switch Worlds, open Settings, or launch Living Clock. A prominent **Get Mondo for Mac** action is always available.
 
 ## Core user stories
 
@@ -220,15 +220,15 @@ As a user with personal and work contexts, I want to switch Worlds quickly while
 
 **US-28 — Share a World as a link**
 
-As the person who created a World, I want Meridian to create one shareable link to a polished, read-only presentation of that World so I can send it through the standard Mac share sheet without managing separate image and document attachments.
+As the person who created a World, I want Mondo to create one shareable link to a polished, read-only presentation of that World so I can send it through the standard Mac share sheet without managing separate image and document attachments.
 
 **US-29 — Understand a World before installing**
 
-As a teammate receiving a World in Slack or another service, I want to open its link in an ordinary browser, move between Places and Globe, and explore time so I understand the people, places, light, and value of Meridian before visiting the App Store.
+As a teammate receiving a World in Slack or another service, I want to open its link in an ordinary browser, move between Places and Globe, and explore time so I understand the people, places, light, and value of Mondo before visiting the App Store.
 
 **US-30 — Import without an account**
 
-As a Meridian user, I want to open or paste the shared link in the Mac app and import that World as my own local copy so setup takes seconds and requires no file management, account, team administration, or continuing connection to the sender.
+As a Mondo user, I want to open or paste the shared link in the Mac app and import that World as my own local copy so setup takes seconds and requires no file management, account, team administration, or continuing connection to the sender.
 
 ## Product vision: Solar Almanac
 
@@ -309,24 +309,24 @@ These screens show how Meridian can make the people and places in someone’s wo
 - Preserve each World’s entries, order, home/reference place, and preferred view locally.
 - Encode a bounded, versioned internal snapshot containing the World definition but no weather cache, usage history, account identifier, or precise device location.
 - Generate one shareable World link through the standard macOS share sheet. Slack is an important destination, not a version 1.0 integration.
-- Open that link as a polished, read-only web presentation of the exact World snapshot, with Places and Globe views, synchronized time travel, and a prominent Meridian-for-Mac App Store invitation.
-- Let the shared page open that same HTTPS link directly in Meridian through a provisional app-link handoff. Do not expose a document download or make the recipient manage a file.
+- Open that link as a polished, read-only web presentation of the exact World snapshot, with Places and Globe views, synchronized time travel, and a prominent Mondo-for-Mac App Store invitation.
+- Let the shared page open that same HTTPS link directly in Mondo through `mondoclock://share/CODE`. Do not expose a document download or make the recipient manage a file.
 - Also let a recipient paste the complete shared link from first launch or **File → Open Shared World…**. Resolve, bound, decode, validate, and preview the hosted snapshot before import; explain that it becomes an independent local copy, and handle duplicate names without overwriting an existing World silently.
 - Before import, require the recipient to identify their listed place or choose **I'm not listed** and find it. In the imported local copy, that place becomes Home, moves first, anchors initial Globe focus and the Home radar treatment, and makes offsets relative to the recipient.
 - When import is a clean installation's first interaction, use the same confirmed place to initialize the protected one-place private `My World` and the personalized imported World. Do not ask the recipient the same home question twice.
 
 ### Shared World web presentation
 
-- The page is Meridian's front door and sharing surface, not a browser replacement for the Mac app.
+- The page is Mondo's front door and sharing surface, not a browser replacement for the Mac app.
 - It presents one immutable World snapshot through the two core views only: the full Places view and the interactive Globe view.
 - Places supports row selection and synchronized shared time travel. Globe supports place selection, rotation, zoom, accurate markers, and day/night lighting for the same selected instant.
 - Current time, local dates, offsets, relative-day labels, daylight, solar transitions, and globe lighting continue to calculate in the browser from the snapshot's IANA timezones, coordinates, and one selected instant.
 - The viewer is read-only. It has no Find Place, Edit Places, World management, Settings, persistence, or Living Clock controls.
-- The page always offers a prominent **Get Meridian for Mac** action. A shared page also offers **Open in Meridian**; after installation, the recipient may revisit or paste the same link. There is no public World-file download.
-- Weather is live, explicitly sourced place-level information obtained from Apple Weather through a narrowly scoped Meridian WeatherKit REST service. It is not stored in the World definition or hosted snapshot.
+- The page always offers a prominent **Get Mondo for Mac** action. A shared page also offers **Open in Mondo**; after installation, the recipient may revisit or paste the same link. There is no public World-file download.
+- Weather is live, explicitly sourced place-level information obtained from Apple Weather through a narrowly scoped Mondo WeatherKit REST service. It is not stored in the World definition or hosted snapshot.
 - The browser never contains a WeatherKit private key, signing key, or reusable provider credential. Responses retain provider timestamps and expiration metadata, refresh conservatively, and distinguish current, forecast, stale, out-of-range, loading, and unavailable states.
 - One restrained viewer-level Apple Weather trademark and legal data-sources link satisfies attribution without repeating it in every row. Time, daylight, direct app opening, and Globe behaviour remain complete when weather is unavailable.
-- Sharing remains explicit. Before creating the link, Meridian shows exactly which World name, display names, cities, and coordinates will leave the Mac and explains that opening the page may send those shared-place coordinates to Apple Weather through Meridian's weather service.
+- Sharing remains explicit. Before creating the link, Mondo shows exactly which World name, display names, cities, and coordinates will leave the Mac and explains that opening the page may send those shared-place coordinates to Apple Weather through Mondo's weather service.
 
 ### Shared time travel
 
@@ -354,7 +354,7 @@ These screens show how Meridian can make the people and places in someone’s wo
 The globe communicates **geography, time, daylight, and human presence**. It is not a weather map.
 
 - The planet’s orientation, saved-city positions, daylight boundary, and transition into nighttime must be accurate for the selected instant.
-- The surface is Meridian's authored satin-enamel treatment: deep cobalt oceans, turquoise shallows, jade land, apricot deserts, pearl ice, and restrained terrain relief. Colour, terrain-normal, roughness, and night-emission maps are prepared, compressed assets bundled with the application so the globe remains available offline.
+- The surface is Mondo's authored satin-enamel treatment: deep cobalt oceans, turquoise shallows, jade land, apricot deserts, pearl ice, and restrained terrain relief. Colour, terrain-normal, roughness, and night-emission maps are prepared, compressed assets bundled with the application so the globe remains available offline.
 - Night emission is warm-tinted historical measured illumination rather than invented settlement data or a claim about current population. Runtime lighting, the moving terminator, material response, and the existing blue atmosphere remain separate from the baked maps.
 - The read-only web viewer carries the same recognizable globe identity with optimized derivatives and renderer-appropriate shading. Exact native/web pixel matching is not required.
 - The globe does not require or consume live satellite imagery, weather radar, cloud maps, precipitation tiles, or a licensed raster feed.
@@ -480,13 +480,13 @@ This is a product constraint, not a complete technical design.
 
 - Implement the viewer as a focused web presentation rather than a port of the complete SwiftUI application. It owns no writable World store and exposes only Places and Globe.
 - Consume a bounded, versioned, validated web-share envelope derived from the internal World snapshot schema. Resolve it from a short HTTPS link containing a high-entropy opaque identifier for one immutable hosted snapshot. The host must remain a narrow snapshot and weather-authorization service rather than a general application backend.
-- Derive the browser presentation, World-specific link-preview metadata, and later imported local copy from the same frozen snapshot. The shared page hands the opaque code to Meridian directly and never offers a file download. Do not fetch live weather for link-preview crawlers.
+- Derive the browser presentation, World-specific link-preview metadata, and later imported local copy from the same frozen snapshot. The shared page hands the opaque code to Mondo directly and never offers a file download. Do not fetch live weather for link-preview crawlers.
 - Never update an existing shared snapshot when its sender edits the local World. Sharing the revised World creates a new snapshot and link.
 - Maintain one selected instant in the browser so Places, daylight lanes, local dates, and Globe lighting remain synchronized during time travel.
 - Reproduce the accepted visual system and interaction intent with appropriate web technology; do not attempt to run SwiftUI or ship the Metal renderer to the browser.
 - Keep shared Worlds immutable and read-only. The viewer provides no account, editing, synchronization, presence, administration, analytics, or continuing sender-recipient relationship.
 - Fetch live place-level weather from Apple Weather through a separately deployed, narrowly scoped WeatherKit REST service. Never ship Apple credentials to the browser or store weather in the World definition.
-- Keep the service state limited to expiring immutable World snapshots, bounded abuse counters, and weather response caching. Derive weather coordinates and presentation preferences only from the validated snapshot; enforce entry, request, response, rate, and abuse limits; and return only Meridian's current/hourly weather fields with provider timestamps and expiration metadata.
+- Keep the service state limited to expiring immutable World snapshots, bounded abuse counters, and weather response caching. Derive weather coordinates and presentation preferences only from the validated snapshot; enforce entry, request, response, rate, and abuse limits; and return only Mondo's current/hourly weather fields with provider timestamps and expiration metadata.
 - Preserve complete time, daylight, Globe, and direct-app handoff behavior when weather is loading, stale, outside the available forecast, or unavailable. Do not invent historical weather or precision beyond the provider window.
 
 ### Rendering and motion
@@ -531,14 +531,14 @@ This is a product constraint, not a complete technical design.
 - The native app requires no account or general application backend. The approved shared-link exception is a narrowly scoped immutable-snapshot service addressed by opaque bearer identifiers, coupled to one bounded cached WeatherKit REST capability. It stores no editable Worlds, profiles, presence, synchronization, or continuing sender-recipient relationship.
 - Do not require precise location. The user can choose a home city manually; optional location permission may be offered only as a convenience.
 - Native-app network access should be limited to WeatherKit, any Apple-provided location lookup needed for explicit city search, and the explicit creation or opening of a shared World link.
-- Sharing is always an explicit user action. The preview must show exactly which World name, display names, cities, and coordinates will leave the Mac and disclose that the recipient's page may request Apple Weather for those shared coordinates through Meridian's service.
+- Sharing is always an explicit user action. The preview must show exactly which World name, display names, cities, and coordinates will leave the Mac and disclose that the recipient's page may request Apple Weather for those shared coordinates through Mondo's service.
 
 ### Distribution
 
 - Sandboxed Mac App Store application.
 - Paid upfront; provisional price target is **US$19.99**, subject to positioning and beta feedback.
 - Treat the shared World link as the version 1.0 acquisition surface: it opens without installation, demonstrates the exact World through Places and Globe, and leads prominently to the Mac App Store.
-- After installation, let the same link open Meridian directly or be pasted into the clean-launch/shared-import flow. Do not expose a document download, public file association, or backward-compatibility path for the unused provisional format.
+- After installation, let the same link open Mondo directly or be pasted into the clean-launch/shared-import flow. Do not expose a document download, public file association, or backward-compatibility path for the unused provisional format.
 - Keep direct Slack support out of version 1.0; ordinary links and the standard macOS share sheet are sufficient.
 - Full-screen Living Clock ships in the App Store app.
 - The version 1.0 Living Clock may ship with the complete static scene catalogue if generated-video quality, bundle size, power use, or looping does not meet the release bar; video is an enhancement over the same approved scene contract, not a separate product promise.
@@ -557,25 +557,25 @@ The product is not ready merely when every feature exists. Version 1.0 should me
 - Nothing looks like a generic settings dashboard or forecast app.
 - The default composition is good enough that most users never need to customize its appearance.
 - The Living Clock is beautiful enough to serve as the product’s primary marketing demonstration.
-- A new user understands that Meridian is about the people and places they care about, not merely timezone conversion.
+- A new user understands that Mondo is about the people and places they care about, not merely timezone conversion.
 - A shared World link opens reliably in current desktop browsers, represents the intended immutable World, and remains understandable at ordinary laptop sizes.
 - Its Places and Globe views share one selected instant, present current/hourly Apple Weather honestly when available, remain useful without weather, and expose no editing or persistence affordances.
-- The App Store invitation is prominent without obscuring the World, and the same shared link opens or pastes into a clean Meridian installation and imports the matching snapshot faithfully.
+- The App Store invitation is prominent without obscuring the World, and the same shared link opens or pastes into a clean Mondo installation and imports the matching snapshot faithfully.
 - An exported World imports faithfully on a clean installation without an account, hidden network dependency, or silent overwrite.
 - First launch never persists the five-place development seed. Ordinary onboarding creates a one-place private `My World` only after Home confirmation; import-led onboarding creates that private World and the independent imported copy from one recipient choice.
 
 ## Open product decisions
 
-The default-surface and first-run home-city decisions are resolved in the decision log: Meridian opens from its menu-bar panel, while first run requires the person to choose their city explicitly without location permission or a timezone-derived shortcut.
+The default-surface and first-run home-city decisions are resolved in the decision log: Mondo opens from its menu-bar panel, while first run requires the person to choose their city explicitly without location permission or a timezone-derived shortcut.
 
 1. Should the menu-bar item show only an icon, local time, or one chosen remote time?
 2. How many visual systems should launch with 1.0: one adaptive system or several authored palettes?
 3. Should multilingual local greetings earn a place in 1.0, or follow once linguistic quality can be assured?
-4. What final universal/app-link form should replace the provisional `meridian://share/<code>` handoff after the product name and domain are final?
+4. The final native handoff is `mondoclock://share/<code>` from `https://mondoclock.com/s/<code>`.
 5. Should a second import of the same World offer replacement, duplication, or an explicit merge—and can version 1.0 remain snapshot-only by supporting only the first two?
 6. Should sharing the selected instant separately from a World be a 1.0 feature or a small follow-up?
 7. Is macOS 15 compatibility worth the additional design constraints, or should the app be intentionally macOS 26-native?
-8. What is the final product name and icon concept?
+8. The final product name is **Mondo Clock**; final application-icon production remains an M11 release task.
 9. What retention, expiry, revocation, and deletion promise should users see for immutable hosted World links?
 10. After version 1.0, is there evidence that locally bundled loops materially improve Living Clock enough to justify their download size and energy cost? Version 1.0 ships the complete static scene system with restrained native transitions.
 

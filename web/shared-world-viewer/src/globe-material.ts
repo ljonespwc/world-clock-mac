@@ -1,4 +1,4 @@
-/** Meridian satin enamel. Local sRGB colour/emission; linear east/north/outward normals and roughness. */
+/** Mondo satin enamel. Local sRGB colour/emission; linear east/north/outward normals and roughness. */
 export const globeMaps = [
   ["earth-day.webp", "dayMap"],
   ["earth-night.webp", "nightMap"],

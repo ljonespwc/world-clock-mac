@@ -28,7 +28,7 @@ struct MetalGlobeView: NSViewRepresentable {
     }
 
     guard let device = view.device else {
-      preconditionFailure("Metal is required for Meridian globe rendering")
+      preconditionFailure("Metal is required for Mondo globe rendering")
     }
     let renderer = GlobeRenderer(
       device: device,
@@ -40,7 +40,7 @@ struct MetalGlobeView: NSViewRepresentable {
     view.delegate = renderer
     view.interactionDelegate = context.coordinator
     view.setAccessibilityRole(.group)
-    view.setAccessibilityLabel("Interactive Meridian globe")
+    view.setAccessibilityLabel("Interactive Mondo globe")
     view.setAccessibilityHelp(
       "Drag to rotate, scroll to zoom, or use arrow and plus or minus keys.")
     context.coordinator.update(view: view)
@@ -208,7 +208,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
       let vertex = library.makeFunction(name: "globeVertex"),
       let fragment = library.makeFunction(name: "enamelGlobeFragment")
     else {
-      preconditionFailure("Metal is required for Meridian globe rendering")
+      preconditionFailure("Metal is required for Mondo globe rendering")
     }
 
     let textureLoader = MTKTextureLoader(device: device)
@@ -251,7 +251,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         options: dataTextureOptions
       )
     else {
-      preconditionFailure("The bundled Meridian globe textures are required")
+      preconditionFailure("The bundled Mondo globe textures are required")
     }
 
     let samplerDescriptor = MTLSamplerDescriptor()

@@ -1,16 +1,10 @@
 import { productName } from "../shared/presentation";
 export const brandName = productName(import.meta.env.VITE_PRODUCT_NAME);
 // Set only once a real acquisition destination has been approved.
-const destination = (import.meta.env.VITE_MAC_URL ??
-  import.meta.env.VITE_MERIDIAN_MAC_URL) as string | undefined;
+const destination = import.meta.env.VITE_MAC_URL as string | undefined;
 export function weatherEndpoint(): string | null {
-  if (
-    (import.meta.env.VITE_WEATHER_MODE ??
-      import.meta.env.VITE_MERIDIAN_WEATHER_MODE) !== "live"
-  )
-    return null;
-  const value = (import.meta.env.VITE_WEATHER_URL ??
-    import.meta.env.VITE_MERIDIAN_WEATHER_URL) as string | undefined;
+  if (import.meta.env.VITE_WEATHER_MODE !== "live") return null;
+  const value = import.meta.env.VITE_WEATHER_URL as string | undefined;
   if (!value) return null;
   try {
     const url = new URL(value, location.origin);
@@ -44,5 +38,5 @@ export function acquisitionURL() {
 }
 
 export function nativeShareURL(code: string) {
-  return `meridian://share/${code}`;
+  return `mondoclock://share/${code}`;
 }

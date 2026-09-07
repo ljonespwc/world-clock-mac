@@ -95,7 +95,7 @@ private struct MeridianCommands: Commands {
 
   var body: some Commands {
     CommandGroup(after: .newItem) {
-      Button("Open Meridian") {
+      Button("Open Mondo") {
         presentationCoordinator.showExpandedWindow()
       }
       .keyboardShortcut("o", modifiers: .command)
@@ -121,7 +121,7 @@ private struct MeridianCommands: Commands {
     }
 
     CommandGroup(replacing: .appInfo) {
-      Button("About Meridian") {
+      Button("About Mondo") {
         presentationCoordinator.showSettings(section: .about)
       }
     }

@@ -1,6 +1,6 @@
 # M11 Home and import-personalization review
 
-Status: implemented, verified, and accepted on its native surfaces after Lance's hands-on first-launch, shared-recipient, optional naming, restoration, and Settings quit review. Final interactive-web feedback, deployment of the direct-link revision, and one production-link acceptance pass remain open. The remaining M11 release work has not begun.
+Status: implemented, verified, and accepted on its native surfaces after Lance's hands-on first-launch, shared-recipient, optional naming, restoration, and Settings quit review. The subsequent Mondo identity migration supersedes the provisional customer-facing name, URL scheme, and final domain described in this historical verification record; see `m11-mondo-identity-migration.md`. The remaining M11 release work remains separately gated.
 
 ## Scope
 
@@ -14,7 +14,7 @@ This is one bounded M11 slice:
 - Make the recipient's choice first, Home, initially focused, and the reference for relative offsets in the independent imported copy.
 - On a clean import, use that one choice to create both the private one-place `My World` and the personalized imported World, with the imported World active.
 - Replace the unused file handoff with the same shared link the recipient already received: accept it from the welcome screen or **File → Open Shared World…**, fetch and validate the immutable snapshot, then continue through preview and **Which one is you?**.
-- Let a shared web page open `meridian://share/<opaque-code>` directly in the installed app. Remove the public file association and website download; no pre-release backward compatibility is required.
+- Let a shared web page open `mondoclock://share/<opaque-code>` directly in the installed app. Remove the public file association and website download; no pre-release backward compatibility is required.
 
 The slice does not add accounts, synchronization, sender-recipient state, a second search implementation, precise-location permission, or another persistence owner.
 
@@ -25,11 +25,11 @@ The slice does not add accounts, synchronization, sender-recipient state, a seco
 - `HomeOnboardingView` owns the small first-launch presentation. Two equally styled choices distinguish **Someone shared a World** from **Starting fresh?**; the latter enters the existing place-search provider, then offers **Add People and Places** or **Not Now**.
 - Standard `PlaceSearchView` adds a focused naming step after a result is resolved. Its optional **Name in this World** field feeds the existing canonical `ApplicationState.addPlace` mutation, so the display name and location persist together without a second editor or save path. Home and import-recipient pickers retain their direct selection actions.
 - `WorldImportView` retains strict document validation and preview, then adds **Which one is you?** with listed-place selection and **I'm Not Listed** search.
-- `SharedWorldImportLink` accepts only the exact production HTTPS route or Meridian app scheme with one valid 32-character opaque code. `SharedWorldImportService` performs one ephemeral bounded JSON request and maps missing, expired, busy, unavailable, malformed, and invalid-snapshot states into recipient-facing errors.
+- `SharedWorldImportLink` accepts only `https://mondoclock.com/s/<opaque-code>` or the Mondo app scheme with one valid 32-character opaque code. `SharedWorldImportService` performs one ephemeral bounded JSON request and maps missing, expired, busy, unavailable, malformed, and invalid-snapshot states into recipient-facing errors.
 - `SharedWorldLinkView` is the single paste-to-open surface reused by first launch and **File → Open Shared World…**. A valid app URL skips retyping and advances into the same import preview.
 - `WorldImportMaterializer` creates fresh local IDs, promotes the chosen place, assigns Home, and switches the imported copy to Relative to Home without changing the source snapshot.
-- Settings ends with one quiet **Quit Meridian** action. It uses the standard macOS termination path so a person can reliably leave the otherwise menu-bar-first app without hunting for an active application menu.
-- Closing the import returns to onboarding only when Home is still unresolved; otherwise it opens the active Meridian World.
+- Settings ends with one quiet **Quit Mondo** action. It uses the standard macOS termination path so a person can reliably leave the otherwise menu-bar-first app without hunting for an active application menu.
+- Closing the import returns to onboarding only when Home is still unresolved; otherwise it opens the active Mondo World.
 
 ## Automated verification on Hooli
 

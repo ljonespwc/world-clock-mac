@@ -11,6 +11,10 @@ test("homepage shows an explicit public example with a live clock and no import 
   const instant = REVIEW_NOW + 86400000;
   await page.clock.setFixedTime(instant);
   await page.goto("/");
+  await expect(page).toHaveTitle("Mondo — A world clock for Mac");
+  await expect(
+    page.getByRole("button", { name: "Get Mondo for Mac", exact: true }),
+  ).toHaveCount(3);
   await expect(page.locator(".world-name")).toHaveText(
     "Friends across the world",
   );
@@ -39,16 +43,16 @@ test("homepage shows an explicit public example with a live clock and no import 
   await expect(page.locator(".product-frame")).toHaveCount(0);
   await expect(page.locator(".editorial-figure img")).toHaveCount(4);
   await expect(
-    page.locator('img[src*="meridian-local-moments-clean"]'),
+    page.locator('img[src*="mondo-local-moments-clean"]'),
+  ).toHaveCount(1);
+  await expect(page.locator('img[src*="mondo-shared-time-rail"]')).toHaveCount(
+    1,
+  );
+  await expect(
+    page.locator('img[src*="mondo-world-constellations"]'),
   ).toHaveCount(1);
   await expect(
-    page.locator('img[src*="meridian-shared-time-rail"]'),
-  ).toHaveCount(1);
-  await expect(
-    page.locator('img[src*="meridian-world-constellations"]'),
-  ).toHaveCount(1);
-  await expect(
-    page.locator('img[src*="meridian-living-clock-four-phase"]'),
+    page.locator('img[src*="mondo-living-clock-four-phase"]'),
   ).toHaveCount(1);
   await expect(page.locator(".living-clock-samples > li")).toHaveCount(4);
   await expect(

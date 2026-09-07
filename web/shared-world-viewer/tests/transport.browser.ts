@@ -43,8 +43,8 @@ test("short link renders Places and Globe from one snapshot, direct Mac handoff 
     .click();
   await expect(page.locator("#app")).toHaveAttribute("data-mode", "live");
   await expect(
-    page.getByRole("link", { name: "Open in Meridian ↗" }),
-  ).toHaveAttribute("href", `meridian://share/${code(3)}`);
+    page.getByRole("link", { name: "Open in Mondo", exact: true }),
+  ).toHaveAttribute("href", `mondoclock://share/${code(3)}`);
   await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
     0,
   );
@@ -116,8 +116,8 @@ test("64 entries and exact 256 KiB upload survive short-link browser flow at 390
     ),
   ).toBe(true);
   await expect(
-    page.getByRole("link", { name: "Open in Meridian ↗" }),
-  ).toHaveAttribute("href", `meridian://share/${created.code}`);
+    page.getByRole("link", { name: "Open in Mondo", exact: true }),
+  ).toHaveAttribute("href", `mondoclock://share/${created.code}`);
   await page.screenshot({
     path: `evidence/transport-${test.info().project.name}-dense-phone.png`,
   });
@@ -141,7 +141,7 @@ test("crawler gets specific metadata and no scripts or weather", async ({
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    /meridian-share-preview\.png/,
+    /mondo-share-preview\.png/,
   );
   expect(requests.some((r) => r.includes("/api/"))).toBe(false);
   expect(await page.locator("script").count()).toBe(0);
@@ -208,7 +208,7 @@ test("weather failure preserves complete viewer and selected instant", async ({
     .click();
   await expect(page.locator("#app")).toHaveAttribute("data-mode", "live");
   await expect(
-    page.getByRole("link", { name: "Open in Meridian ↗" }),
+    page.getByRole("link", { name: "Open in Mondo", exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: `evidence/transport-${test.info().project.name}-no-weather.png`,
@@ -223,7 +223,9 @@ test("product rename changes presentation and acquisition, never user content or
   await expect(page.locator(".world-name")).toHaveText("Meridian family");
   await expect(page.locator(".brand")).toHaveText("◉ Other & Name");
   await expect(
-    page.getByRole("link", { name: "Get Other & Name for Mac ↗" }).first(),
+    page
+      .getByRole("link", { name: "Get Other & Name for Mac", exact: true })
+      .first(),
   ).toHaveAttribute("href", "https://store.example/app");
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     "content",

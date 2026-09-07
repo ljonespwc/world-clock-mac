@@ -4,6 +4,27 @@ import XCTest
 @testable import WorldClock
 
 final class WorldsSharingTests: XCTestCase {
+  func testMondoProductIdentityKeepsStableTechnicalBoundaries() {
+    XCTAssertEqual(ProductIdentity.appName, "Mondo")
+    XCTAssertEqual(ProductIdentity.fullName, "Mondo Clock")
+    XCTAssertEqual(ProductIdentity.appStoreSubtitle, "Time zones, daylight & weather")
+    XCTAssertEqual(ProductIdentity.publicShareOrigin.absoluteString, "https://mondoclock.com")
+    XCTAssertEqual(ProductIdentity.shareScheme, "mondoclock")
+    XCTAssertEqual(MeridianWorldDocument.formatIdentifier, "com.lancejones.meridian.world")
+    XCTAssertEqual(
+      WorldShareLinkError.connection.errorDescription,
+      "Mondo couldn’t reach the sharing service. Check your connection and try again."
+    )
+    XCTAssertEqual(
+      SharedWorldImportError.invalidLink.errorDescription,
+      "Paste the complete Mondo link you were sent."
+    )
+    XCTAssertEqual(
+      SharedWorldImportError.invalidWorld.errorDescription,
+      "This link doesn’t contain a valid Mondo World."
+    )
+  }
+
   @MainActor
   func testCreateRenameSwitchDeleteAndProtectPersonalWorld() throws {
     let state = makeState()
@@ -235,9 +256,9 @@ final class WorldsSharingTests: XCTestCase {
   func testSharedWorldImportLinkAcceptsExactWebAndAppURLs() throws {
     let code = "Abcdefghijklmnopqrstuvwxyz_12345"
     let webURL = try XCTUnwrap(
-      URL(string: "https://world-clock-shared-viewer.vercel.app/s/\(code)")
+      URL(string: "https://mondoclock.com/s/\(code)")
     )
-    let appURL = try XCTUnwrap(URL(string: "meridian://share/\(code)"))
+    let appURL = try XCTUnwrap(URL(string: "mondoclock://share/\(code)"))
 
     XCTAssertEqual(SharedWorldImportLink(url: webURL)?.code, code)
     XCTAssertEqual(SharedWorldImportLink(url: appURL)?.code, code)
@@ -245,9 +266,9 @@ final class WorldsSharingTests: XCTestCase {
     XCTAssertEqual(SharedWorldImportLink(url: appURL)?.pageURL, webURL)
 
     XCTAssertNil(SharedWorldImportLink(text: "https://example.com/s/\(code)"))
-    XCTAssertNil(SharedWorldImportLink(text: "meridian://share/short"))
+    XCTAssertNil(SharedWorldImportLink(text: "mondoclock://share/short"))
     XCTAssertNil(SharedWorldImportLink(text: "\(webURL.absoluteString)?unexpected=true"))
-    XCTAssertNil(SharedWorldImportLink(text: "meridian://other/\(code)"))
+    XCTAssertNil(SharedWorldImportLink(text: "mondoclock://other/\(code)"))
   }
 
   func testSharedWorldImportServiceFetchesAndValidatesExactSnapshot() async throws {
@@ -269,7 +290,7 @@ final class WorldsSharingTests: XCTestCase {
       )
     }
 
-    let document = try await service.load(text: "meridian://share/\(code)")
+    let document = try await service.load(text: "mondoclock://share/\(code)")
     let capturedRequest = await capture.request
     let request = try XCTUnwrap(capturedRequest)
 
@@ -288,7 +309,7 @@ final class WorldsSharingTests: XCTestCase {
       throw URLError(.badURL)
     }
     await XCTAssertThrowsSharedWorldImportError(.invalidLink) {
-      _ = try await neverCalled.load(text: "not a Meridian link")
+      _ = try await neverCalled.load(text: "not a Mondo link")
     }
 
     let expired = SharedWorldImportService(origin: origin) { request in
@@ -303,7 +324,7 @@ final class WorldsSharingTests: XCTestCase {
       )
     }
     await XCTAssertThrowsSharedWorldImportError(.expired) {
-      _ = try await expired.load(text: "meridian://share/\(code)")
+      _ = try await expired.load(text: "mondoclock://share/\(code)")
     }
 
     let invalid = SharedWorldImportService(origin: origin) { request in
@@ -318,7 +339,7 @@ final class WorldsSharingTests: XCTestCase {
       )
     }
     await XCTAssertThrowsSharedWorldImportError(.invalidWorld) {
-      _ = try await invalid.load(text: "meridian://share/\(code)")
+      _ = try await invalid.load(text: "mondoclock://share/\(code)")
     }
   }
 

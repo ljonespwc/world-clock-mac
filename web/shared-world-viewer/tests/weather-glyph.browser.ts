@@ -189,7 +189,7 @@ test("all conditions and fallback render visibly; night, narrow, contrast and da
   await sheet.setContent(
     "<style>" +
       css +
-      "body{padding:32px}h1{font:24px system-ui}main{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 12px;margin-top:28px}article{display:flex;align-items:center;gap:14px;font:12px system-ui}.weather-glyph{width:28px;height:28px;flex-basis:28px}</style><h1>Original Meridian weather glyphs</h1><p>Deterministic taxonomy review · day / night · 34 conditions + neutral fallback</p><main>" +
+      "body{padding:32px}h1{font:24px system-ui}main{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 12px;margin-top:28px}article{display:flex;align-items:center;gap:14px;font:12px system-ui}.weather-glyph{width:28px;height:28px;flex-basis:28px}</style><h1>Original Mondo weather glyphs</h1><p>Deterministic taxonomy review · day / night · 34 conditions + neutral fallback</p><main>" +
       codes
         .map(
           (code, i) =>

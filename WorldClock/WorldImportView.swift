@@ -85,7 +85,7 @@ struct SharedWorldLinkView: View {
           .tracking(0.4)
           .foregroundStyle(MeridianVisualStyle.primary)
 
-        Text("Meridian will show you the people and places before anything is added to this Mac.")
+        Text("Mondo will show you the people and places before anything is added to this Mac.")
           .font(.title3)
           .foregroundStyle(MeridianVisualStyle.secondary)
           .fixedSize(horizontal: false, vertical: true)
@@ -93,13 +93,13 @@ struct SharedWorldLinkView: View {
 
       Spacer(minLength: 24)
 
-      TextField("Paste your Meridian share link", text: $linkText)
+      TextField("Paste your Mondo share link", text: $linkText)
         .textFieldStyle(.roundedBorder)
         .font(.body.monospaced())
         .focused($linkIsFocused)
         .disabled(isOpening)
         .onSubmit(openWorld)
-        .accessibilityLabel("Shared Meridian link")
+        .accessibilityLabel("Shared Mondo link")
 
       if isOpening {
         HStack(spacing: 8) {
@@ -261,7 +261,7 @@ struct WorldImportView: View {
       return "\(importedName) is now active as an independent local World."
     }
     if step == .identifyRecipient {
-      return "Choose your place so Meridian can make the World relative to you."
+      return "Choose your place so Mondo can make the World relative to you."
     }
     return "Review the people and places before adding an independent copy to this Mac."
   }
@@ -459,7 +459,7 @@ struct WorldImportView: View {
         recipient: .existingEntry(selectedRecipientID)
       )
     else {
-      importError = "Meridian couldn’t create this independent copy."
+      importError = "Mondo couldn’t create this independent copy."
       return
     }
     importedName = applicationState.worlds.first { $0.id == id }?.name

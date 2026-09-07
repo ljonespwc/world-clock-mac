@@ -39,10 +39,8 @@ export function browserBuildEnvironment(
           !name.startsWith("WEATHERKIT_") && !name.startsWith("VITE_"),
       ),
     ),
-    VITE_MERIDIAN_WEATHER_MODE: "live",
-    VITE_MERIDIAN_WEATHER_URL: "/api/weather",
-    ...(env.VITE_MERIDIAN_MAC_URL
-      ? { VITE_MERIDIAN_MAC_URL: env.VITE_MERIDIAN_MAC_URL }
-      : {}),
+    VITE_WEATHER_MODE: "live",
+    VITE_WEATHER_URL: "/api/weather",
+    ...(env.VITE_MAC_URL ? { VITE_MAC_URL: env.VITE_MAC_URL } : {}),
   };
 }

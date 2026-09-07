@@ -93,7 +93,7 @@ test("private file loads only four values, respects process values, and excludes
       PATH: process.env.PATH,
     });
     assert.equal(JSON.stringify(clean).includes(sentinel), false);
-    assert.equal(clean.VITE_MERIDIAN_WEATHER_URL, "/api/weather");
+    assert.equal(clean.VITE_WEATHER_URL, "/api/weather");
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -85,7 +85,7 @@ test("five-place exact-byte upload, shared metadata and frozen resolution; indep
   assert.match(text, /og:title/);
   assert.match(text, /Vancouver, New York, London, and Tokyo, plus 1 more/);
   assert.match(text, /og:image/);
-  assert.match(text, /meridian-share-preview\.png/);
+  assert.match(text, /mondo-share-preview\.png/);
   assert.equal(
     (
       await handler(
@@ -271,6 +271,7 @@ test("safe crawler metadata and rename-safe protocol; no WeatherKit on preview o
     "com.lancejones.meridian.world",
   );
   assert.equal(productName(" Other "), "Other");
+  assert.equal(productName(), "Mondo");
   assert.throws(() => publicOrigin("https://host.example/path"));
   assert.throws(() => publicOrigin("http://host.example"));
 });

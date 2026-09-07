@@ -30,8 +30,8 @@ Ordinary `npm run dev` and `npm run build` default to weather disabled. Public b
 
 | Variable | Meaning |
 | --- | --- |
-| VITE_MERIDIAN_WEATHER_MODE | `live` enables the endpoint client; absent or `disabled` disables it. Mock mode requires the explicit weather:fixtures command. |
-| VITE_MERIDIAN_WEATHER_URL | One complete endpoint URL ending in `/api/weather`, preferably the relative same-origin `/api/weather`. HTTPS is required except when both viewer and endpoint are loopback. No userinfo, query or fragment. |
+| VITE_WEATHER_MODE | `live` enables the endpoint client; absent or `disabled` disables it. Mock mode requires the explicit weather:fixtures command. |
+| VITE_WEATHER_URL | One complete endpoint URL ending in `/api/weather`, preferably the relative same-origin `/api/weather`. HTTPS is required except when both viewer and endpoint are loopback. No userinfo, query or fragment. |
 
 No private environment variable uses the VITE prefix. No endpoint is configured by default. Do not put credentials into these two public values.
 
@@ -70,7 +70,7 @@ POST /api/weather accepts only `{version:1, coordinates:[{latitude,longitude}, .
 
 Request JSON is limited to 8 KiB, each upstream body to 256 KiB, and the normalized batch response to 768 KiB. Streaming reads enforce actual sizes as well as declared lengths. Unknown request and normalized-response fields are rejected. Bodies use fatal UTF-8 decoding. Provider responses may contain unused Apple fields, which are discarded during normalization.
 
-Only the currentWeather and forecastHourly datasets are requested, in fixed English with metric units, with an hourly window from the current hour through 48 hours. WeatherKit selects datasets, not individual fields; only time, temperature and condition code are retained from each reading. Provider current observation time, readTime, reportedTime, expireTime, attributionURL and Meridian fetchedAt are preserved separately. Each location returns normalized data or null. Hourly arrays are bounded to 49 ordered entries. Invalid data, units, dates, unsafe attribution links and provider unavailability produce unavailable weather. No arbitrary upstream URL, dataset, country, time range or language parameter is accepted from the browser.
+Only the currentWeather and forecastHourly datasets are requested, in fixed English with metric units, with an hourly window from the current hour through 48 hours. WeatherKit selects datasets, not individual fields; only time, temperature and condition code are retained from each reading. Provider current observation time, readTime, reportedTime, expireTime, attributionURL and Mondo fetchedAt are preserved separately. Each location returns normalized data or null. Hourly arrays are bounded to 49 ordered entries. Invalid data, units, dates, unsafe attribution links and provider unavailability produce unavailable weather. No arbitrary upstream URL, dataset, country, time range or language parameter is accepted from the browser.
 
 The browser renders current conditions at Now, and selects an existing hourly interval for future exploration. It never presents hourly predictions as historical observations and never extends the final hour. Expired data, data fetched at least 25 minutes ago, or data retained after a failed refresh is explicitly Stale. Observation/valid timestamps remain visible. Failure does not change the selected instant, clock, daylight, globe, acquisition or original download bytes.
 
@@ -94,7 +94,7 @@ Before public deployment, require:
 
 The footer displays Apple's supplied white Weather mark once, with validated provider legal data-sources links. The PNG is bundled locally, unmodified, so rendering it makes no third-party image request. Its URL and checksum are in ASSETS.md. Full Apple attribution and trademark acceptance must be checked against the actual signed response and final endpoint before release.
 
-The weather endpoint receives shared-place coordinates and routine connection information. Apple receives coordinates from Meridian's server; it does not receive World names or labels from this operation. The snapshot fragment still has its existing clipboard/history/link-recipient exposure. The service's cache contains coordinate-keyed weather temporarily. The native owner must add the approved pre-link privacy disclosure; that native change is outside this task.
+The weather endpoint receives shared-place coordinates and routine connection information. Apple receives coordinates from Mondo's server; it does not receive World names or labels from this operation. The snapshot fragment still has its existing clipboard/history/link-recipient exposure. The service's cache contains coordinate-keyed weather temporarily. The native owner must add the approved pre-link privacy disclosure; that native change is outside this task.
 
 For key rotation, provision the replacement privately, deploy it server-side, verify a signed canary without logging its token, then revoke the old key according to the owner's overlap policy. Rolling workers can retain a token for up to five minutes. No browser rebuild or shared-document change should be needed for private key rotation.
 

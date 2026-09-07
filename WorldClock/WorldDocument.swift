@@ -45,9 +45,9 @@ enum WorldDocumentError: Error, Equatable, LocalizedError {
     case .oversized(let maximumBytes):
       "This shared World is larger than the " + String(maximumBytes / 1_024) + " KB safety limit."
     case .malformed:
-      "This link does not contain a valid Meridian World."
+      "This link does not contain a valid Mondo World."
     case .unsupportedFormat:
-      "This link does not contain a Meridian World."
+      "This link does not contain a Mondo World."
     case .unsupportedVersion(let version):
       "This World uses unsupported format version " + String(version) + "."
     case .invalidWorldName:

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Accepted visual decisions that are intended to remain consistent across Meridian surfaces.
+/// Accepted visual decisions that are intended to remain consistent across Mondo surfaces.
 /// Screen-specific composition and geometry belong to each surface's focused style owner.
 enum MeridianVisualStyle {
   static let clockFontName = "Rajdhani-Light"

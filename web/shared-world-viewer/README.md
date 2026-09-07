@@ -1,10 +1,10 @@
-# Meridian Shared World viewer
+# Mondo Shared World viewer
 
-M10.6 Shared World viewer and minimal production transport, accepted September 6, 2026. The browser project is self-contained; native Meridian and the viewer use the same bounded version 1 snapshot bytes. The active M11 recipient-flow revision removes the public file download and hands the shared code directly to Meridian.
+M10.6 Shared World viewer and minimal production transport, accepted September 6, 2026. The browser project is self-contained; native Mondo and the viewer use the same bounded version 1 snapshot bytes. The active M11 identity revision keeps the public file download removed and hands the shared code directly to Mondo.
 
 ## Share-link transport review
 
-The approved immutable snapshot transport runs at <https://world-clock-shared-viewer.vercel.app>. Production uses a minimal private Supabase store and distributed rate buckets; local review remains available with `npm run transport:review`. See [TRANSPORT-HANDOFF.md](TRANSPORT-HANDOFF.md) for verification and native integration, and [TRANSPORT.md](TRANSPORT.md) for protocol, retention, deletion, controls and rollback.
+The accepted public origin is <https://mondoclock.com>. It is attached to the existing Vercel project with verified GoDaddy DNS and TLS; Lance authorized production deployment of the reviewed Mondo identity source on September 7, 2026. The temporary Vercel alias remains operational as infrastructure but is no longer emitted to customers. Production uses a minimal private Supabase store and distributed rate buckets; local review remains available with `npm run transport:review`. See [TRANSPORT-HANDOFF.md](TRANSPORT-HANDOFF.md) for verification and native integration, and [TRANSPORT.md](TRANSPORT.md) for protocol, retention, deletion, controls and rollback.
 
 ## Run and review
 
@@ -24,7 +24,7 @@ For internal fixture review without uploading, generate a fragment link:
 npm run link -- fixtures/five.meridianworld
 ```
 
-Copy the printed URL into a browser. This is a test-only seam; it is not part of the recipient journey. Short-code links fetch the exact World from the snapshot service, and production shared pages offer **Open in Meridian** rather than a file download.
+Copy the printed URL into a browser. This is a test-only seam; it is not part of the recipient journey. Short-code links fetch the exact World from the snapshot service, and production shared pages offer **Open in Mondo** rather than a file download.
 
 ## Verify and build
 
@@ -45,7 +45,7 @@ To run production, stop the dev server first:
 npm run build && npm run preview
 ```
 
-Then use a generated fragment URL locally; `?fixture=five` intentionally does not work in production. Vercel serves `dist/` and the same-origin snapshot/weather functions. A production `/s/<code>` page links to `meridian://share/<code>` for the installed app.
+Then use a generated fragment URL locally; `?fixture=five` intentionally does not work in production. Vercel serves `dist/` and the same-origin snapshot/weather functions. A production `/s/<code>` page links to `mondoclock://share/<code>` for the installed app.
 
 ## Review controls
 
@@ -79,7 +79,7 @@ Run `npm run weather:canary` after private provisioning, then `npm run weather:l
 
 The production handler fails closed without transport-bound authorization and rate controls. A raw fragment alone cannot prove that a weather request belongs to an authorized World. No public endpoint is runnable merely by supplying credentials. The short-code handler now supplies stored-snapshot authorization; public enablement still needs approved production storage and controls.
 
-`src/config.ts` centralizes acquisition and configurable `VITE_PRODUCT_NAME` branding; the build also updates static landing copy. Set `VITE_MAC_URL` (legacy alias `VITE_MERIDIAN_MAC_URL`) to an approved HTTPS destination at build time. Without it, Get Meridian for Mac opens an honest informational dialog, never a fictional App Store listing. The current candidate has no configured destination.
+`src/config.ts` centralizes acquisition and configurable `VITE_PRODUCT_NAME` branding; the build also updates static landing copy. Set `VITE_MAC_URL` to an approved HTTPS destination at build time. Without it, **Get Mondo for Mac** opens an honest informational dialog, never a fictional App Store listing. The current candidate has no configured destination.
 
 ## Evidence
 
@@ -90,4 +90,4 @@ The production handler fails closed without transport-bound authorization and ra
 
 With the dev server on 4176, `npm run evidence` regenerates scripted captures. With a production preview on 4178, `npx tsx scripts/profile.ts` measures settled resources. `npm run inventory` refreshes installed-package and bundle inventories. Captures are review evidence, not accepted anchors.
 
-M10.6 is accepted. The M11 direct-link recipient revision passes automated and native review; final interactive-web feedback, production deployment, and one production-link recipient pass remain open.
+M10.6 is accepted. The M11 direct-link recipient revision passes automated and native review; production deployment of the Mondo identity revision is authorized, while identity acceptance and one final production-link recipient pass remain open.

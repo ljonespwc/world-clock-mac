@@ -1,9 +1,9 @@
 [
   {
     "file": "dist/assets/Caveat-OFL.txt",
-    "bytes": 4385,
-    "gzipBytes": 1961,
-    "sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b"
+    "bytes": 4384,
+    "gzipBytes": 1960,
+    "sha256": "163a2b400e16916ad3196296c946c526d0efce6baf22a2164269ffc62fb9f671"
   },
   {
     "file": "dist/assets/Caveat-SemiBold.woff2",
@@ -78,37 +78,43 @@
     "sha256": "47de4e597894851a3f0a00eb1461b4b075a730b489db53d892ba19904bb9bb69"
   },
   {
-    "file": "dist/assets/index-CI2EIFRo.css",
-    "bytes": 20557,
-    "gzipBytes": 5682,
-    "sha256": "d352153ce938fc847a091e80dbc0f8a8d8b8b1aca3b49d1aa068673f57802783"
+    "file": "dist/assets/index-By36FvEx.js",
+    "bytes": 201429,
+    "gzipBytes": 62647,
+    "sha256": "23f2d093fe64ec506cd2bdd93563ad958dd1965acbfbfb28224c317718daf049"
   },
   {
-    "file": "dist/assets/index-DFo7pud2.js",
-    "bytes": 200146,
-    "gzipBytes": 62319,
-    "sha256": "853452cde3a6457028395d0033ba63485e5a7e4aa6b7315613d2dbb3df055cc7"
+    "file": "dist/assets/index-ClG6Go1u.css",
+    "bytes": 22834,
+    "gzipBytes": 6144,
+    "sha256": "f79b2dcc1e22667fc9c94754a4f2b78e9082b75009ddad513ddc96b7dbe90428"
   },
   {
-    "file": "dist/assets/meridian-living-clock-four-phase.png",
+    "file": "dist/assets/mondo-living-clock-four-phase.png",
     "bytes": 1658311,
     "gzipBytes": 1646142,
     "sha256": "dd405d08d388c0243ada3e4bde27d3eb06b5258c42f172fca5e03105df242ca3"
   },
   {
-    "file": "dist/assets/meridian-local-moments-clean.png",
+    "file": "dist/assets/mondo-local-moments-clean.png",
     "bytes": 480653,
     "gzipBytes": 479432,
     "sha256": "0b33db2ba438112a785114be4470f826f905945a9b92e26eef2b9e9cefee4818"
   },
   {
-    "file": "dist/assets/meridian-shared-time-rail.png",
+    "file": "dist/assets/mondo-share-preview.png",
+    "bytes": 371855,
+    "gzipBytes": 369012,
+    "sha256": "a60639b8f357087518a66bdc3bea3897a9212027ba04cfe0590c8c8d16884510"
+  },
+  {
+    "file": "dist/assets/mondo-shared-time-rail.png",
     "bytes": 474048,
     "gzipBytes": 474211,
     "sha256": "2768baf2b68922a6311b5ac837981854b329be08f1f41cc619ea6687ae6a15c6"
   },
   {
-    "file": "dist/assets/meridian-world-constellations.png",
+    "file": "dist/assets/mondo-world-constellations.png",
     "bytes": 286201,
     "gzipBytes": 285756,
     "sha256": "6c8556c528a8190c8bd176b30513b177ab88d961dd6780da465193a56068a3b5"
@@ -121,8 +127,8 @@
   },
   {
     "file": "dist/index.html",
-    "bytes": 8645,
-    "gzipBytes": 2256,
-    "sha256": "4d5f65796038d56c6c382617008a65d5bc146f1af6880cb3b19d5677f2116fa6"
+    "bytes": 14081,
+    "gzipBytes": 3463,
+    "sha256": "95a2c1b30ba9ffaa626ba791e4738e39eb0c5683f25284f6ff8546c8ad7857dd"
   }
 ]

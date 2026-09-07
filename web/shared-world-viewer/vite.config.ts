@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
         const brand = productName(
           loadEnv(mode, process.cwd()).VITE_PRODUCT_NAME,
         );
-        return html.replaceAll("Meridian", escapeHTML(brand));
+        return html.replaceAll("Mondo", escapeHTML(brand));
       },
     },
   ],

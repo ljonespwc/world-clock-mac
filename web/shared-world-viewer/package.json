@@ -1,5 +1,5 @@
 {
-  "name": "meridian-shared-world-viewer",
+  "name": "mondo-shared-world-viewer",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "weather:review": "npm run weather:live",
     "weather:live": "tsx scripts/weather-live.ts",
     "weather:canary": "tsx scripts/weather-canary.ts",
-    "weather:fixtures": "VITE_MERIDIAN_WEATHER_MODE=live VITE_MERIDIAN_WEATHER_URL=/api/weather vite build --mode review --outDir .browser-cache/weather-dist && tsx tests/weather-server.ts",
+    "weather:fixtures": "VITE_WEATHER_MODE=live VITE_WEATHER_URL=/api/weather vite build --mode review --outDir .browser-cache/weather-dist && tsx tests/weather-server.ts",
     "format": "prettier --write src shared server tests scripts *.ts *.json index.html",
     "format:check": "prettier --check src shared server tests scripts *.ts *.json index.html",
     "transport:review": "npm run build && tsx server/local-transport.ts"

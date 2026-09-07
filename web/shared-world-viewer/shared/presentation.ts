@@ -1,5 +1,5 @@
 export function productName(value?: string): string {
-  const name = value?.trim() || "Meridian";
+  const name = value?.trim() || "Mondo";
   if (name.length > 80 || /[\u0000-\u001f\u007f<>]/u.test(name))
     throw Error("Invalid product name");
   return name;

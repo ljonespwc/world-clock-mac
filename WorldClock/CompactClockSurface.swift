@@ -200,19 +200,19 @@ struct CompactClockSurface: View {
       }
 
       HStack(spacing: 0) {
-        compactAction("Open Meridian", symbol: "macwindow", action: onOpenExpanded)
+        compactAction("Open Mondo", symbol: "macwindow", action: onOpenExpanded)
         .keyboardShortcut("o", modifiers: .command)
         .accessibilityHint("Opens the spacious standard window with this same World and instant")
 
         compactAction("Find Place", symbol: "magnifyingglass", action: onSearch)
         .keyboardShortcut("f", modifiers: .command)
-        .accessibilityHint("Opens Find Place in the standard Meridian window")
+        .accessibilityHint("Opens Find Place in the standard Mondo window")
 
         compactAction("Living Clock", symbol: "display", action: onOpenAmbient)
         .accessibilityHint("Opens Living Clock in a detachable, full-screen-capable window")
 
         compactAction("Settings…", symbol: "gearshape", action: onOpenSettings)
-        .accessibilityHint("Opens Meridian settings")
+        .accessibilityHint("Opens Mondo settings")
       }
       .padding(.horizontal, 8)
       .padding(.bottom, 6)

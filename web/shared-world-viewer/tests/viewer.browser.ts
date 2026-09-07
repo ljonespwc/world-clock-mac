@@ -226,7 +226,7 @@ test("no store listing is invented; informational dialog closes with Escape", as
   await open(page);
   await page
     .locator("#page-hero-acquisition")
-    .getByRole("button", { name: "Get Meridian for Mac", exact: true })
+    .getByRole("button", { name: "Get Mondo for Mac", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
     "has not been announced",

@@ -11,7 +11,7 @@
 			<string>com.lancejones.WorldClock.share</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>meridian</string>
+				<string>mondoclock</string>
 			</array>
 		</dict>
 	</array>

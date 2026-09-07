@@ -1,10 +1,10 @@
-# Meridian Visual System
+# Mondo Visual System
 
 **Status:** Active M10.5 design contract
 
 **Accepted anchors:** Expanded Places, Compact Panel, and Globe, approved by Lance on 2026-09-03
 
-This document prevents accepted visual decisions from being rediscovered or approximated as Meridian is refined surface by surface. It records the reusable system demonstrated by the accepted anchor surfaces while keeping each screen's geometry local to its implementation.
+This document prevents accepted visual decisions from being rediscovered or approximated as Mondo is refined surface by surface. It records the reusable system demonstrated by the accepted anchor surfaces while keeping each screen's geometry local to its implementation.
 
 ## Authority
 
@@ -19,7 +19,7 @@ The native anchor is the product result. The directional reference explains its 
 
 ## Character
 
-Meridian is a precise, cinematic time instrument: deep, restrained, modern, and quietly alive. Information density should feel composed rather than dashboard-like. Decorative material must support time, light, weather, geography, or human presence.
+Mondo is a precise, cinematic time instrument: deep, restrained, modern, and quietly alive. Information density should feel composed rather than dashboard-like. Decorative material must support time, light, weather, geography, or human presence.
 
 - Use near-black blue-charcoal as the common visual ground.
 - Use colour sparingly and semantically.
@@ -59,7 +59,7 @@ Small day/night status glyphs in Living Clock use the active scene's neutral sup
 - License: SIL Open Font License; retain `WorldClock/Resources/Rajdhani-OFL.txt`.
 - Numerals: monospaced digits.
 - AM/PM: system sans, light weight, uppercase, aligned to the final baseline.
-- AM/PM gap: exactly 2 points for the Meridian clock treatment.
+- AM/PM gap: exactly 2 points for the Mondo clock treatment.
 - Hero: 104-point numerals and 36-point period at standard text size; 114 and 40 at accessibility sizes.
 - Expanded rows: 42-point numerals and 16-point period.
 - Never substitute a rounded or oval system clock face for Rajdhani on a surface adopting this system.

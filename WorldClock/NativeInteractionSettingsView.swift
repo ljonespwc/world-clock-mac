@@ -99,7 +99,7 @@ struct NativeInteractionSettingsView: View {
   private var header: some View {
     HStack(spacing: 20) {
       VStack(alignment: .leading, spacing: 3) {
-        Text("MERIDIAN")
+        Text(ProductIdentity.appName.uppercased())
           .font(.system(size: 23, weight: .semibold))
           .tracking(1.4)
           .foregroundStyle(MeridianVisualStyle.primary)
@@ -223,7 +223,7 @@ struct NativeInteractionSettingsView: View {
       }
 
       settingsGroup(title: "Keyboard", symbol: "keyboard") {
-        settingRow("Open or dismiss Meridian") {
+        settingRow("Open or dismiss Mondo") {
           ShortcutRecorderView(
             shortcut: shortcutController.registeredShortcut ?? preferences.shortcut,
             onRecord: { _ = shortcutController.replace(with: $0) }
@@ -237,10 +237,10 @@ struct NativeInteractionSettingsView: View {
         Button {
           NSApplication.shared.terminate(nil)
         } label: {
-          Label("Quit Meridian", systemImage: "power")
+          Label("Quit Mondo", systemImage: "power")
         }
         .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .quiet))
-        .accessibilityHint("Closes Meridian and removes it from the menu bar")
+        .accessibilityHint("Closes Mondo and removes it from the menu bar")
       }
       .padding(.top, 4)
     }
@@ -259,7 +259,7 @@ struct NativeInteractionSettingsView: View {
           .accessibilityHidden(true)
 
         VStack(alignment: .leading, spacing: 6) {
-          Text("Meridian")
+          Text(ProductIdentity.appName)
             .font(.system(size: 31, weight: .semibold))
             .foregroundStyle(MeridianVisualStyle.primary)
           Text(SettingsAboutStyle.versionDescription())

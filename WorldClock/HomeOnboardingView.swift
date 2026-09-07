@@ -35,7 +35,7 @@ struct HomeOnboardingView: View {
     .sheet(isPresented: $isChoosingHome) {
       PlaceSearchView(
         title: "Choose My City",
-        detail: "Search for the city Meridian should use as your starting point.",
+        detail: "Search for the city Mondo should use as your starting point.",
         actionTitle: "Choose My City",
         actionSystemImage: "location.fill",
         selectionAction: confirmHome
@@ -47,7 +47,7 @@ struct HomeOnboardingView: View {
   private var confirmation: some View {
     VStack(alignment: .leading, spacing: 24) {
       VStack(alignment: .leading, spacing: 8) {
-        Text("WELCOME TO MERIDIAN")
+        Text("WELCOME TO MONDO")
           .font(.system(size: 13, weight: .semibold))
           .tracking(2.1)
           .foregroundStyle(MeridianVisualStyle.accent)
@@ -69,7 +69,7 @@ struct HomeOnboardingView: View {
           title: "Someone shared a World",
           detail: "Open their link, review the people and places, then choose who you are.",
           actionTitle: "Open Shared World",
-          accessibilityHint: "Opens a field where you can paste a Meridian share link",
+          accessibilityHint: "Opens a field where you can paste a Mondo share link",
           action: onOpenSharedWorld
         )
 

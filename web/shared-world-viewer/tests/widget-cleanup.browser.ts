@@ -3,7 +3,7 @@ import { encodeFragment } from "../src/document";
 import { fixtureBytes, REVIEW_NOW } from "../src/review";
 const review = "http://127.0.0.1:4200/";
 const prohibited =
-  /WeatherKit|Apple Weather|provider|data sources?|fixture|live review|observed|captured|snapshot|disclaimer|About this view|Explore this World here|The shared places stay|Download World|Get Meridian|\bUTC\b|\bCurrent\b|\bForecast\b|\bStale\b/i;
+  /WeatherKit|Apple Weather|provider|data sources?|fixture|live review|observed|captured|snapshot|disclaimer|About this view|Explore this World here|The shared places stay|Download World|Get Mondo|\bUTC\b|\bCurrent\b|\bForecast\b|\bStale\b/i;
 async function cleanWidget(page: Page) {
   // Exclude hidden alternate view and accessible-only local date descriptions.
   expect(await page.locator("#app").innerText()).not.toMatch(prohibited);

@@ -90,7 +90,7 @@ function clockNode(value: { digits: string; period: string }, className = "") {
 function acquisition() {
   const url = acquisitionURL();
   if (url) {
-    const a = el("a", "get-mac", `Get ${brandName} for Mac ↗`);
+    const a = el("a", "get-mac", `Get ${brandName} for Mac`);
     a.href = url;
     a.rel = "noreferrer";
     return a;
@@ -271,14 +271,14 @@ async function start() {
   let gestureAnchor: number | null = null;
   let rulerAnchor = now();
   document.title = example
-    ? brandName + " · Your people. Their places. One world."
+    ? brandName + " — A world clock for Mac"
     : world.name + " · " + brandName;
   document.querySelector<HTMLElement>("#shared-world-note")!.hidden = example;
   app.replaceChildren();
   const header = el("header", "site-header");
   header.append(el("span", "brand", `◉ ${brandName}`));
   if (code) {
-    const headerAction = el("a", "open-in-mac", `Open in ${brandName} ↗`);
+    const headerAction = el("a", "open-in-mac", `Open in ${brandName}`);
     headerAction.href = nativeShareURL(code);
     headerAction.title = `Open this shared World in ${brandName} for Mac`;
     header.append(headerAction);

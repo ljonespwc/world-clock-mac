@@ -20,7 +20,7 @@ enum WorldShareLinkError: Error, Equatable, LocalizedError {
     case .cancelled:
       "Link creation was cancelled."
     case .connection:
-      "Meridian couldn’t reach the sharing service. Check your connection and try again."
+      "Mondo couldn’t reach the sharing service. Check your connection and try again."
     case .serviceBusy:
       "The sharing service is busy. Please try again in a moment."
     case .serviceUnavailable:
@@ -34,7 +34,7 @@ enum WorldShareLinkError: Error, Equatable, LocalizedError {
 actor WorldShareLinkService {
   typealias SendRequest = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
-  static let productionOrigin = URL(string: "https://world-clock-shared-viewer.vercel.app")!
+  static let productionOrigin = ProductIdentity.publicShareOrigin
   static let maximumResponseBytes = 8 * 1_024
 
   private struct ResponsePayload: Decodable {
@@ -167,7 +167,7 @@ actor WorldShareLinkService {
 }
 
 struct SharedWorldImportLink: Equatable, Sendable {
-  static let scheme = "meridian"
+  static let scheme = ProductIdentity.shareScheme
   static let host = "share"
 
   var code: String
@@ -238,11 +238,11 @@ enum SharedWorldImportError: Error, Equatable, LocalizedError {
   var errorDescription: String? {
     switch self {
     case .invalidLink:
-      "Paste the complete Meridian link you were sent."
+      "Paste the complete Mondo link you were sent."
     case .cancelled:
       "Opening this World was cancelled."
     case .connection:
-      "Meridian couldn’t reach the sharing service. Check your connection and try again."
+      "Mondo couldn’t reach the sharing service. Check your connection and try again."
     case .missing:
       "This shared World wasn’t found. Check the link or ask the sender for a new one."
     case .expired:
@@ -252,7 +252,7 @@ enum SharedWorldImportError: Error, Equatable, LocalizedError {
     case .serviceUnavailable:
       "The sharing service is temporarily unavailable. Try again later."
     case .invalidWorld:
-      "This link doesn’t contain a valid Meridian World."
+      "This link doesn’t contain a valid Mondo World."
     }
   }
 }

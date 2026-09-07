@@ -108,9 +108,9 @@ Replace `...` with the project, scheme, configuration, destination, and action r
 
 Lance should never have to choose among Xcode or milestone build products in Finder. Before handing a native milestone to Lance for Screen Sharing review:
 
-- Quit every running `WorldClock` process and verify its executable path rather than assuming the visible menu-bar icon belongs to the newest build.
-- Copy the exact verified review bundle to `/Users/clockdev/Applications/Meridian Review.app`, replacing the previous review copy only after the new bundle has passed its required build, signature, entitlement, and source-version checks.
-- Launch that explicit Applications-path bundle and confirm it is the only running `WorldClock` process and the only World Clock or Meridian bundle returned by Spotlight outside the Trash.
+- Quit every running `Mondo` process and verify its executable path rather than assuming the visible menu-bar icon belongs to the newest build.
+- Copy the exact verified review bundle to `/Users/clockdev/Applications/Mondo Review.app`, replacing the previous review copy only after the new bundle has passed its required build, signature, entitlement, and source-version checks.
+- Launch that explicit Applications-path bundle and confirm it is the only running `Mondo` process and the only World Clock, Meridian, or Mondo bundle returned by Spotlight outside the Trash.
 - Keep ordinary Derived Data and `.build` products internal. Do not ask Lance to launch an app from a random Derived Data path or leave milestone-named Derived Data products indexed as public-looking apps.
 - State whether the installed review app is signed or unsigned and which live services are expected to work. Signing certificates, team identifiers, provisioning profiles, and account state remain private to Hooli and must not be copied or committed.
 
@@ -169,11 +169,11 @@ Never log out, restart, or shut down the `lanceclone` session as part of World C
 
 ## Current implementation handoff
 
-Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current work, acceptance gates, and next-task prompt. M1 through M10.7 are accepted and complete. **M10.6 — Shared World web viewer and link distribution** is deployed and accepted at the temporary production origin; see [`m10-6-web-execution-contract.md`](m10-6-web-execution-contract.md) and [`m10-6-review.md`](m10-6-review.md). M11's bounded onboarding and direct-link recipient slice is implemented, verified, and native-reviewed; final interactive-web feedback, direct-link deployment, and one production-link recipient pass remain open. See [`m11-onboarding-review.md`](m11-onboarding-review.md). Preserve the accepted foreground, canonical state, exact internal snapshot bytes, privacy boundaries, and catalogue hashes. Never place Supabase, Vercel, or WeatherKit secrets in browser code, shared payloads, fixtures, logs, Git, or the personal-Mac checkout. Verify the checklist, live provider state, and Git history at the start of every task rather than inferring that this handoff remains current.
+Read [`../CHECKLIST.md`](../CHECKLIST.md) for the authoritative current work, acceptance gates, and next-task prompt. M1 through M10.7 are accepted and complete. **M10.6 — Shared World web viewer and link distribution** is deployed and accepted at the temporary production origin; see [`m10-6-web-execution-contract.md`](m10-6-web-execution-contract.md) and [`m10-6-review.md`](m10-6-review.md). M11's bounded Home and recipient-personalization slice is native-accepted. The accepted **Mondo Clock** identity contract is the current bounded M11 implementation slice; domain attachment, production deployment, migration acceptance, and later release work remain separately gated. See [`m11-mondo-identity-migration.md`](m11-mondo-identity-migration.md) and [`m11-onboarding-review.md`](m11-onboarding-review.md). Preserve the accepted foreground, canonical state, exact internal snapshot bytes, privacy boundaries, and catalogue hashes. Never place Supabase, Vercel, or WeatherKit secrets in browser code, shared payloads, fixtures, logs, Git, or the personal-Mac checkout. Verify the checklist, live provider state, and Git history at the start of every task rather than inferring that this handoff remains current.
 
 ## M10.6 hosted sharing service
 
-- Temporary origin: `https://world-clock-shared-viewer.vercel.app`.
+- Current temporary origin: `https://world-clock-shared-viewer.vercel.app`. The accepted public origin is `https://mondoclock.com`; do not attach it, change production configuration, or deploy until Lance separately authorizes the reviewed identity migration.
 - Vercel project: `world-clock-shared-viewer` in Lance's personal Vercel scope.
 - Supabase project: `world-clock-shared-viewer`, reference `tlxbfixvnenudnchmjjy`, region `us-west-1`, free Nano compute.
 - The database contains only `shared_world_snapshots` and `shared_world_rate_buckets`. Row-level security is enabled and browser clients receive no table grants.

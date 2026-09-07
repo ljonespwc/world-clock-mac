@@ -169,7 +169,7 @@ struct MeridianViewSelector: View {
         .stroke(MeridianNavigationStyle.hairline, lineWidth: 1)
     }
     .accessibilityElement(children: .contain)
-    .accessibilityLabel("Meridian view")
+    .accessibilityLabel("Mondo view")
   }
 
   private func option(

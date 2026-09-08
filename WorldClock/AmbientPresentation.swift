@@ -228,10 +228,11 @@ enum AmbientSolarCopy {
           abs(SolarAlmanac.civilDayFraction(at: $0.date, in: timeZone) - snapshot.markerPosition)
             < abs(SolarAlmanac.civilDayFraction(at: $1.date, in: timeZone) - snapshot.markerPosition)
           }) {
-          let name = nearest.kind == .sunrise ? "Sunrise" : "Sunset"
-          return "Civil twilight · \(name) \(time(nearest.date, in: timeZone, clockFormat: clockFormat))"
+          let transition = nearest.kind == .sunrise ? "Dawn" : "Dusk"
+          let event = nearest.kind == .sunrise ? "Sunrise" : "Sunset"
+          return "\(transition) · \(event) \(time(nearest.date, in: timeZone, clockFormat: clockFormat))"
         }
-        return "Civil twilight"
+        return "Twilight"
       case .night:
         return "Night · Sunrise \(time(snapshot.day.sunrise, in: timeZone, clockFormat: clockFormat))"
       }

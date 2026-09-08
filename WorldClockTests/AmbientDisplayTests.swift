@@ -71,6 +71,46 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertFalse(nightTwentyFourHour.contains("PM"))
   }
 
+  func testSolarStatusUsesHumanTwilightNames() throws {
+    let timeZone = try XCTUnwrap(vancouver.timeZone)
+    let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-09-01T17:18:00Z"))
+    let day = SolarAlmanac.day(
+      containing: date,
+      coordinates: vancouver.coordinates,
+      timeZone: timeZone
+    )
+    let sunrise = try XCTUnwrap(day.sunrise)
+    let sunset = try XCTUnwrap(day.sunset)
+    let dawnDate = sunrise.addingTimeInterval(-30 * 60)
+    let duskDate = sunset.addingTimeInterval(30 * 60)
+
+    let dawn = AmbientSolarCopy.visibleDescription(
+      phase: .twilight,
+      snapshot: SolarAlmanac.snapshot(
+        at: dawnDate,
+        coordinates: vancouver.coordinates,
+        timeZone: timeZone
+      ),
+      timeZone: timeZone,
+      clockFormat: .twelveHour
+    )
+    let dusk = AmbientSolarCopy.visibleDescription(
+      phase: .twilight,
+      snapshot: SolarAlmanac.snapshot(
+        at: duskDate,
+        coordinates: vancouver.coordinates,
+        timeZone: timeZone
+      ),
+      timeZone: timeZone,
+      clockFormat: .twelveHour
+    )
+
+    XCTAssertTrue(dawn.hasPrefix("Dawn · Sunrise "))
+    XCTAssertTrue(dusk.hasPrefix("Dusk · Sunset "))
+    XCTAssertFalse(dawn.contains("Civil twilight"))
+    XCTAssertFalse(dusk.contains("Civil twilight"))
+  }
+
   @MainActor
   func testPresentationDerivesFromCanonicalHomeAndSelectedInstant() throws {
     let selected = try XCTUnwrap(

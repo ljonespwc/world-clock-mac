@@ -34,6 +34,8 @@ test("privacy choices retain readable space after the list", async ({ page }) =>
 
 test("support explains the current shared-link import journey", async ({ page }) => {
   await page.goto("/support/");
+  await expect(page.getByRole("link", { name: "lancecj@gmail.com" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Email support" })).toHaveCount(0);
   await expect(page.getByText("install it from the Mac App Store")).toBeVisible();
   await expect(page.getByText("independent copy.")).toBeVisible();
   await expect(page.getByText("choose Open in Mondo")).toHaveCount(0);

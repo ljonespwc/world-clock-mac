@@ -18,6 +18,8 @@ test("privacy page states the real storage and tracking boundary", async () => {
 test("support page exposes working contact and compatibility information", async () => {
   const html = await read("../public/support/index.html");
   assert.match(html, /mailto:lancecj@gmail\.com/);
+  assert.match(html, />lancecj@gmail\.com<\/a>/);
+  assert.doesNotMatch(html, /Email support/);
   assert.match(html, /macOS 15 or later/);
   assert.match(html, /install it from the Mac App Store/);
   assert.match(html, /File →\s+Open Shared World…/);

@@ -154,10 +154,19 @@ final class AmbientDisplayTests: XCTestCase {
     let current = WeatherPresentation(state: .current, reading: reading, fetchedAt: reading.date)
     let forecast = WeatherPresentation(state: .forecast, reading: reading, fetchedAt: reading.date)
     let stale = WeatherPresentation(state: .staleCurrent, reading: reading, fetchedAt: reading.date)
+    let staleForecast = WeatherPresentation(
+      state: .staleForecast,
+      reading: reading,
+      fetchedAt: reading.date
+    )
 
     XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: current, units: .metric).contains("Rain"))
     XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: forecast, units: .metric).hasPrefix("Forecast"))
-    XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: stale, units: .metric).hasPrefix("Last weather"))
+    XCTAssertEqual(AmbientWeatherCopy.visibleDescription(for: stale, units: .metric), "17°C · Rain")
+    XCTAssertEqual(
+      AmbientWeatherCopy.visibleDescription(for: staleForecast, units: .metric),
+      "Forecast · 17°C · Rain"
+    )
     XCTAssertEqual(AmbientWeatherCopy.visibleDescription(for: .loading, units: .metric), "Weather loading")
     XCTAssertTrue(AmbientWeatherCopy.visibleDescription(for: .unavailable, units: .metric).contains("time and daylight remain live"))
     XCTAssertEqual(
@@ -170,7 +179,11 @@ final class AmbientDisplayTests: XCTestCase {
     )
     XCTAssertEqual(
       AmbientWeatherCopy.remoteDescription(for: stale, units: .metric),
-      "Last weather · 17°C · Rain"
+      "17°C · Rain"
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.remoteDescription(for: staleForecast, units: .metric),
+      "Forecast · 17°C · Rain"
     )
     XCTAssertEqual(
       AmbientWeatherCopy.remoteDescription(for: .loading, units: .metric),
@@ -192,6 +205,22 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertEqual(
       AmbientWeatherCopy.components(
         for: forecast,
+        units: .metric,
+        includesUnavailableContext: false
+      ),
+      AmbientWeatherCopy.Components(temperature: "17°C", detail: "Forecast · Rain")
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.components(
+        for: stale,
+        units: .metric,
+        includesUnavailableContext: false
+      ),
+      AmbientWeatherCopy.Components(temperature: "17°C", detail: "Rain")
+    )
+    XCTAssertEqual(
+      AmbientWeatherCopy.components(
+        for: staleForecast,
         units: .metric,
         includesUnavailableContext: false
       ),

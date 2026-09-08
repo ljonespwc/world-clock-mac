@@ -131,24 +131,9 @@ li + li {
   margin-top: 8px;
 }
 
-.info-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.info-button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 17px;
-  border: 1px solid #94c5c8;
-  border-radius: 10px;
-  background: #e4f0ef;
-  color: #185f68;
-  font-weight: 650;
-  text-decoration: none;
+.info-contact {
+  margin-top: 18px;
+  font-size: 17px;
 }
 
 .info-footer {

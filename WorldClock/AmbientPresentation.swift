@@ -156,14 +156,10 @@ enum AmbientWeatherCopy {
     )
     let condition = WeatherCopy.condition(for: reading)
     let detail = switch presentation.state {
-    case .current:
+    case .current, .staleCurrent:
       condition
-    case .forecast:
+    case .forecast, .staleForecast:
       "Forecast · \(condition)"
-    case .staleCurrent:
-      "Last weather · \(condition)"
-    case .staleForecast:
-      "Stale forecast · \(condition)"
     case .loading, .unavailable:
       includesUnavailableContext
         ? "Weather unavailable · time and daylight remain live"
@@ -184,14 +180,10 @@ enum AmbientWeatherCopy {
     guard let temperature = parts.temperature else { return parts.detail }
     let condition = presentation.reading.map(WeatherCopy.condition(for:)) ?? parts.detail
     switch presentation.state {
-    case .current:
+    case .current, .staleCurrent:
       return "\(temperature) · \(parts.detail)"
-    case .forecast:
+    case .forecast, .staleForecast:
       return "Forecast · \(temperature) · \(condition)"
-    case .staleCurrent:
-      return "Last weather · \(temperature) · \(condition)"
-    case .staleForecast:
-      return "Stale forecast · \(temperature) · \(condition)"
     case .loading, .unavailable:
       return parts.detail
     }
@@ -209,14 +201,10 @@ enum AmbientWeatherCopy {
     guard let temperature = parts.temperature else { return parts.detail }
     let condition = presentation.reading.map(WeatherCopy.condition(for:)) ?? parts.detail
     switch presentation.state {
-    case .current:
+    case .current, .staleCurrent:
       return "\(temperature) · \(parts.detail)"
-    case .forecast:
+    case .forecast, .staleForecast:
       return "Forecast · \(temperature) · \(condition)"
-    case .staleCurrent:
-      return "Last weather · \(temperature) · \(condition)"
-    case .staleForecast:
-      return "Stale forecast · \(temperature) · \(condition)"
     case .loading, .unavailable:
       return parts.detail
     }

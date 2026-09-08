@@ -39,6 +39,7 @@ export function localLiveServer(
         cost += amount;
         return true;
       },
+      reserveProvider: async () => true,
     },
   });
   return createServer(

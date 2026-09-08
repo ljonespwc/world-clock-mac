@@ -36,7 +36,3 @@ export function acquisitionURL() {
     return null;
   }
 }
-
-export function nativeShareURL(code: string) {
-  return `mondoclock://share/${code}`;
-}

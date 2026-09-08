@@ -68,7 +68,6 @@ This audit does not complete M11. Still open:
 
 - configure the private Apple team/profile and prove the signed sandboxed app's WeatherKit, place search, Shared World link, and local persistence behavior;
 - add and review the minimal privacy, support, and legal release surfaces and App Store privacy answers;
-- repeat the installed-app recipient path from a fresh final-domain production link;
 - inspect the 30 Living Clock scenes on final target displays;
 - prepare App Store metadata/screenshots and live acquisition destinations;
 - clean-install and upgrade testing, archive validation, external beta, and submission readiness.

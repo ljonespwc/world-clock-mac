@@ -21,12 +21,7 @@ import {
 import { altitude, fraction, moonPhase, solarDay, transition } from "./solar";
 import { Globe } from "./globe";
 import { exampleWorld } from "./example-world";
-import {
-  brandName,
-  acquisitionURL,
-  nativeShareURL,
-  weatherEndpoint,
-} from "./config";
+import { brandName, acquisitionURL, weatherEndpoint } from "./config";
 import { WeatherClient, liveWeatherCopy } from "./live-weather";
 import {
   coordinatesLabel,
@@ -303,12 +298,6 @@ async function start() {
   app.replaceChildren();
   const header = el("header", "site-header");
   header.append(brandLockup());
-  if (code) {
-    const headerAction = el("a", "open-in-mac", `Open in ${brandName}`);
-    headerAction.href = nativeShareURL(code);
-    headerAction.title = `Open this shared World in ${brandName} for Mac`;
-    header.append(headerAction);
-  }
   app.append(header);
   const titlebar = el("section", "titlebar");
   titlebar.setAttribute("aria-label", "Shared World identity");

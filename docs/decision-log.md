@@ -490,3 +490,26 @@ Durable decisions for the product and its development environment. The product b
 - The ordinary Mondo website demo and every Shared World initially open in Places. A sender's saved native `lastUsedView` does not choose the recipient's initial website presentation.
 - Globe remains a first-class view one explicit selection away, and switching views remains fully interactive after the initial render.
 - A regression fixture whose saved view is Globe proves the Places-first rule across Chrome, Firefox, and WebKit. The complete web browser suite passes 147 checks.
+
+## 2026-09-07 — Accept the final-domain direct-link recipient slice
+
+- A fresh fictional five-place production snapshot proved the final `mondoclock.com` page and exact immutable retrieval. Although the source World deliberately saved Globe as its last native view, the recipient page opened in Places and retained Globe one explicit selection away.
+- The installed Hooli review app accepted the final `mondoclock://share/<opaque-code>` handoff both while already running and from a cold launch. The preview exposed every entry before import.
+- One listed-recipient pass made Vancouver first and Home. A duplicate unlisted-recipient pass found and added Victoria, made it first and Home, and created the collision-safe name `M11 Recipient Verification (2)`. Both independent copies use fresh identifiers and Relative to Home.
+- Persistence comparison against a private pre-test backup proved that the two original Worlds and all their entries were unchanged. The additive verification Worlds remain available, and `Toyo Team` was restored as active.
+- Focused warnings-as-errors verification of sharing, persistence, and place search passed 42 tests with no failures. The public weather refresh encountered the service's deliberate rate limit; the acceptance claim is limited to snapshot retrieval, web presentation, native handoff, and recipient personalization, with rate-limit behavior covered deterministically.
+- This closes the bounded M11 onboarding and direct-link recipient slice. It does not configure private distribution signing, create App Store metadata, validate an archive, start an external beta, submit the app, or complete M11.
+
+## 2026-09-07 — Use a 60-minute distributed cache for web weather
+
+- The read-only Shared World viewer may reuse normalized place weather for 60 minutes. Provider timestamps and expiration remain authoritative, so an expired current observation is labelled Stale rather than presented as continuously fresh.
+- Production caching belongs in the existing Supabase project, keyed by an HMAC of the fixed weather-query key. No World name, person label, share code, or client IP enters the weather cache. A bounded atomic lease coordinates cache misses across Vercel instances.
+- Separate visitor abuse from provider cost. Production source permits 30 weather batches per client per minute and 5,000 globally per minute. A separate 5,000-coordinate global daily ceiling is charged only when a cache miss wins its lease and is about to call WeatherKit; cache hits cost no provider units.
+- This decision authorizes local source, migration, documentation, and verification. It does not apply the Supabase migration, change production data, deploy Vercel, alter private WeatherKit material, commit, push, or complete M11.
+
+## 2026-09-07 — Deploy the Shared World weather capacity correction
+
+- After two newly created production links returned `429 limited` and showed Weather unavailable for every place, live inspection confirmed that the legacy pre-cache daily bucket had exhausted itself. The Worlds and links were valid.
+- The bounded Supabase weather-cache migration and the Vercel correction are now deployed at `mondoclock.com`. Both affected Worlds immediately returned complete WeatherKit data for every place, and repeated requests remained successful through the shared cache.
+- The interactive Places/Globe widget no longer adds a top-right **Open in Mondo** action. The page retains its three deliberate **Get Mondo for Mac** acquisition actions and its explanatory handoff copy without adding a fourth competing CTA.
+- Sixty-seven unit/server tests, the production build, the complete 147-check Chrome/Firefox/WebKit matrix, and a focused 24-check shared-link matrix passed. The deployed cache table contained the expected ten deduplicated coordinate rows after the two-World proof. An instrumented live cold-concurrency proof remains open; this deployment does not complete M11, commit, or push source.

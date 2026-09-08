@@ -24,6 +24,7 @@ for (const [i, scenario] of [
       authorize: async (_, cs) =>
         cs.every((c) => allowed.has(coordinateKey(c))),
       allow: async () => true,
+      reserveProvider: async () => true,
     },
     now: () => REVIEW_NOW,
     provider: async () => {

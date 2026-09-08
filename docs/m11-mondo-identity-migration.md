@@ -15,7 +15,7 @@ The complete product name is **Mondo Clock**. It is always written as two title-
 | Applications folder, Dock, application menu | **Mondo** |
 | About window and menu command | **About Mondo** |
 | Landing-page acquisition CTA | **Get Mondo for Mac** |
-| Shared-World app handoff | **Open in Mondo** |
+| Shared-World app handoff | Paste the shared HTTPS link into **Mondo** |
 | First-run greeting | **Welcome to Mondo** |
 | Quit action | **Quit Mondo** |
 | Standard-window action | **Open Mondo** |
@@ -65,7 +65,7 @@ The custom-domain cutover follows this sequence:
 3. Stop for Lance's native and browser review.
 4. After explicit authorization, attach `mondoclock.com` to the existing Vercel project and verify DNS/TLS. Completed September 7, 2026, without changing unrelated GoDaddy records.
 5. Commit and push the reviewed identity source, deploy that exact revision with the existing production environment, and verify the custom-domain viewer and service paths. Completed September 7, 2026.
-6. Create a fresh World link and test app creation, browser presentation, **Open in Mondo**, paste-to-import, Slack, Messages, metadata, live weather, and immutable retrieval against the final domain.
+6. Create a fresh World link and test app creation, browser presentation, paste-to-import, Slack, Messages, metadata, live weather, and immutable retrieval against the final domain.
 
 No redirect or backward-compatibility layer is required for pre-release customer links. The temporary Vercel alias may continue to resolve as infrastructure, but it must not appear in newly generated customer-facing links, metadata, or product copy after the final-domain deployment.
 
@@ -88,7 +88,7 @@ The migration is not accepted merely because tests pass or deployment succeeds. 
 
 - One native `ProductIdentity` owner supplies **Mondo**, **Mondo Clock**, the accepted App Store subtitle, `https://mondoclock.com`, and `mondoclock`. The app product, executable, Finder/Dock display metadata, windows, menu commands, onboarding, Settings/About, sharing, errors, tooltips, and accessibility text use that identity.
 - The built product is `Mondo.app`, while the Xcode target and Swift module remain `WorldClock`, the bundle identifier remains `com.lancejones.WorldClock`, the WeatherKit entitlement is unchanged, and the private snapshot format remains `com.lancejones.meridian.world`.
-- Web and service presentation defaults now use **Mondo**. The landing title is **Mondo — A world clock for Mac**, acquisition uses **Get Mondo for Mac**, shared handoff uses **Open in Mondo**, current branded assets use `mondo-` filenames, and configuration examples use the final origin and neutral environment-variable names.
+- Web and service presentation defaults now use **Mondo**. The landing title is **Mondo — A world clock for Mac**, acquisition uses **Get Mondo for Mac**, recipients paste the shared HTTPS link into Mondo, current branded assets use `mondo-` filenames, and configuration examples use the final origin and neutral environment-variable names.
 - Web formatting and formatting checks passed. All **63** web unit/integration tests passed, the production TypeScript/Vite build passed, and all **144** browser checks passed serially across Chrome, Firefox, and WebKit. An earlier two-worker run exposed one intermittent Firefox contrast-media timing assertion; its unchanged case then passed three serial repetitions before the complete clean run.
 - On Hooli as `clockdev`, **53** focused identity/onboarding/share/settings/menu tests and all **186** native tests passed with Swift warnings treated as errors. The clean unsigned universal Release build passed for **x86_64 arm64** with no unexpected warnings; the sole Release diagnostic was the expected App Intents metadata-extraction skip.
 - The exact verified Release executable, SHA-256 `ec883c5fda48a7f9934d342d813e5cf13145dbbecfcce0e572794a81b6c12f22`, is installed and running from `/Users/clockdev/Applications/Mondo Review.app`. The replaced `/Users/clockdev/Applications/Meridian.app` is recoverable from Trash. This review build is unsigned, so signed WeatherKit behavior is not claimed.

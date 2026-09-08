@@ -9,7 +9,7 @@ const POLICY: Record<
 > = {
   create: { windowMs: 60_000, clientLimit: 10, globalLimit: 100 },
   read: { windowMs: 60_000, clientLimit: 600, globalLimit: 5_000 },
-  weather: { windowMs: 86_400_000, clientLimit: 128, globalLimit: 1_000 },
+  weather: { windowMs: 60_000, clientLimit: 30, globalLimit: 5_000 },
 };
 
 export class SupabaseRateControls implements ShareControls {
@@ -18,6 +18,7 @@ export class SupabaseRateControls implements ShareControls {
     private readonly serviceKey: string,
     private readonly secret: string,
     private readonly now: () => number = Date.now,
+    private readonly fetcher: typeof fetch = fetch,
   ) {}
 
   private hash(value: string) {
@@ -34,7 +35,7 @@ export class SupabaseRateControls implements ShareControls {
 
   private async reserve(key: string, cost: number, limit: number, until: Date) {
     try {
-      const response = await fetch(
+      const response = await this.fetcher(
         this.baseURL + "/rest/v1/rpc/reserve_shared_world_request",
         {
           method: "POST",
@@ -81,5 +82,18 @@ export class SupabaseRateControls implements ShareControls {
     )
       return false;
     return this.reserve(`${prefix}:global`, cost, policy.globalLimit, until);
+  }
+
+  async reserveWeatherProvider(cost: number): Promise<boolean> {
+    if (!Number.isInteger(cost) || cost < 1 || cost > 64) return false;
+    const now = this.now();
+    const windowMs = 86_400_000;
+    const window = Math.floor(now / windowMs);
+    return this.reserve(
+      `weather-provider:${window}:global`,
+      cost,
+      5_000,
+      new Date((window + 1) * windowMs),
+    );
   }
 }

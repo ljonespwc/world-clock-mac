@@ -4,7 +4,7 @@ import { fixtureBytes, fixture, REVIEW_NOW } from "../src/review";
 const code = (n: number) => String(n).padStart(32, "0");
 const origin = "http://127.0.0.1:4191";
 const url = (n = 3, port = 4191) => `http://127.0.0.1:${port}/s/${code(n)}`;
-test("short link renders Places and Globe from one snapshot, direct Mac handoff and one authorized weather call", async ({
+test("short link renders Places and Globe from one snapshot with one authorized weather call", async ({
   page,
 }) => {
   await page.clock.setFixedTime(REVIEW_NOW);
@@ -42,9 +42,7 @@ test("short link renders Places and Globe from one snapshot, direct Mac handoff 
     .getByRole("button", { name: "Return to Now", exact: true })
     .click();
   await expect(page.locator("#app")).toHaveAttribute("data-mode", "live");
-  await expect(
-    page.getByRole("link", { name: "Open in Mondo", exact: true }),
-  ).toHaveAttribute("href", `mondoclock://share/${code(3)}`);
+  await expect(page.locator(".open-in-mac")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
     0,
   );
@@ -115,9 +113,7 @@ test("64 entries and exact 256 KiB upload survive short-link browser flow at 390
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await expect(
-    page.getByRole("link", { name: "Open in Mondo", exact: true }),
-  ).toHaveAttribute("href", `mondoclock://share/${created.code}`);
+  await expect(page.locator(".open-in-mac")).toHaveCount(0);
   await page.screenshot({
     path: `evidence/transport-${test.info().project.name}-dense-phone.png`,
   });
@@ -207,9 +203,7 @@ test("weather failure preserves complete viewer and selected instant", async ({
     .getByRole("button", { name: "Return to Now", exact: true })
     .click();
   await expect(page.locator("#app")).toHaveAttribute("data-mode", "live");
-  await expect(
-    page.getByRole("link", { name: "Open in Mondo", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".open-in-mac")).toHaveCount(0);
   await page.screenshot({
     path: `evidence/transport-${test.info().project.name}-no-weather.png`,
   });

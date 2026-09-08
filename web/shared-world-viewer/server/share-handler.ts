@@ -24,6 +24,7 @@ export type ShareControls = {
     operation: "read" | "create" | "weather",
     cost: number,
   ): Promise<boolean>;
+  reserveWeatherProvider(cost: number): Promise<boolean>;
 };
 export const privateHeaders = {
   "Cache-Control": "private, no-store",
@@ -71,6 +72,8 @@ export function createShareHandler(options: {
         controls: {
           authorize: async (request) => authorized.has(request),
           allow: async () => true,
+          reserveProvider: async (_, cost) =>
+            options.controls!.reserveWeatherProvider(cost),
         },
       })
     : null;
@@ -129,13 +132,7 @@ export function createShareHandler(options: {
       return failure("malformed", 400);
     if (!options.controls) return failure("unavailable", 503);
     try {
-      if (
-        !(await options.controls.allow(
-          request,
-          operation === "weather" ? "read" : operation,
-          1,
-        ))
-      )
+      if (!(await options.controls.allow(request, operation, 1)))
         return failure("limited", 429);
       if (create) {
         if (
@@ -169,11 +166,6 @@ export function createShareHandler(options: {
         const coordinates = snapshot.document.world.entries.map(
           (e) => e.coordinates,
         );
-        const unique = new Set(
-          coordinates.map((c) => `${c.latitude},${c.longitude}`),
-        ).size;
-        if (!(await options.controls.allow(request, "weather", unique)))
-          return failure("limited", 429);
         const internal = new Request(origin + "/api/weather", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

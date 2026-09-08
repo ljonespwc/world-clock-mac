@@ -2,7 +2,7 @@
 export const REQUEST_LIMIT = 8192;
 export const RESPONSE_LIMIT = 768 * 1024;
 export const UPSTREAM_LIMIT = 256 * 1024;
-export const CACHE_MS = 25 * 60 * 1000;
+export const CACHE_MS = 60 * 60 * 1000;
 export type Coordinates = { latitude: number; longitude: number };
 export type Metadata = {
   attributionURL: string;

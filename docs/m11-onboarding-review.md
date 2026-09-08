@@ -1,6 +1,6 @@
 # M11 Home and import-personalization review
 
-Status: implemented, verified, and accepted on its native surfaces after Lance's hands-on first-launch, shared-recipient, optional naming, restoration, and Settings quit review. The subsequent Mondo identity migration supersedes the provisional customer-facing name, URL scheme, and final domain described in this historical verification record; see `m11-mondo-identity-migration.md`. The remaining M11 release work remains separately gated.
+Status: implemented, verified, and accepted across native onboarding and the final-domain production-link recipient path. Lance's hands-on first-launch, shared-recipient, optional naming, restoration, and Settings quit review is now joined by final Mondo identity, warm- and cold-app handoff, listed- and unlisted-recipient personalization, and persistence evidence. The remaining M11 release work remains separately gated.
 
 ## Scope
 
@@ -63,7 +63,7 @@ An isolated review bundle identifier was used so the installed review app and it
 - Ordinary clean launch now shows **How would you like to begin?** with equally prominent **Open Shared World** and **Choose My City** paths, no timezone-derived city suggestion, and no location prompt; choosing a city creates one-place `My World`.
 - **Not Now** opened the one-place World; **Add People and Places** opened Find Place.
 - Standard Find Place showed **Add a Person or Place**, resolved Montréal, offered the optional **Name in this World** field, and saved Noah with Montréal retained as the city through one final **Add to World** action.
-- The earlier clean file-launch proof preserved the import preview and recipient-personalization behavior. The final acceptance pass will repeat that journey from a real shared HTTPS link after the direct-link web/native update is deployed.
+- The earlier clean import proof preserved the preview and recipient-personalization behavior. The final acceptance pass below repeated the journey from a real final-domain shared HTTPS link after the direct-link web/native update was deployed.
 - Choosing Mum/London imported an independent World with London first, Home, focused on the Globe, and relative offsets.
 - Pressing Done opened the newly active imported World instead of leaving the user at the desktop.
 - The World selector showed both the protected `My World` and the active imported World.
@@ -81,4 +81,14 @@ The same current source was rebuilt in the logged-in Hooli desktop context with 
 
 Lance completed the reversible Hooli review using both ordinary first launch and a real shared World. The review covered explicit city selection, adding people by choosing a city and optionally naming them, opening and importing the shared link as a recipient, selecting the recipient's Home, preserving an independent private `My World`, collision-safe duplicate behavior, restoring the original local state, and quitting the menu-bar-first app from Settings. The final signed universal build retained live WeatherKit and the accepted Living Clock catalogue.
 
-The native portion is accepted. The cross-surface slice closes after Lance's remaining feedback on the Shared World interactive presentation is incorporated, the direct-link revision is deployed, and one production-link recipient pass succeeds. Final product naming and domain, App Store packaging, distribution signing, privacy/legal surfaces, store presentation, the release code audit, clean-install beta, archive validation, and submission remain open M11 work.
+The native and direct-link cross-surface slice is accepted and closed. Final product naming and domain are complete; App Store packaging, distribution signing, privacy/legal surfaces, store presentation, clean-install beta, archive validation, and submission remain open M11 work.
+
+### Final-domain production recipient pass
+
+The final acceptance pass used a fresh fictional five-place snapshot at `https://mondoclock.com` whose saved native view was deliberately Globe. The public page opened in Places, retained the explicit Globe option, identified itself as a World shared with the recipient, and resolved the exact snapshot. The pass exercised the registered deep-link handoff; the later final widget cleanup removed its redundant app-open button while preserving HTTPS-link paste into Mondo.
+
+On Hooli, the installed `/Users/clockdev/Applications/Mondo Review.app` accepted the final `mondoclock://share/<opaque-code>` handoff both while running and from a cold launch. The native preview showed all five entries before mutation. A listed Vancouver recipient produced an independent five-place copy with Vancouver first and Home. Repeating the same link through **I'm Not Listed** and Find Place produced `M11 Recipient Verification (2)`, added Victoria first and Home, and preserved collision-safe naming. Both copies use Relative to Home and fresh World and entry identifiers.
+
+The two Worlds that existed before the test remained byte-for-byte unchanged. A private pre-test persistence backup remains at `/Users/clockdev/Library/Application Support/Mondo QA Backups/pre-production-recipient-20260907-2149.plist`. The two additive verification Worlds remain available for inspection; nothing was deleted, and `Toyo Team` was restored as the active World. A fresh warnings-as-errors Hooli run of `WorldsSharingTests`, `WorldPersistenceTests`, and `PlaceSearchTests` passed **42 tests, 0 failed**.
+
+The snapshot-authorized weather endpoint returned its intentional public rate-limit response during the final refresh attempt. Snapshot retrieval, web presentation, native handoff, import, and personalization were unaffected; rate-limit mapping is covered by the focused sharing tests. This pass does not claim fresh live weather beyond the prior final-domain service smoke proof.

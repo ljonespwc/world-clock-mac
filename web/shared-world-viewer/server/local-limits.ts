@@ -1,11 +1,12 @@
 import type { ShareControls } from "./share-handler";
-/** Conservative single-process ceilings; all attempts consume budget, cache hits included. */
+/** Conservative single-process transport limits for local review. */
 export function localLimits(now = Date.now): ShareControls {
   let minute = -1,
     day = -1,
     reads = 0,
     creates = 0,
-    weather = 0;
+    weatherRequests = 0,
+    providerCalls = 0;
   return {
     allow: async (_, operation, cost) => {
       const currentMinute = Math.floor(now() / 60000),
@@ -14,16 +15,21 @@ export function localLimits(now = Date.now): ShareControls {
         minute = currentMinute;
         reads = 0;
         creates = 0;
+        weatherRequests = 0;
       }
       if (day !== currentDay) {
         day = currentDay;
-        weather = 0;
+        providerCalls = 0;
       }
       if (!Number.isInteger(cost) || cost < 1 || cost > 64) return false;
       if (operation === "create") return ++creates <= 10;
       if (operation === "read") return ++reads <= 600;
-      if (weather + cost > 1000) return false;
-      weather += cost;
+      return ++weatherRequests <= 30;
+    },
+    reserveWeatherProvider: async (cost) => {
+      if (!Number.isInteger(cost) || cost < 1 || cost > 64) return false;
+      if (providerCalls + cost > 5_000) return false;
+      providerCalls += cost;
       return true;
     },
   };

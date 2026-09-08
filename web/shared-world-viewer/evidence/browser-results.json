@@ -3,8 +3,7 @@
     "argv": [
       "/opt/homebrew/Cellar/node/23.10.0/bin/node",
       "/Users/lancejones/projects/world-clock-mac/web/shared-world-viewer/node_modules/.bin/playwright",
-      "test",
-      "--workers=1"
+      "test"
     ],
     "configFile": "/Users/lancejones/projects/world-clock-mac/web/shared-world-viewer/playwright.config.ts",
     "rootDir": "/Users/lancejones/projects/world-clock-mac/web/shared-world-viewer/tests",
@@ -18,7 +17,7 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 1
+      "actualWorkers": 2
     },
     "preserveOutput": "always",
     "projects": [
@@ -27,7 +26,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 2
         },
         "id": "chrome",
         "name": "chrome",
@@ -43,7 +42,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 2
         },
         "id": "firefox-engine",
         "name": "firefox-engine",
@@ -59,7 +58,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 2
         },
         "id": "webkit-engine",
         "name": "webkit-engine",
@@ -93,7 +92,7 @@
     "updateSnapshots": "missing",
     "updateSourceMethod": "patch",
     "version": "1.62.1",
-    "workers": 1,
+    "workers": 2,
     "webServer": null
   },
   "suites": [
@@ -119,12 +118,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1613,
+                  "duration": 1645,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:22.478Z",
+                  "startTime": "2026-09-08T06:07:13.147Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -153,12 +152,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4022,
+                  "duration": 4076,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:25.152Z",
+                  "startTime": "2026-09-08T06:07:16.432Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -187,12 +186,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2265,
+                  "duration": 2472,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:29.184Z",
+                  "startTime": "2026-09-08T06:07:20.524Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -221,12 +220,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1214,
+                  "duration": 1134,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:31.458Z",
+                  "startTime": "2026-09-08T06:07:23.028Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -255,12 +254,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 500,
+                  "duration": 569,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:32.684Z",
+                  "startTime": "2026-09-08T06:07:24.210Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -286,15 +285,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2092,
+                  "duration": 2853,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:34.383Z",
+                  "startTime": "2026-09-08T06:07:55.311Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -320,15 +319,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 4206,
+                  "duration": 4295,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:37.964Z",
+                  "startTime": "2026-09-08T06:08:00.844Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -354,15 +353,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2493,
+                  "duration": 2315,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:42.180Z",
+                  "startTime": "2026-09-08T06:08:05.151Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -388,15 +387,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1314,
+                  "duration": 1301,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:44.688Z",
+                  "startTime": "2026-09-08T06:08:07.474Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -422,15 +421,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 576,
+                  "duration": 999,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:46.017Z",
+                  "startTime": "2026-09-08T06:08:08.801Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -456,15 +455,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2850,
+                  "duration": 1780,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:59.442Z",
+                  "startTime": "2026-09-08T06:08:42.393Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -490,15 +489,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4140,
+                  "duration": 4098,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:03.319Z",
+                  "startTime": "2026-09-08T06:08:45.276Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -524,15 +523,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1972,
+                  "duration": 2116,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:07.473Z",
+                  "startTime": "2026-09-08T06:08:49.386Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -558,15 +557,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1078,
+                  "duration": 1037,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:09.468Z",
+                  "startTime": "2026-09-08T06:08:51.511Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -592,15 +591,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 572,
+                  "duration": 488,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:10.559Z",
+                  "startTime": "2026-09-08T06:08:52.560Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -634,15 +633,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2945,
+                  "duration": 4233,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:33.209Z",
+                  "startTime": "2026-09-08T06:07:13.132Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -668,15 +667,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2875,
+                  "duration": 3882,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:36.160Z",
+                  "startTime": "2026-09-08T06:07:19.089Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -702,15 +701,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 4587,
+                  "duration": 4822,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:39.046Z",
+                  "startTime": "2026-09-08T06:07:23.109Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -736,15 +735,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2989,
+                  "duration": 4435,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:46.625Z",
+                  "startTime": "2026-09-08T06:08:01.834Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -770,15 +769,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2454,
+                  "duration": 2896,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:49.622Z",
+                  "startTime": "2026-09-08T06:08:07.176Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -804,15 +803,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4811,
+                  "duration": 4719,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:52.094Z",
+                  "startTime": "2026-09-08T06:08:10.088Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -838,15 +837,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 3283,
+                  "duration": 3579,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:11.149Z",
+                  "startTime": "2026-09-08T06:08:49.467Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -872,15 +871,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2785,
+                  "duration": 2667,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:14.453Z",
+                  "startTime": "2026-09-08T06:08:53.682Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -906,15 +905,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 4851,
+                  "duration": 4970,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:17.258Z",
+                  "startTime": "2026-09-08T06:08:56.365Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -951,12 +950,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3384,
+                  "duration": 3002,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:43.649Z",
+                  "startTime": "2026-09-08T06:07:24.800Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -985,12 +984,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 668,
+                  "duration": 603,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:47.048Z",
+                  "startTime": "2026-09-08T06:07:27.812Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1016,15 +1015,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 3664,
+                  "duration": 2555,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:56.933Z",
+                  "startTime": "2026-09-08T06:08:09.834Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1050,15 +1049,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1342,
+                  "duration": 466,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:00.606Z",
+                  "startTime": "2026-09-08T06:08:12.398Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1084,15 +1083,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3286,
+                  "duration": 3231,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:22.148Z",
+                  "startTime": "2026-09-08T06:08:53.064Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1118,15 +1117,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 439,
+                  "duration": 648,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:25.443Z",
+                  "startTime": "2026-09-08T06:08:56.310Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1160,15 +1159,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 442,
+                  "duration": 683,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:47.780Z",
+                  "startTime": "2026-09-08T06:07:28.041Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1194,15 +1193,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 397,
+                  "duration": 467,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:48.229Z",
+                  "startTime": "2026-09-08T06:07:28.738Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1213,6 +1212,40 @@
           "id": "46546dbbebde7044c4a6-528300e2bad9b1cfc241",
           "file": "landing.browser.ts",
           "line": 84,
+          "column": 1
+        },
+        {
+          "title": "a shared World always opens in Places even when its saved app view was Globe",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 452,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-08T06:07:29.222Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "46546dbbebde7044c4a6-139ea60564503c7d7a19",
+          "file": "landing.browser.ts",
+          "line": 107,
           "column": 1
         },
         {
@@ -1228,15 +1261,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 527,
+                  "duration": 569,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:48.636Z",
+                  "startTime": "2026-09-08T06:07:29.685Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1246,7 +1279,7 @@
           ],
           "id": "46546dbbebde7044c4a6-a2d762a290430983409a",
           "file": "landing.browser.ts",
-          "line": 107,
+          "line": 126,
           "column": 1
         },
         {
@@ -1262,15 +1295,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2696,
+                  "duration": 3295,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:49.172Z",
+                  "startTime": "2026-09-08T06:07:30.273Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1280,7 +1313,7 @@
           ],
           "id": "46546dbbebde7044c4a6-0d4ce8912fd5440584e6",
           "file": "landing.browser.ts",
-          "line": 126,
+          "line": 145,
           "column": 1
         },
         {
@@ -1296,15 +1329,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 732,
+                  "duration": 609,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:02.013Z",
+                  "startTime": "2026-09-08T06:08:12.917Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1330,15 +1363,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 528,
+                  "duration": 409,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:02.756Z",
+                  "startTime": "2026-09-08T06:08:13.532Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1349,6 +1382,40 @@
           "id": "46546dbbebde7044c4a6-894af4db79d118c22460",
           "file": "landing.browser.ts",
           "line": 84,
+          "column": 1
+        },
+        {
+          "title": "a shared World always opens in Places even when its saved app view was Globe",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox-engine",
+              "projectName": "firefox-engine",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1092,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-08T06:08:13.946Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "46546dbbebde7044c4a6-759490a02a944aa30442",
+          "file": "landing.browser.ts",
+          "line": 107,
           "column": 1
         },
         {
@@ -1364,15 +1431,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 762,
+                  "duration": 718,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:03.293Z",
+                  "startTime": "2026-09-08T06:08:15.046Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1382,7 +1449,7 @@
           ],
           "id": "46546dbbebde7044c4a6-a2812d8f3988e43dfe36",
           "file": "landing.browser.ts",
-          "line": 107,
+          "line": 126,
           "column": 1
         },
         {
@@ -1398,15 +1465,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 4089,
+                  "duration": 3540,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:04.061Z",
+                  "startTime": "2026-09-08T06:08:15.770Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1416,7 +1483,7 @@
           ],
           "id": "46546dbbebde7044c4a6-83edf1254cf891837778",
           "file": "landing.browser.ts",
-          "line": 126,
+          "line": 145,
           "column": 1
         },
         {
@@ -1432,15 +1499,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 663,
+                  "duration": 681,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:25.952Z",
+                  "startTime": "2026-09-08T06:08:57.054Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1466,15 +1533,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 446,
+                  "duration": 459,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:26.625Z",
+                  "startTime": "2026-09-08T06:08:57.750Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1485,6 +1552,40 @@
           "id": "46546dbbebde7044c4a6-9b578ca89193a1c02022",
           "file": "landing.browser.ts",
           "line": 84,
+          "column": 1
+        },
+        {
+          "title": "a shared World always opens in Places even when its saved app view was Globe",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "webkit-engine",
+              "projectName": "webkit-engine",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 449,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-08T06:08:58.220Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "46546dbbebde7044c4a6-824b34f3253d7a04397e",
+          "file": "landing.browser.ts",
+          "line": 107,
           "column": 1
         },
         {
@@ -1500,15 +1601,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 567,
+                  "duration": 560,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:27.077Z",
+                  "startTime": "2026-09-08T06:08:58.676Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1518,7 +1619,7 @@
           ],
           "id": "46546dbbebde7044c4a6-f93fbb1cd76348b8e02e",
           "file": "landing.browser.ts",
-          "line": 107,
+          "line": 126,
           "column": 1
         },
         {
@@ -1534,15 +1635,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3181,
+                  "duration": 3586,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:27.657Z",
+                  "startTime": "2026-09-08T06:08:59.243Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1552,7 +1653,7 @@
           ],
           "id": "46546dbbebde7044c4a6-11122e3738a46e491913",
           "file": "landing.browser.ts",
-          "line": 126,
+          "line": 145,
           "column": 1
         }
       ]
@@ -1579,12 +1680,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 412,
+                  "duration": 536,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:51.887Z",
+                  "startTime": "2026-09-08T06:07:28.438Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1610,15 +1711,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1021,
+                  "duration": 616,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:08.179Z",
+                  "startTime": "2026-09-08T06:08:14.828Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1644,15 +1745,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 417,
+                  "duration": 584,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:30.861Z",
+                  "startTime": "2026-09-08T06:09:01.370Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1674,7 +1775,7 @@
       "line": 0,
       "specs": [
         {
-          "title": "short link renders Places and Globe from one snapshot, direct Mac handoff and one authorized weather call",
+          "title": "short link renders Places and Globe from one snapshot with one authorized weather call",
           "ok": true,
           "tags": [],
           "tests": [
@@ -1689,12 +1790,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 777,
+                  "duration": 958,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:52.319Z",
+                  "startTime": "2026-09-08T06:07:29.000Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1702,7 +1803,7 @@
               "status": "expected"
             }
           ],
-          "id": "1bf6beceaa34a95f5822-9c8b39dd9daa3dde1056",
+          "id": "1bf6beceaa34a95f5822-38cf883abe74e92f519e",
           "file": "transport.browser.ts",
           "line": 7,
           "column": 1
@@ -1723,12 +1824,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 450,
+                  "duration": 641,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:53.104Z",
+                  "startTime": "2026-09-08T06:07:29.974Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1738,11 +1839,79 @@
           ],
           "id": "1bf6beceaa34a95f5822-7f731ee5e5b011af6591",
           "file": "transport.browser.ts",
-          "line": 65,
+          "line": 63,
           "column": 1
         },
         {
           "title": "64 entries and exact 256 KiB upload survive short-link browser flow at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 610,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-08T06:07:30.629Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-757ffc50bbb2b478f234",
+          "file": "transport.browser.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "crawler gets specific metadata and no scripts or weather",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 493,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-08T06:07:31.254Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1bf6beceaa34a95f5822-11158a0308888676a649",
+          "file": "transport.browser.ts",
+          "line": 121,
+          "column": 1
+        },
+        {
+          "title": "expired, removed, missing and malformed shared links show honest HTTP and page states",
           "ok": true,
           "tags": [],
           "tests": [
@@ -1762,75 +1931,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:53.565Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "1bf6beceaa34a95f5822-757ffc50bbb2b478f234",
-          "file": "transport.browser.ts",
-          "line": 98,
-          "column": 1
-        },
-        {
-          "title": "crawler gets specific metadata and no scripts or weather",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "chrome",
-              "projectName": "chrome",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 409,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-09-07T19:55:54.027Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "1bf6beceaa34a95f5822-11158a0308888676a649",
-          "file": "transport.browser.ts",
-          "line": 125,
-          "column": 1
-        },
-        {
-          "title": "expired, removed, missing and malformed shared links show honest HTTP and page states",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "chrome",
-              "projectName": "chrome",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 363,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-09-07T19:55:54.444Z",
+                  "startTime": "2026-09-08T06:07:31.758Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1840,7 +1941,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-3ba32be2ab1db34f7cf3",
           "file": "transport.browser.ts",
-          "line": 155,
+          "line": 151,
           "column": 1
         },
         {
@@ -1859,12 +1960,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 705,
+                  "duration": 419,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:54.814Z",
+                  "startTime": "2026-09-08T06:07:32.216Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1874,7 +1975,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-538b1e9ab6258f4a8668",
           "file": "transport.browser.ts",
-          "line": 175,
+          "line": 171,
           "column": 1
         },
         {
@@ -1893,12 +1994,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 769,
+                  "duration": 643,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:55.528Z",
+                  "startTime": "2026-09-08T06:07:32.644Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1908,7 +2009,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-c2a6e67cf6483eb48519",
           "file": "transport.browser.ts",
-          "line": 192,
+          "line": 188,
           "column": 1
         },
         {
@@ -1927,12 +2028,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 278,
+                  "duration": 386,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:56.306Z",
+                  "startTime": "2026-09-08T06:07:33.297Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1942,11 +2043,11 @@
           ],
           "id": "1bf6beceaa34a95f5822-c09795d732201d24c946",
           "file": "transport.browser.ts",
-          "line": 218,
+          "line": 212,
           "column": 1
         },
         {
-          "title": "short link renders Places and Globe from one snapshot, direct Mac handoff and one authorized weather call",
+          "title": "short link renders Places and Globe from one snapshot with one authorized weather call",
           "ok": true,
           "tags": [],
           "tests": [
@@ -1958,15 +2059,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 996,
+                  "duration": 890,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:09.228Z",
+                  "startTime": "2026-09-08T06:08:15.465Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1974,7 +2075,7 @@
               "status": "expected"
             }
           ],
-          "id": "1bf6beceaa34a95f5822-701b7e9aa42ff62f1657",
+          "id": "1bf6beceaa34a95f5822-f3aa0ce4b28442917383",
           "file": "transport.browser.ts",
           "line": 7,
           "column": 1
@@ -1992,15 +2093,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 464,
+                  "duration": 537,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:10.230Z",
+                  "startTime": "2026-09-08T06:08:16.361Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2010,7 +2111,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-c45739c9561abfe520f3",
           "file": "transport.browser.ts",
-          "line": 65,
+          "line": 63,
           "column": 1
         },
         {
@@ -2026,15 +2127,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 815,
+                  "duration": 933,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:10.701Z",
+                  "startTime": "2026-09-08T06:08:16.907Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2044,7 +2145,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-e6d6e2ce7da4ece18070",
           "file": "transport.browser.ts",
-          "line": 98,
+          "line": 96,
           "column": 1
         },
         {
@@ -2060,15 +2161,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 416,
+                  "duration": 437,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:11.521Z",
+                  "startTime": "2026-09-08T06:08:17.849Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2078,7 +2179,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-70cb1b0bac34b5b883d9",
           "file": "transport.browser.ts",
-          "line": 125,
+          "line": 121,
           "column": 1
         },
         {
@@ -2094,15 +2195,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1752,
+                  "duration": 384,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:11.944Z",
+                  "startTime": "2026-09-08T06:08:18.299Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2112,7 +2213,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-320cfa30a6d7930e0a25",
           "file": "transport.browser.ts",
-          "line": 155,
+          "line": 151,
           "column": 1
         },
         {
@@ -2128,15 +2229,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 521,
+                  "duration": 1051,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:13.703Z",
+                  "startTime": "2026-09-08T06:08:18.691Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2146,7 +2247,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-26210e68030dc82c2f2e",
           "file": "transport.browser.ts",
-          "line": 175,
+          "line": 171,
           "column": 1
         },
         {
@@ -2162,15 +2263,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 767,
+                  "duration": 953,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:14.231Z",
+                  "startTime": "2026-09-08T06:08:19.750Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2180,7 +2281,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-f32350c83c577995ac11",
           "file": "transport.browser.ts",
-          "line": 192,
+          "line": 188,
           "column": 1
         },
         {
@@ -2196,15 +2297,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 479,
+                  "duration": 645,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:15.006Z",
+                  "startTime": "2026-09-08T06:08:20.710Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2214,11 +2315,11 @@
           ],
           "id": "1bf6beceaa34a95f5822-b89b99315ae41b37386e",
           "file": "transport.browser.ts",
-          "line": 218,
+          "line": 212,
           "column": 1
         },
         {
-          "title": "short link renders Places and Globe from one snapshot, direct Mac handoff and one authorized weather call",
+          "title": "short link renders Places and Globe from one snapshot with one authorized weather call",
           "ok": true,
           "tags": [],
           "tests": [
@@ -2230,15 +2331,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 879,
+                  "duration": 940,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:31.289Z",
+                  "startTime": "2026-09-08T06:09:01.976Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2246,7 +2347,7 @@
               "status": "expected"
             }
           ],
-          "id": "1bf6beceaa34a95f5822-a1f86990ba1e217b1f22",
+          "id": "1bf6beceaa34a95f5822-07da2e2085c8367ae8bc",
           "file": "transport.browser.ts",
           "line": 7,
           "column": 1
@@ -2264,15 +2365,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 458,
+                  "duration": 591,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:32.174Z",
+                  "startTime": "2026-09-08T06:09:02.927Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2282,7 +2383,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-9d9d78290868609037f0",
           "file": "transport.browser.ts",
-          "line": 65,
+          "line": 63,
           "column": 1
         },
         {
@@ -2298,15 +2399,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 484,
+                  "duration": 677,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:32.641Z",
+                  "startTime": "2026-09-08T06:09:03.533Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2316,7 +2417,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-71412a6d2105d78e96a8",
           "file": "transport.browser.ts",
-          "line": 98,
+          "line": 96,
           "column": 1
         },
         {
@@ -2332,15 +2433,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 287,
+                  "duration": 457,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:33.132Z",
+                  "startTime": "2026-09-08T06:09:04.225Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2350,7 +2451,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-45882a0eb0b7e5b64065",
           "file": "transport.browser.ts",
-          "line": 125,
+          "line": 121,
           "column": 1
         },
         {
@@ -2366,15 +2467,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 297,
+                  "duration": 455,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:33.424Z",
+                  "startTime": "2026-09-08T06:09:04.690Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2384,7 +2485,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-8927faadac05f413be49",
           "file": "transport.browser.ts",
-          "line": 155,
+          "line": 151,
           "column": 1
         },
         {
@@ -2400,15 +2501,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 286,
+                  "duration": 546,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:33.726Z",
+                  "startTime": "2026-09-08T06:09:05.171Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2418,7 +2519,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-e521093b5b88da801199",
           "file": "transport.browser.ts",
-          "line": 175,
+          "line": 171,
           "column": 1
         },
         {
@@ -2434,15 +2535,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 673,
+                  "duration": 806,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:34.017Z",
+                  "startTime": "2026-09-08T06:09:05.730Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2452,7 +2553,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-829cd428f24dd967221e",
           "file": "transport.browser.ts",
-          "line": 192,
+          "line": 188,
           "column": 1
         },
         {
@@ -2468,15 +2569,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 357,
+                  "duration": 551,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:34.696Z",
+                  "startTime": "2026-09-08T06:09:06.549Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2486,7 +2587,7 @@
           ],
           "id": "1bf6beceaa34a95f5822-bc602f910dc3596e4810",
           "file": "transport.browser.ts",
-          "line": 218,
+          "line": 212,
           "column": 1
         }
       ]
@@ -2510,15 +2611,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1054,
+                  "duration": 1470,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:56.605Z",
+                  "startTime": "2026-09-08T06:07:33.599Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2544,15 +2645,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1907,
+                  "duration": 1979,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:57.665Z",
+                  "startTime": "2026-09-08T06:07:35.082Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2578,15 +2679,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 395,
+                  "duration": 437,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:59.578Z",
+                  "startTime": "2026-09-08T06:07:37.079Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2612,15 +2713,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 438,
+                  "duration": 962,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:55:59.980Z",
+                  "startTime": "2026-09-08T06:07:37.525Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2646,15 +2747,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 737,
+                  "duration": 879,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:00.427Z",
+                  "startTime": "2026-09-08T06:07:38.498Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2680,15 +2781,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 411,
+                  "duration": 1113,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:01.171Z",
+                  "startTime": "2026-09-08T06:07:39.390Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2714,15 +2815,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1245,
+                  "duration": 1250,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:01.590Z",
+                  "startTime": "2026-09-08T06:07:40.531Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2748,15 +2849,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1175,
+                  "duration": 1254,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:02.843Z",
+                  "startTime": "2026-09-08T06:07:41.794Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2782,15 +2883,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 666,
+                  "duration": 830,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:04.033Z",
+                  "startTime": "2026-09-08T06:07:43.059Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2816,15 +2917,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2014,
+                  "duration": 3323,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:04.708Z",
+                  "startTime": "2026-09-08T06:07:43.901Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2850,15 +2951,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 369,
+                  "duration": 903,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:06.729Z",
+                  "startTime": "2026-09-08T06:07:47.239Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2884,15 +2985,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 3051,
+                  "duration": 3615,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:07.109Z",
+                  "startTime": "2026-09-08T06:07:48.159Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2918,15 +3019,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 987,
+                  "duration": 1391,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:10.170Z",
+                  "startTime": "2026-09-08T06:07:51.794Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2952,15 +3053,15 @@
               "projectName": "chrome",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 517,
+                  "duration": 783,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:11.169Z",
+                  "startTime": "2026-09-08T06:07:53.201Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2986,15 +3087,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1274,
+                  "duration": 1210,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:15.547Z",
+                  "startTime": "2026-09-08T06:08:19.324Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3020,15 +3121,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2319,
+                  "duration": 2946,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:16.828Z",
+                  "startTime": "2026-09-08T06:08:20.544Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3054,15 +3155,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 564,
+                  "duration": 570,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:19.153Z",
+                  "startTime": "2026-09-08T06:08:23.500Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3088,15 +3189,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 495,
+                  "duration": 555,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:19.722Z",
+                  "startTime": "2026-09-08T06:08:24.078Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3122,15 +3223,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 847,
+                  "duration": 980,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:20.224Z",
+                  "startTime": "2026-09-08T06:08:24.649Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3156,15 +3257,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 544,
+                  "duration": 661,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:21.080Z",
+                  "startTime": "2026-09-08T06:08:25.642Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3190,15 +3291,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1739,
+                  "duration": 1012,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:21.634Z",
+                  "startTime": "2026-09-08T06:08:26.310Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3224,15 +3325,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1007,
+                  "duration": 4247,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:23.378Z",
+                  "startTime": "2026-09-08T06:08:27.333Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3258,15 +3359,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 725,
+                  "duration": 1164,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:24.391Z",
+                  "startTime": "2026-09-08T06:08:31.666Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3292,15 +3393,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 3078,
+                  "duration": 2936,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:25.122Z",
+                  "startTime": "2026-09-08T06:08:32.912Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3326,15 +3427,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 426,
+                  "duration": 471,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:28.206Z",
+                  "startTime": "2026-09-08T06:08:35.856Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3360,15 +3461,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 3307,
+                  "duration": 3265,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:28.638Z",
+                  "startTime": "2026-09-08T06:08:36.333Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3394,15 +3495,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1566,
+                  "duration": 1094,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:31.953Z",
+                  "startTime": "2026-09-08T06:08:39.608Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3428,15 +3529,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 686,
+                  "duration": 679,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:33.535Z",
+                  "startTime": "2026-09-08T06:08:40.712Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3462,15 +3563,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 542,
+                  "duration": 671,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:35.064Z",
+                  "startTime": "2026-09-08T06:09:02.852Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3496,15 +3597,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1776,
+                  "duration": 3281,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:35.611Z",
+                  "startTime": "2026-09-08T06:09:03.534Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3530,15 +3631,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 401,
+                  "duration": 437,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:37.395Z",
+                  "startTime": "2026-09-08T06:09:06.828Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3564,15 +3665,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1027,
+                  "duration": 418,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:37.809Z",
+                  "startTime": "2026-09-08T06:09:07.287Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3598,15 +3699,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 984,
+                  "duration": 1057,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:38.857Z",
+                  "startTime": "2026-09-08T06:09:07.714Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3632,15 +3733,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 496,
+                  "duration": 484,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:39.849Z",
+                  "startTime": "2026-09-08T06:09:08.782Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3666,15 +3767,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 860,
+                  "duration": 880,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:40.354Z",
+                  "startTime": "2026-09-08T06:09:09.282Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3700,15 +3801,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1188,
+                  "duration": 1270,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:41.225Z",
+                  "startTime": "2026-09-08T06:09:10.173Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3734,15 +3835,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 875,
+                  "duration": 822,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:42.428Z",
+                  "startTime": "2026-09-08T06:09:11.453Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3768,15 +3869,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3570,
+                  "duration": 3765,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:43.313Z",
+                  "startTime": "2026-09-08T06:09:12.287Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3802,15 +3903,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 399,
+                  "duration": 414,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:46.894Z",
+                  "startTime": "2026-09-08T06:09:16.060Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3836,15 +3937,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3076,
+                  "duration": 3137,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:47.301Z",
+                  "startTime": "2026-09-08T06:09:16.485Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3870,15 +3971,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 800,
+                  "duration": 1062,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:50.386Z",
+                  "startTime": "2026-09-08T06:09:19.633Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3904,15 +4005,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 491,
+                  "duration": 612,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:51.195Z",
+                  "startTime": "2026-09-08T06:09:20.705Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3949,12 +4050,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 687,
+                  "duration": 834,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:11.708Z",
+                  "startTime": "2026-09-08T06:07:33.709Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -3983,12 +4084,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2268,
+                  "duration": 2726,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:12.403Z",
+                  "startTime": "2026-09-08T06:07:34.554Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4014,15 +4115,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 572,
+                  "duration": 723,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:34.256Z",
+                  "startTime": "2026-09-08T06:08:21.408Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4048,15 +4149,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3085,
+                  "duration": 4016,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:34.832Z",
+                  "startTime": "2026-09-08T06:08:22.138Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4082,15 +4183,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 549,
+                  "duration": 710,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:51.708Z",
+                  "startTime": "2026-09-08T06:09:07.162Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4116,15 +4217,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2532,
+                  "duration": 3483,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:52.262Z",
+                  "startTime": "2026-09-08T06:09:07.882Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4161,12 +4262,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3661,
+                  "duration": 5069,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:14.696Z",
+                  "startTime": "2026-09-08T06:07:37.409Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4195,12 +4296,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2623,
+                  "duration": 2774,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:18.363Z",
+                  "startTime": "2026-09-08T06:07:42.487Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4229,12 +4330,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2162,
+                  "duration": 2099,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:20.993Z",
+                  "startTime": "2026-09-08T06:07:45.275Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4263,12 +4364,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1839,
+                  "duration": 2986,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:23.171Z",
+                  "startTime": "2026-09-08T06:07:47.397Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4297,12 +4398,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1932,
+                  "duration": 2903,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:25.031Z",
+                  "startTime": "2026-09-08T06:07:50.402Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4328,15 +4429,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6453,
+                  "duration": 6812,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:37.930Z",
+                  "startTime": "2026-09-08T06:08:26.210Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4362,15 +4463,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1809,
+                  "duration": 1614,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:44.391Z",
+                  "startTime": "2026-09-08T06:08:33.029Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4396,15 +4497,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2159,
+                  "duration": 2017,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:46.211Z",
+                  "startTime": "2026-09-08T06:08:34.651Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4430,15 +4531,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2132,
+                  "duration": 2412,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:48.382Z",
+                  "startTime": "2026-09-08T06:08:36.675Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4464,15 +4565,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 3,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2672,
+                  "duration": 2334,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:50.520Z",
+                  "startTime": "2026-09-08T06:08:39.092Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4498,15 +4599,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 3829,
+                  "duration": 4884,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:54.809Z",
+                  "startTime": "2026-09-08T06:09:11.453Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4532,15 +4633,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1374,
+                  "duration": 1436,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:58:58.653Z",
+                  "startTime": "2026-09-08T06:09:16.350Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4566,15 +4667,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2505,
+                  "duration": 1873,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:00.034Z",
+                  "startTime": "2026-09-08T06:09:17.796Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4600,15 +4701,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1825,
+                  "duration": 2187,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:02.546Z",
+                  "startTime": "2026-09-08T06:09:19.677Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4634,15 +4735,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1785,
+                  "duration": 2396,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:04.378Z",
+                  "startTime": "2026-09-08T06:09:21.873Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4679,12 +4780,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2144,
+                  "duration": 2035,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:26.999Z",
+                  "startTime": "2026-09-08T06:07:53.348Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4713,12 +4814,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1308,
+                  "duration": 1033,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:29.155Z",
+                  "startTime": "2026-09-08T06:07:55.415Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4747,12 +4848,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 702,
+                  "duration": 921,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:30.473Z",
+                  "startTime": "2026-09-08T06:07:56.461Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4781,12 +4882,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2345,
+                  "duration": 3218,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:56:31.188Z",
+                  "startTime": "2026-09-08T06:07:57.392Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4812,15 +4913,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1328,
+                  "duration": 997,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:53.220Z",
+                  "startTime": "2026-09-08T06:08:41.408Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4846,15 +4947,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 971,
+                  "duration": 998,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:54.557Z",
+                  "startTime": "2026-09-08T06:08:42.412Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4880,15 +4981,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 713,
+                  "duration": 995,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:55.533Z",
+                  "startTime": "2026-09-08T06:08:43.417Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4914,15 +5015,15 @@
               "projectName": "firefox-engine",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2321,
+                  "duration": 4177,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:57:56.251Z",
+                  "startTime": "2026-09-08T06:08:44.420Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4948,15 +5049,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 764,
+                  "duration": 1001,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:06.174Z",
+                  "startTime": "2026-09-08T06:09:21.336Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -4982,15 +5083,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 788,
+                  "duration": 879,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:06.944Z",
+                  "startTime": "2026-09-08T06:09:22.345Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -5016,15 +5117,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 622,
+                  "duration": 936,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:07.740Z",
+                  "startTime": "2026-09-08T06:09:23.234Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -5050,15 +5151,15 @@
               "projectName": "webkit-engine",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2511,
+                  "duration": 2089,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-09-07T19:59:08.368Z",
+                  "startTime": "2026-09-08T06:09:24.179Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -5076,9 +5177,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-09-07T19:55:18.069Z",
-    "duration": 232968.329,
-    "expected": 144,
+    "startTime": "2026-09-08T06:07:06.130Z",
+    "duration": 140259.212,
+    "expected": 147,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

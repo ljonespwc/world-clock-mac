@@ -159,7 +159,6 @@ button[aria-pressed="true"] {
   height: 26px;
   object-fit: contain;
 }
-.open-in-mac,
 .get-mac {
   display: inline-block;
   background: #7ad6db17;
@@ -863,7 +862,6 @@ dialog button {
     width: 23px;
     height: 23px;
   }
-  .open-in-mac,
   .get-mac {
     font-size: 12px;
     padding: 10px 12px;

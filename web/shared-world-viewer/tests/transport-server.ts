@@ -39,7 +39,10 @@ for (const port of [4191, 4192])
   await localTransport({
     port,
     store,
-    controls: { allow: async () => true },
+    controls: {
+      allow: async () => true,
+      reserveWeatherProvider: async () => true,
+    },
     provider: async () => {
       if (port === 4192) throw Error("Synthetic failure");
       return normalize(providerFixture(), REVIEW_NOW);

@@ -17,7 +17,14 @@ import {
   normalize,
   weatherKitProvider,
 } from "../server/weatherkit";
-import { createWeatherHandler, MemoryWeatherCache } from "../server/handler";
+import {
+  createWeatherHandler,
+  MemoryWeatherCache,
+  type CacheEntry,
+  type WeatherCache,
+} from "../server/handler";
+import { SupabaseRateControls } from "../server/supabase-rate-controls";
+import { SupabaseWeatherCache } from "../server/supabase-weather-cache";
 import { WeatherClient, liveWeatherCopy } from "../src/live-weather";
 import { providerFixture } from "./weather-fixture";
 import { REVIEW_NOW } from "../src/review";
@@ -29,7 +36,11 @@ const req = (value: unknown = body()) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(value),
   });
-const controls = { authorize: async () => true, allow: async () => true };
+const controls = {
+  authorize: async () => true,
+  allow: async () => true,
+  reserveProvider: async () => true,
+};
 const data = () => normalize(providerFixture(), REVIEW_NOW);
 test("weather request is versioned, coordinate-only, finite, bounded and deduplicated", () => {
   assert.equal(requestCoordinates(body(Array(64).fill(c))).length, 1);
@@ -88,7 +99,7 @@ test("normalization retains metadata and only displayed fields; malformed/huge d
     ),
   );
 });
-test("cache deduplicates concurrent calls, survives reload-equivalent requests, expires at 25 minutes", async () => {
+test("cache deduplicates concurrent calls, survives reload-equivalent requests, expires at 60 minutes", async () => {
   let calls = 0,
     time = REVIEW_NOW;
   const handler = createWeatherHandler({
@@ -108,6 +119,167 @@ test("cache deduplicates concurrent calls, survives reload-equivalent requests, 
   time += 1;
   await handler(req());
   assert.equal(calls, 2);
+});
+test("distributed lease coalesces serverless instances and cache hits spend no provider budget", async () => {
+  const values = new Map<string, CacheEntry>();
+  const leases = new Set<string>();
+  const cache: WeatherCache = {
+    get: async (key) => values.get(key),
+    claim: async (key) => {
+      if (leases.has(key)) return false;
+      leases.add(key);
+      return true;
+    },
+    set: async (key, value) => {
+      values.set(key, value);
+      leases.delete(key);
+    },
+  };
+  let providerCalls = 0;
+  let providerReservations = 0;
+  const sharedControls = {
+    authorize: async () => true,
+    allow: async () => true,
+    reserveProvider: async () => {
+      providerReservations++;
+      return true;
+    },
+  };
+  const make = () =>
+    createWeatherHandler({
+      cache,
+      controls: sharedControls,
+      now: () => REVIEW_NOW,
+      provider: async () => {
+        providerCalls++;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return data();
+      },
+    });
+  const [first, second] = await Promise.all([make()(req()), make()(req())]);
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  assert.equal(providerCalls, 1);
+  assert.equal(providerReservations, 1);
+  await make()(req());
+  assert.equal(providerCalls, 1);
+  assert.equal(providerReservations, 1);
+});
+test("provider budget exhaustion retains stale weather without extending its lifetime", async () => {
+  const retainUntil = REVIEW_NOW + 5 * 60_000;
+  let stored: CacheEntry | undefined = {
+    data: data(),
+    retryAt: REVIEW_NOW - 1,
+    retainUntil,
+  };
+  let providerCalls = 0;
+  const cache: WeatherCache = {
+    get: async () => stored,
+    claim: async () => true,
+    set: async (_, value) => {
+      stored = value;
+    },
+  };
+  const response = await createWeatherHandler({
+    cache,
+    controls: {
+      authorize: async () => true,
+      allow: async () => true,
+      reserveProvider: async () => false,
+    },
+    now: () => REVIEW_NOW,
+    provider: async () => {
+      providerCalls++;
+      return data();
+    },
+  })(req());
+  assert.equal(response.status, 200);
+  assert.equal(providerCalls, 0);
+  assert.equal(stored?.retryAt, REVIEW_NOW + CACHE_MS);
+  assert.equal(stored?.retainUntil, retainUntil);
+  assert.ok((await response.json()).results[0].data);
+});
+test("Supabase cache hashes keys and writes only through its acquired lease", async () => {
+  let stored: Record<string, unknown> | undefined;
+  let cacheKey = "";
+  let leaseToken = "";
+  const fetcher = (async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/rest/v1/rpc/claim_shared_world_weather_cache")) {
+      const body = JSON.parse(String(init?.body));
+      cacheKey = body.p_cache_key;
+      leaseToken = body.p_lease_token;
+      assert.match(cacheKey, /^[0-9a-f]{64}$/);
+      assert.match(leaseToken, /^[0-9a-f]{64}$/);
+      assert.equal(JSON.stringify(body).includes("49.2827"), false);
+      return new Response("true");
+    }
+    if (init?.method === "PATCH") {
+      assert.match(url, new RegExp(`cache_key=eq\\.${cacheKey}`));
+      assert.match(url, new RegExp(`lease_token=eq\\.${leaseToken}`));
+      stored = JSON.parse(String(init.body));
+      return new Response("[{}]");
+    }
+    assert.match(url, new RegExp(`cache_key=eq\\.${cacheKey}`));
+    return new Response(
+      JSON.stringify([
+        {
+          payload: stored!.payload,
+          retry_at: stored!.retry_at,
+          retain_until: stored!.retain_until,
+        },
+      ]),
+    );
+  }) as typeof fetch;
+  const cache = new SupabaseWeatherCache(
+    "https://test.supabase.co",
+    "s".repeat(32),
+    "r".repeat(32),
+    fetcher,
+    () => REVIEW_NOW,
+  );
+  const key = "v1:en:current-hourly48:49.2827,-123.1207";
+  assert.equal(await cache.claim(key, 12_000), true);
+  await cache.set(key, {
+    data: data(),
+    retryAt: REVIEW_NOW + CACHE_MS,
+    retainUntil: REVIEW_NOW + 2 * 3600000,
+  });
+  const restored = await cache.get(key);
+  assert.deepEqual(restored?.data, data());
+  assert.equal(cacheKey.includes("49.2827"), false);
+});
+test("production limits separate weather requests from actual provider calls", async () => {
+  const reservations: Array<Record<string, unknown>> = [];
+  const fetcher = (async (_, init) => {
+    reservations.push(JSON.parse(String(init?.body)));
+    return new Response("true");
+  }) as typeof fetch;
+  const limits = new SupabaseRateControls(
+    "https://test.supabase.co",
+    "s".repeat(32),
+    "r".repeat(32),
+    () => REVIEW_NOW,
+    fetcher,
+  );
+  const request = new Request("https://mondoclock.com/weather", {
+    headers: { "x-vercel-forwarded-for": "203.0.113.5" },
+  });
+  assert.equal(await limits.allow(request, "weather", 1), true);
+  assert.deepEqual(
+    reservations.slice(0, 2).map((value) => value.p_limit),
+    [30, 5_000],
+  );
+  reservations.length = 0;
+  assert.equal(await limits.reserveWeatherProvider(1), true);
+  assert.equal(reservations.length, 1);
+  assert.equal(reservations[0].p_limit, 5_000);
+  assert.equal(
+    reservations[0].p_expires_at,
+    new Date(
+      (Math.floor(REVIEW_NOW / 86_400_000) + 1) * 86_400_000,
+    ).toISOString(),
+  );
 });
 test("failure retains explicitly stale data briefly and backs off upstream errors", async () => {
   let fail = false,

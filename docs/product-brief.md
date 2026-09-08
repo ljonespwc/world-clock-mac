@@ -325,7 +325,7 @@ These screens show how Meridian can make the people and places in someone’s wo
 - Places supports row selection and synchronized shared time travel. Globe supports place selection, rotation, zoom, accurate markers, and day/night lighting for the same selected instant.
 - Current time, local dates, offsets, relative-day labels, daylight, solar transitions, and globe lighting continue to calculate in the browser from the snapshot's IANA timezones, coordinates, and one selected instant.
 - The viewer is read-only. It has no Find Place, Edit Places, World management, Settings, persistence, or Living Clock controls.
-- The page always offers a prominent **Get Mondo for Mac** action. A shared page also offers **Open in Mondo**; after installation, the recipient may revisit or paste the same link. There is no public World-file download.
+- The page always offers the deliberate **Get Mondo for Mac** acquisition actions. The interactive Shared World widget adds no competing app-open CTA; after installation, the recipient can paste the same HTTPS link into Mondo. There is no public World-file download.
 - Weather is live, explicitly sourced place-level information obtained from Apple Weather through a narrowly scoped Mondo WeatherKit REST service. It is not stored in the World definition or hosted snapshot.
 - The browser never contains a WeatherKit private key, signing key, or reusable provider credential. Responses retain provider timestamps and expiration metadata, refresh conservatively, and distinguish current, forecast, stale, out-of-range, loading, and unavailable states.
 - One restrained viewer-level Apple Weather trademark and legal data-sources link satisfies attribution without repeating it in every row. Time, daylight, direct app opening, and Globe behaviour remain complete when weather is unavailable.
@@ -541,7 +541,7 @@ This is a product constraint, not a complete technical design.
 - Sandboxed Mac App Store application.
 - Paid upfront; provisional price target is **US$19.99**, subject to positioning and beta feedback.
 - Treat the shared World link as the version 1.0 acquisition surface: it opens without installation, demonstrates the exact World through Places and Globe, and leads prominently to the Mac App Store.
-- After installation, let the same link open Mondo directly or be pasted into the clean-launch/shared-import flow. Do not expose a document download, public file association, or backward-compatibility path for the unused provisional format.
+- After installation, let the same HTTPS link be pasted into the clean-launch/shared-import flow. Do not expose a document download, public file association, or backward-compatibility path for the unused provisional format.
 - Keep direct Slack support out of version 1.0; ordinary links and the standard macOS share sheet are sufficient.
 - Full-screen Living Clock ships in the App Store app.
 - The version 1.0 Living Clock may ship with the complete static scene catalogue if generated-video quality, bundle size, power use, or looping does not meet the release bar; video is an enhancement over the same approved scene contract, not a separate product promise.

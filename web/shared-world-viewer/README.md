@@ -24,7 +24,7 @@ For internal fixture review without uploading, generate a fragment link:
 npm run link -- fixtures/five.meridianworld
 ```
 
-Copy the printed URL into a browser. This is a test-only seam; it is not part of the recipient journey. Short-code links fetch the exact World from the snapshot service, and production shared pages offer **Open in Mondo** rather than a file download.
+Copy the printed URL into a browser. This is a test-only seam; it is not part of the recipient journey. Short-code links fetch the exact World from the snapshot service. Production shared pages remain read-only with no file download or competing app-open CTA; a recipient can paste the same HTTPS link into Mondo.
 
 ## Verify and build
 
@@ -45,7 +45,7 @@ To run production, stop the dev server first:
 npm run build && npm run preview
 ```
 
-Then use a generated fragment URL locally; `?fixture=five` intentionally does not work in production. Vercel serves `dist/` and the same-origin snapshot/weather functions. A production `/s/<code>` page links to `mondoclock://share/<code>` for the installed app.
+Then use a generated fragment URL locally; `?fixture=five` intentionally does not work in production. Vercel serves `dist/` and the same-origin snapshot/weather functions. A recipient can paste a production `/s/<code>` HTTPS link into the installed app; the read-only browser widget does not add another native-app CTA.
 
 ## Review controls
 

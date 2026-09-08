@@ -134,7 +134,10 @@ test("codes have fixed 192-bit random shape, no identifiers or sequence; collisi
 });
 test("strict validation before storage: native constraints, 64 entries, full byte bound and UTF8", async () => {
   const { handler, store } = await setup({
-    controls: { allow: async () => true },
+    controls: {
+      allow: async () => true,
+      reserveWeatherProvider: async () => true,
+    },
   });
   for (const name of reviewNames.slice(8))
     assert.ok((await handler(upload(fixtureBytes(name)))).status >= 400, name);
@@ -390,7 +393,12 @@ test("honest missing/malformed/expired/revoked/unavailable states and fail-close
   );
   const closed = createShareHandler({ store, origin, html });
   assert.equal((await closed(upload())).status, 503);
-  const denied = await setup({ controls: { allow: async () => false } });
+  const denied = await setup({
+    controls: {
+      allow: async () => false,
+      reserveWeatherProvider: async () => false,
+    },
+  });
   assert.equal((await denied.handler(upload())).status, 429);
   assert.equal(
     (await handler(request(`/api/snapshots/${code}?world=x`))).status,
@@ -416,9 +424,12 @@ test("local ceilings, stream bounds/deadlines, and browser response validation",
   assert.equal(await limits.allow(req, "create", 1), false);
   now += 60000;
   assert.equal(await limits.allow(req, "create", 1), true);
-  for (let i = 0; i < 15; i++)
-    assert.equal(await limits.allow(req, "weather", 64), true);
-  assert.equal(await limits.allow(req, "weather", 64), false);
+  for (let i = 0; i < 30; i++)
+    assert.equal(await limits.allow(req, "weather", 1), true);
+  assert.equal(await limits.allow(req, "weather", 1), false);
+  for (let i = 0; i < 78; i++)
+    assert.equal(await limits.reserveWeatherProvider(64), true);
+  assert.equal(await limits.reserveWeatherProvider(64), false);
   const slow = new Response(new ReadableStream({ start() {} }));
   await assert.rejects(boundedBytes(slow, MAX_BYTES, 10));
   const chunked = new Response(

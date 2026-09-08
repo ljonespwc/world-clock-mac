@@ -17,6 +17,8 @@ export interface CacheEntry {
 export interface WeatherCache {
   get(key: string): Promise<CacheEntry | undefined>;
   set(key: string, value: CacheEntry): Promise<void>;
+  /** Optional distributed lease. In-process caches rely on the local inflight map. */
+  claim?(key: string, leaseMs: number): Promise<boolean>;
 }
 /** Local bounded cache only. Production must supply distributed cache/single-flight controls. */
 export class MemoryWeatherCache implements WeatherCache {
@@ -34,8 +36,10 @@ export class MemoryWeatherCache implements WeatherCache {
 export type WeatherControls = {
   /** Must verify transport-bound coordinate authorization, not just Origin/CORS. */
   authorize(request: Request, coordinates: Coordinates[]): Promise<boolean>;
-  /** Must atomically enforce platform limits weighted by requested unique coordinates. */
+  /** Must enforce a cheap request-abuse limit before cache or provider work. */
   allow(request: Request, cost: number): Promise<boolean>;
+  /** Must reserve only genuine provider calls, after a cache miss wins its lease. */
+  reserveProvider(request: Request, cost: number): Promise<boolean>;
 };
 export function createWeatherHandler(options: {
   provider: (coordinates: Coordinates) => Promise<WeatherData>;
@@ -43,7 +47,7 @@ export function createWeatherHandler(options: {
   cache?: WeatherCache;
   now?: () => number;
 }) {
-  const cache = options.cache ?? new MemoryWeatherCache(),
+  const cache: WeatherCache = options.cache ?? new MemoryWeatherCache(),
     now = options.now ?? Date.now;
   const inflight = new Map<string, Promise<WeatherData | null>>();
   let active = 0;
@@ -56,7 +60,12 @@ export function createWeatherHandler(options: {
         "X-Content-Type-Options": "nosniff",
       },
     });
-  async function obtain(c: Coordinates): Promise<WeatherData | null> {
+  const retained = (entry: CacheEntry | undefined) =>
+    entry && now() < entry.retainUntil ? entry.data : null;
+  async function obtain(
+    c: Coordinates,
+    request: Request,
+  ): Promise<WeatherData | null> {
     const key = "v1:en:current-hourly48:" + coordinateKey(c),
       saved = await cache.get(key);
     if (saved && now() < saved.retryAt)
@@ -66,24 +75,47 @@ export function createWeatherHandler(options: {
     // Cap total per-instance work; platform controls remain mandatory.
     if (inflight.size >= 64) return null;
     const task = (async () => {
+      if (cache.claim && !(await cache.claim(key, 12_000))) {
+        for (const delay of [50, 100, 200, 400, 800, 1_600, 3_200, 3_200]) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          const shared = await cache.get(key);
+          if (shared && now() < shared.retryAt) return retained(shared);
+        }
+        return retained(saved);
+      }
       while (active >= 4)
         await new Promise((resolve) => setTimeout(resolve, 10));
       active++;
       try {
+        if (!(await options.controls!.reserveProvider(request, 1))) {
+          const fallback = retained(saved);
+          try {
+            await cache.set(key, {
+              data: fallback,
+              retryAt: now() + CACHE_MS,
+              retainUntil: fallback ? saved!.retainUntil : now() + CACHE_MS,
+            });
+          } catch {}
+          return fallback;
+        }
         const data = weatherData(await options.provider(c));
-        await cache.set(key, {
-          data,
-          retryAt: now() + CACHE_MS,
-          retainUntil: now() + 2 * 3600000,
-        });
+        try {
+          await cache.set(key, {
+            data,
+            retryAt: now() + CACHE_MS,
+            retainUntil: now() + 2 * 3600000,
+          });
+        } catch {}
         return data;
       } catch {
-        const data = saved && now() < saved.retainUntil ? saved.data : null;
-        await cache.set(key, {
-          data,
-          retryAt: now() + 60000,
-          retainUntil: saved?.retainUntil ?? now(),
-        });
+        const data = retained(saved);
+        try {
+          await cache.set(key, {
+            data,
+            retryAt: now() + 60000,
+            retainUntil: saved?.retainUntil ?? now(),
+          });
+        } catch {}
         return data;
       } finally {
         active--;
@@ -116,7 +148,7 @@ export function createWeatherHandler(options: {
       const results = await Promise.all(
         coords.map(async (coordinates) => ({
           coordinates,
-          data: await obtain(coordinates),
+          data: await obtain(coordinates, request),
         })),
       );
       const body = { version: 1, results };

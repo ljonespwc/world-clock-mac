@@ -31,8 +31,9 @@ and reflows without horizontal overflow at 390, 820, and 1280 pixels.
   available in the same interactive viewer. The five
   locations are Vancouver, New York, London, Tokyo and Sydney, retaining the
   approved local WeatherKit coordinate set.
-- `/s/CODE` resolves an immutable shared World through the Mondo service and
-  exposes the direct `mondoclock://share/CODE` handoff for the Mac app.
+- `/s/CODE` resolves an immutable shared World through the Mondo service. The
+  browser stays read-only; a recipient can paste the same HTTPS link into the
+  Mac app to import an independent copy.
 - `/?world=BASE64URL` and `/#world=BASE64URL` remain internal compatibility and
   test routes for the existing native-v1 snapshot payload; they are not the
   customer sharing journey.

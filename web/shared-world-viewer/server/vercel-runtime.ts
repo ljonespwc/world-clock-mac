@@ -2,10 +2,11 @@ import { boundedBytes, CODE_PATTERN } from "../shared/transport.js";
 import { productName, publicOrigin } from "../shared/presentation.js";
 import { coordinateKey } from "../shared/weather-contract.js";
 import { exampleWorld } from "../src/example-world.js";
-import { createWeatherHandler, MemoryWeatherCache } from "./handler.js";
+import { createWeatherHandler } from "./handler.js";
 import { createShareHandler } from "./share-handler.js";
 import { SupabaseRateControls } from "./supabase-rate-controls.js";
 import { SupabaseSnapshotStore } from "./supabase-snapshot-store.js";
+import { SupabaseWeatherCache } from "./supabase-weather-cache.js";
 import { createSigner, weatherKitProvider } from "./weatherkit.js";
 
 const HTML_LIMIT = 2 * 1024 * 1024;
@@ -36,7 +37,7 @@ const weather = weatherKitProvider(
     WEATHERKIT_SERVICE_ID: process.env.WEATHERKIT_SERVICE_ID,
   }),
 );
-const cache = new MemoryWeatherCache();
+const cache = new SupabaseWeatherCache(supabaseURL, serviceKey, rateSecret);
 const publicCoordinates = new Set(
   exampleWorld().document.world.entries.map((entry) =>
     coordinateKey(entry.coordinates),
@@ -49,7 +50,8 @@ const publicWeather = createWeatherHandler({
     authorize: async (request, coordinates) =>
       request.headers.get("origin") === origin &&
       coordinates.every((value) => publicCoordinates.has(coordinateKey(value))),
-    allow: async (request, cost) => controls.allow(request, "weather", cost),
+    allow: async (request) => controls.allow(request, "weather", 1),
+    reserveProvider: async (_, cost) => controls.reserveWeatherProvider(cost),
   },
 });
 

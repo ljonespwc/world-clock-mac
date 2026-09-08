@@ -15,9 +15,7 @@ test("homepage shows an explicit public example with a live clock and no import 
   await expect(
     page.getByRole("button", { name: "Get Mondo for Mac", exact: true }),
   ).toHaveCount(3);
-  await expect(page.locator(".world-name")).toHaveText(
-    "Friends across the world",
-  );
+  await expect(page.locator(".world-name")).toHaveCount(0);
   await expect(page.locator(".shared-note")).toHaveCount(0);
   await expect(page.locator(".places")).toBeVisible();
   await expect(page.locator(".globe-section")).toBeHidden();
@@ -86,6 +84,9 @@ test("a World URL parameter uses the supplied snapshot instead of the example", 
 }) => {
   const bytes = fixtureBytes("boundaries");
   await page.goto("/?world=" + encodeFragment(bytes).slice(7));
+  await expect(page.locator(".world-name")).toHaveText(
+    "Five Places Across the Day",
+  );
   await expect(page.locator(".shared-note")).toHaveCount(0);
   await expect(page.locator("#shared-world-note")).toBeVisible();
   await expect(page.locator("#shared-world-note")).toHaveText(

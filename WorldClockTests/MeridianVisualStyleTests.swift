@@ -216,4 +216,51 @@ final class MeridianVisualStyleTests: XCTestCase {
     XCTAssertNil(entitlements["com.apple.security.files.user-selected.read-only"])
     XCTAssertNil(entitlements["com.apple.security.files.user-selected.read-write"])
   }
+
+  func testReleasePrivacyManifestMatchesSharedWorldBoundary() throws {
+    let repositoryRoot = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+    let manifestURL = repositoryRoot
+      .appendingPathComponent("WorldClock")
+      .appendingPathComponent("PrivacyInfo.xcprivacy")
+    let data = try Data(contentsOf: manifestURL)
+    let propertyList = try PropertyListSerialization.propertyList(from: data, format: nil)
+    let manifest = try XCTUnwrap(propertyList as? [String: Any])
+
+    XCTAssertEqual(manifest["NSPrivacyTracking"] as? Bool, false)
+    XCTAssertEqual(manifest["NSPrivacyTrackingDomains"] as? [String], [])
+
+    let collected = try XCTUnwrap(
+      manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]]
+    )
+    XCTAssertEqual(
+      Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
+      [
+        "NSPrivacyCollectedDataTypeName",
+        "NSPrivacyCollectedDataTypeCoarseLocation",
+        "NSPrivacyCollectedDataTypeOtherUserContent",
+      ]
+    )
+    for item in collected {
+      XCTAssertEqual(item["NSPrivacyCollectedDataTypeLinked"] as? Bool, true)
+      XCTAssertEqual(item["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+      XCTAssertEqual(
+        item["NSPrivacyCollectedDataTypePurposes"] as? [String],
+        ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+      )
+    }
+  }
+
+  func testReleaseConfigurationProducesCrashSymbols() throws {
+    let repositoryRoot = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+    let projectURL = repositoryRoot
+      .appendingPathComponent("WorldClock.xcodeproj")
+      .appendingPathComponent("project.pbxproj")
+    let project = try String(contentsOf: projectURL, encoding: .utf8)
+
+    XCTAssertTrue(project.contains("DEBUG_INFORMATION_FORMAT = \"dwarf-with-dsym\""))
+  }
 }

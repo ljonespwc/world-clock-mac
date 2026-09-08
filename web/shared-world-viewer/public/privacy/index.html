@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="How Mondo handles local Worlds, weather, place search, and shared links."
+    />
+    <title>Privacy — Mondo</title>
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/assets/mondo-globe-favicon-32.png?v=20260907a"
+    />
+    <link rel="stylesheet" href="/info.css?v=20260907a" />
+  </head>
+  <body>
+    <div class="info-shell">
+      <header>
+        <a class="info-brand" href="/">
+          <img
+            src="/assets/mondo-globe-cta-192.png?v=20260907a"
+            width="30"
+            height="30"
+            alt=""
+          />
+          <span>Mondo</span>
+        </a>
+      </header>
+      <main>
+        <h1>Privacy</h1>
+        <p class="info-intro">
+          Your Worlds are yours. Mondo has no accounts, advertising, analytics,
+          or behavioural tracking. Your saved Worlds remain on your Mac unless
+          you explicitly choose to share one.
+        </p>
+        <p class="info-date">Effective September 7, 2026</p>
+
+        <div class="info-content">
+          <section>
+            <h2>What stays on your Mac</h2>
+            <p>
+              Mondo stores your Worlds, places, display names, home selection,
+              preferences, and cached weather locally on your Mac. Mondo does
+              not require an account and does not upload this local library in
+              the background.
+            </p>
+          </section>
+
+          <section>
+            <h2>Weather and place search</h2>
+            <p>
+              When Mondo retrieves weather, the coordinates of the selected city
+              are sent to Apple Weather so Apple can return current conditions
+              and forecasts. Place searches are processed by Apple’s
+              place-search service. Mondo does not create a server-side search
+              history or use these requests for advertising or tracking.
+            </p>
+          </section>
+
+          <section>
+            <h2>When you share a World</h2>
+            <p>
+              Sharing is always your choice. Mondo shows you what will be
+              included before creating a link. The shared snapshot contains the
+              World name, display names, cities, time zones, city coordinates,
+              ordering, home selection, and display preferences needed to show
+              that World.
+            </p>
+            <p>
+              The snapshot is stored for 30 days and is available to anyone who
+              has its unguessable link. It does not follow later edits on your
+              Mac. Fresh shared-page weather may be reused by coordinate for up
+              to 60 minutes. If Apple Weather is temporarily unavailable, a
+              cached reading may be shown for up to two hours and is labelled
+              Stale. Names and link codes are not included in the weather cache.
+            </p>
+          </section>
+
+          <section>
+            <h2>Service providers</h2>
+            <p>
+              Mondo uses Apple for weather and place search, Vercel to deliver
+              the website and shared pages, and Supabase to store temporary
+              shared snapshots and bounded weather-cache records. These
+              providers process data only to operate those features and are
+              governed by their own privacy terms.
+            </p>
+          </section>
+
+          <section>
+            <h2>Your choices</h2>
+            <ul>
+              <li>You can use Mondo without an account.</li>
+              <li>
+                You can choose your city manually; Mondo does not request
+                precise device location.
+              </li>
+              <li>You can use clocks and daylight features without weather.</li>
+              <li>
+                You can avoid uploading a World by not creating a shared link.
+              </li>
+              <li>You can remove your local Worlds and places in the app.</li>
+            </ul>
+            <p>
+              To request early removal of a shared link, email
+              <a href="mailto:lancecj@gmail.com">lancecj@gmail.com</a> and
+              include the complete link.
+            </p>
+          </section>
+
+          <section>
+            <h2>Questions</h2>
+            <p>
+              For questions about this policy or Mondo’s privacy practices,
+              email <a href="mailto:lancecj@gmail.com">lancecj@gmail.com</a>.
+            </p>
+          </section>
+        </div>
+      </main>
+      <footer class="info-footer">
+        <span>© 2026 Lance Jones</span>
+        <a href="/support/">Support</a>
+        <a href="/">Mondo home</a>
+      </footer>
+    </div>
+  </body>
+</html>

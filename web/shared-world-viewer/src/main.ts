@@ -300,8 +300,11 @@ async function start() {
   header.append(brandLockup());
   app.append(header);
   const titlebar = el("section", "titlebar");
-  titlebar.setAttribute("aria-label", "Shared World identity");
-  titlebar.append(el("h2", "world-name", world.name));
+  titlebar.setAttribute(
+    "aria-label",
+    example ? "World views" : "Shared World identity and views",
+  );
+  if (!example) titlebar.append(el("h2", "world-name", world.name));
   const nav = el("nav", "view-nav");
   nav.setAttribute("aria-label", "World views");
   const placesButton = button("▤ Places", () => setView("places"));

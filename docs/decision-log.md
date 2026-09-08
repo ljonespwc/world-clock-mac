@@ -513,3 +513,37 @@ Durable decisions for the product and its development environment. The product b
 - The bounded Supabase weather-cache migration and the Vercel correction are now deployed at `mondoclock.com`. Both affected Worlds immediately returned complete WeatherKit data for every place, and repeated requests remained successful through the shared cache.
 - The interactive Places/Globe widget no longer adds a top-right **Open in Mondo** action. The page retains its three deliberate **Get Mondo for Mac** acquisition actions and its explanatory handoff copy without adding a fourth competing CTA.
 - Sixty-seven unit/server tests, the production build, the complete 147-check Chrome/Firefox/WebKit matrix, and a focused 24-check shared-link matrix passed. The deployed cache table contained the expected ten deduplicated coordinate rows after the two-World proof. An instrumented live cold-concurrency proof remains open; this deployment does not complete M11, commit, or push source.
+
+## 2026-09-07 — Close the Shared World weather launch-hardening gate
+
+- An instrumented production proof created one disposable three-place World and sent eight simultaneous cold weather requests through `mondoclock.com`. All eight returned HTTP 200, with all 24 requested readings available.
+- The provider budget increased by exactly three calls—one per unique coordinate, rather than one per request—and the distributed cache settled with three populated rows and no open leases. An immediate warm request returned all three readings with zero additional provider calls.
+- The known leftover synthetic snapshot from the interrupted setup attempt and the proof snapshot were both revoked. The three synthetic weather-cache rows were removed. No user World or existing World entry was read, changed, or deleted.
+- This evidence closes the bounded M11 Shared World weather-hardening gate. It does not complete M11 or authorize signing, App Store Connect, beta, archive, or submission work.
+
+## 2026-09-07 — Prepare the minimal privacy, support, and App Store package
+
+- Mondo's public release surface uses two dedicated pages: `https://mondoclock.com/privacy/` and `https://mondoclock.com/support/`. The main landing page links to them quietly without adding another product CTA or horizontal divider. Customer support uses `lancecj@gmail.com`.
+- The privacy policy matches the actual product boundary: local Worlds by default; no account, advertising, analytics, behavioural tracking, contacts, or device-location permission; Apple Weather and place-search processing; explicit 30-day immutable Shared World snapshots; bounded shared-page weather caching; and Vercel/Supabase infrastructure.
+- The native About view remains the single in-app Apple Weather attribution location. No WeatherKit disclosure is added to clock, Globe, Living Clock, search, management, sharing, or import surfaces.
+- The field-by-field App Store draft is recorded in [`m11-app-store-package.md`](m11-app-store-package.md), including the exact 30-character subtitle, description, 91-byte keyword field, conservative data-collection answers, review notes, standard-EULA recommendation, Utilities category, and provisional US$19.99 paid-upfront model.
+- Seventy unit/server checks, a production web build, six focused Privacy/Support checks across Chrome, Firefox, and WebKit, and the complete 153-check browser matrix passed. One unrelated Firefox globe-idle timing assertion missed by one render during the full matrix and passed immediately on its focused rerun.
+- This is a local review checkpoint. It does not deploy the pages, enter or publish App Store Connect metadata, settle account-specific DSA/export-compliance answers, configure signing, create an archive, start a beta, or complete M11.
+
+## 2026-09-08 — Complete the unsigned M11 distribution preflight
+
+- Mondo's release source now reports version `1.0` and build `1`, retains the stable `com.lancejones.WorldClock` bundle identifier and macOS 15 minimum, and declares that its ordinary Apple networking and HTTPS use no non-exempt encryption.
+- The application bundles a privacy manifest aligned with the public policy and App Store package: no tracking or tracking domains; optional names, city-level locations, and Shared World content only; app functionality only.
+- Hooli passed 192 complete tests and a clean warnings-as-errors universal `arm64 x86_64` Release build. The built application contains valid `1.0 (1)` metadata and the expected privacy manifest.
+- An unsigned structural archive exposed a missing Release dSYM setting. The Release configuration now explicitly generates `dwarf-with-dsym`; the rebuilt archive contains universal app and dSYM binaries and no test bundle, debug dylib, review artifact, or provisioning profile.
+- Hooli has a valid Apple Development identity but no Apple Distribution identity, and its installed profile does not match the Mondo bundle. Creating the distribution identity and matching WeatherKit-enabled Mac App Store profile is the next interactive account step.
+- [`m11-distribution-readiness.md`](m11-distribution-readiness.md) records the non-secret evidence and remaining sequence. No Apple account, certificate, profile, signed archive, validation, upload, beta, App Store metadata, or submission state changed.
+
+## 2026-09-08 — Deploy the minimal public release pages
+
+- The Mondo Privacy and Support pages are deployed at `https://mondoclock.com/privacy/` and `https://mondoclock.com/support/`. The landing-page footer links to both without adding another product CTA or decorative divider.
+- The ordinary homepage example no longer presents its synthetic World name in either Places or Globe. Shared-World URLs continue to display the sender's World name and open in Places.
+- Vercel's Preview and Production `VITE_PRODUCT_NAME` and `PRODUCT_NAME` settings were still rewriting the built homepage to the provisional Meridian name. Both environments now use **Mondo**; the final production build and page title were verified directly.
+- Production returned HTTP 200 for the landing, Privacy, and Support pages. A real-browser pass verified the homepage World-name omission across both views, retained shared-World identity, shared Places default, footer destinations, and support email. No post-deployment error logs were present.
+- Support directs recipients to install Mondo and paste the complete shared link through **File → Open Shared World…**; it does not refer to the removed web-view **Open in Mondo** action. Public privacy copy distinguishes 60-minute fresh-weather reuse from the separate two-hour stale fallback.
+- This deployment does not commit or push source, change native state, alter any World, configure Apple signing, enter App Store Connect data, upload a build, or submit Mondo.

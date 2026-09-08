@@ -1,0 +1,180 @@
+@font-face {
+  font-family: "Rajdhani";
+  src: url("/assets/Rajdhani-Light.woff2?v=20260907a") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    sans-serif;
+  color: #263238;
+  background: #f6f4ef;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 0%, #dceceb 0, transparent 30rem), #f6f4ef;
+}
+
+a {
+  color: #176e78;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: #104f57;
+}
+
+.info-shell {
+  width: min(100% - 40px, 760px);
+  margin: 0 auto;
+  padding: 44px 0 72px;
+}
+
+.info-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #171b20;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.info-brand img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+main {
+  margin-top: 72px;
+}
+
+h1,
+h2 {
+  color: #171b20;
+  font-family:
+    "Rajdhani",
+    -apple-system,
+    sans-serif;
+  font-weight: 300;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(52px, 9vw, 78px);
+  line-height: 0.98;
+  letter-spacing: -2.2px;
+}
+
+.info-intro {
+  margin: 24px 0 0;
+  color: #425058;
+  font-size: 21px;
+  line-height: 1.55;
+}
+
+.info-date {
+  margin: 12px 0 0;
+  color: #727a80;
+  font-size: 14px;
+}
+
+.info-content {
+  margin-top: 62px;
+}
+
+.info-content section + section {
+  margin-top: 42px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.7px;
+}
+
+p,
+li {
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+p {
+  margin: 0;
+}
+
+p + p {
+  margin-top: 13px;
+}
+
+ul {
+  margin: 13px 0 0;
+  padding-left: 22px;
+}
+
+ul + p {
+  margin-top: 22px;
+}
+
+li + li {
+  margin-top: 8px;
+}
+
+.info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.info-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 17px;
+  border: 1px solid #94c5c8;
+  border-radius: 10px;
+  background: #e4f0ef;
+  color: #185f68;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.info-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 68px;
+  color: #697278;
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .info-shell {
+    width: min(100% - 32px, 760px);
+    padding-top: 28px;
+  }
+
+  main {
+    margin-top: 52px;
+  }
+
+  .info-intro {
+    font-size: 19px;
+  }
+
+  .info-content {
+    margin-top: 48px;
+  }
+}

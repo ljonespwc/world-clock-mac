@@ -465,6 +465,7 @@ Durable decisions for the product and its development environment. The product b
 
 - The selected master now owns the macOS application icon family, the About mark, both website favicons, the Apple touch icon, and all three `Get Mondo for Mac` acquisition buttons. The buttons use a 38-point globe with an 18-point label on desktop and a 34-point globe with a 17-point label in the narrow layout.
 - The application asset catalogue contains every required macOS rendition from 16 x 16 through 1024 x 1024 and compiles into `AppIcon.icns`. The exact master remains unchanged and every derivative retains real alpha.
+- The website's interactive Places and Globe header uses the same real globe asset beside the Mondo wordmark instead of an ambiguous blue marker dot. It renders at 26 points on desktop and 23 points in the narrow layout.
 - The menu-bar SF Symbol, native Metal globe, Living Clock art, weather glyphs, and World-specific social preview remain intentionally independent. They solve different scale and information problems and are not generic logo placements.
 - Web unit tests, the production web build, the complete 186-test native suite, and a clean warnings-as-errors universal `x86_64 arm64` Release build passed. Direct rendered review covered all three acquisition placements; native packaging review confirmed the named icon catalogue and compiled icon resource. Lance's final native visual acceptance remains part of the M11 gate.
 

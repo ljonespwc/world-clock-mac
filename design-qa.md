@@ -494,11 +494,13 @@ The accepted 1254 x 1254 transparent day-and-night globe remains byte-identical 
 
 The live local landing page was inspected in the Codex in-app browser at the opening, Mac-benefits, and closing acquisition placements. Each button uses the same real globe asset, 38-point desktop mark, 18-point semibold label, 62-point minimum height, balanced left/right padding, and preserved accessible name. The mark remains legible against the teal button without crowding its label; all three placements match.
 
+The interactive viewer header now pairs the Mondo wordmark with the real globe asset rather than the former blue marker glyph. Places and Globe were inspected at the rendered desktop size; the 26-point mark is balanced with the 22-point wordmark, and the narrow layout steps both down without changing the lockup. Lance accepted the rendered result.
+
 The source and every derivative report genuine alpha. The native asset catalogue contains the required 16, 32, 128, 256, and 512 point macOS slots at 1x and 2x. Xcode compiled the catalogue into `AppIcon.icns` with no asset warnings, the built application identifies `AppIcon` in both icon metadata keys, and About now presents that same application icon instead of a separate symbol.
 
 ## Verification
 
-- Web format, 63 unit tests, and production build: passed.
+- Web format, 63 unit tests, production build, and 39 focused browser checks across Chrome, Firefox, and WebKit: passed.
 - Native complete suite: 186 tests passed with zero failures.
 - Clean universal Release with Swift warnings treated as errors: passed for `x86_64 arm64`.
 - Release diagnostics: the single expected App Intents metadata-extraction skip; no icon or Swift warnings.

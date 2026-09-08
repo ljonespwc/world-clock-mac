@@ -221,7 +221,11 @@ test("product rename changes presentation and acquisition, never user content or
 }) => {
   await page.goto(url(5, 4193));
   await expect(page.locator(".world-name")).toHaveText("Meridian family");
-  await expect(page.locator(".brand")).toHaveText("◉ Other & Name");
+  await expect(page.locator(".brand")).toHaveText("Other & Name");
+  await expect(page.locator(".brand-mark")).toHaveAttribute(
+    "src",
+    /mondo-globe-cta-192\.png/,
+  );
   await expect(
     page
       .getByRole("link", { name: "Get Other & Name for Mac", exact: true })

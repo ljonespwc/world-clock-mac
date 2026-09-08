@@ -87,6 +87,18 @@ function clockNode(value: { digits: string; period: string }, className = "") {
   );
   return node;
 }
+function brandLockup() {
+  const brand = el("span", "brand");
+  const mark = document.createElement("img");
+  mark.className = "brand-mark";
+  mark.src = "/assets/mondo-globe-cta-192.png?v=20260907a";
+  mark.alt = "";
+  mark.width = 26;
+  mark.height = 26;
+  mark.setAttribute("aria-hidden", "true");
+  brand.append(mark, el("span", "brand-name", brandName));
+  return brand;
+}
 function acquisition() {
   const url = acquisitionURL();
   const label = `Get ${brandName} for Mac`;
@@ -233,7 +245,7 @@ async function start() {
   } catch (error) {
     app.replaceChildren();
     const header = el("header", "site-header");
-    header.append(el("span", "brand", `◉ ${brandName}`));
+    header.append(brandLockup());
     app.append(header);
     const section = el("main", "error");
     section.append(
@@ -290,7 +302,7 @@ async function start() {
   document.querySelector<HTMLElement>("#shared-world-note")!.hidden = example;
   app.replaceChildren();
   const header = el("header", "site-header");
-  header.append(el("span", "brand", `◉ ${brandName}`));
+  header.append(brandLockup());
   if (code) {
     const headerAction = el("a", "open-in-mac", `Open in ${brandName}`);
     headerAction.href = nativeShareURL(code);

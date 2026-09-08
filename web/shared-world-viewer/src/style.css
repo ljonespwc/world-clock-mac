@@ -145,10 +145,19 @@ button[aria-pressed="true"] {
   padding: 24px 0 28px;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   color: var(--accent);
   font-size: 22px;
   letter-spacing: 0.3px;
   margin-right: auto;
+}
+.brand-mark {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
 }
 .open-in-mac,
 .get-mac {
@@ -848,6 +857,11 @@ dialog button {
   }
   .brand {
     font-size: 19px;
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 23px;
+    height: 23px;
   }
   .open-in-mac,
   .get-mac {

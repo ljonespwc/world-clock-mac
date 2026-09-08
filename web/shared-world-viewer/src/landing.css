@@ -25,11 +25,11 @@
   text-wrap: balance;
 }
 .page-hero-deck {
-  width: min(100%, 700px);
+  width: 100%;
   margin: 30px auto 0;
   color: #4f5760;
-  font-size: clamp(20px, 1.7vw, 26px);
-  line-height: 1.45;
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.5;
   letter-spacing: -0.35px;
   text-align: center;
 }
@@ -488,9 +488,7 @@
     letter-spacing: -2.4px;
   }
   .page-hero-deck {
-    max-width: 560px;
     margin-top: 24px;
-    font-size: 19px;
   }
   .landing-acquisition {
     margin-top: 28px;

@@ -553,3 +553,17 @@ Durable decisions for the product and its development environment. The product b
 - The exact Organizer-validated `Mondo 1.0 (1)` archive application was installed separately on Hooli and passed focused runtime checks for live current WeatherKit, multi-result place search, immutable Shared World link creation and browser preview, Globe interaction and shared time travel, Return to Now, persistence across quit/relaunch, and representative bright-cloud and night Living Clock scenes.
 - The existing `Toyo Team` World and its places were preserved unchanged. Find Place added nothing; the only remote write was one deliberately created immutable Shared World snapshot.
 - The signed pass closes the immediate runtime-risk follow-up to archive validation. It does not complete the live App Store acquisition destination, exhaustive 30-scene/automatic-rotation review, clean-install beta, metadata, submission, or M11 acceptance.
+
+## 2026-09-08 — Approve the final App Store screenshot set
+
+- Lance approved six final screenshots captured from the signed `Mondo 1.0 (1)` release candidate: Places, Globe, Shared Time Travel at +12 hours, Living Clock daylight, Living Clock night and rain, and Share World.
+- The operational captures retain Lance's chosen window composition; the Living Clock captures preserve the complete cinematic panorama. All exports are exactly `2880 × 1800`, 8-bit RGB PNGs with no alpha channel.
+- The additive fictional **Friends Around the World** World is used throughout. No existing World or place was removed or modified, and no personal share URL is visible.
+- The approved files and contact sheet are preserved under [`release/app-store-screenshots/`](release/app-store-screenshots/). App Store Connect entry, pricing and account-specific answers, clean-install beta, final acquisition verification, submission, commit, and push remain separate gates.
+
+## 2026-09-08 — Close the M11 Living Clock release-package check
+
+- All 30 scene files inside the exact signed `Mondo 1.0 (1)` application are byte-identical to the repository resources, and all repository resources still match the accepted external Gate B catalogue hashes.
+- The focused warnings-as-errors `LivingClockSceneTests` pass 10 tests covering every WeatherKit mapping, the complete 30-cell matrix, bundle loading, foreground treatment, stable rail paging, manual selection, and the 60-second saved-order rotation contract.
+- A complete [`scene contact sheet`](release/living-clock-catalogue-contact-sheet.png) and the approved daylight/night App Store captures show that the accepted `1672 × 941` imagery remains visually strong on Hooli's final target display. Higher-resolution replacement would add bundle cost without demonstrated V1 benefit, so the accepted catalogue remains unchanged.
+- This closes the Living Clock M11 packaging gate. Clean-install beta, App Store Connect metadata and acquisition destination, submission, commit, and push remain separate gates.

@@ -2,7 +2,7 @@
 
 Date: September 8, 2026
 
-Status: Private App Store signing, Xcode Organizer validation, and focused signed-runtime regression pass. Clean-install beta, final store presentation, and submission remain open.
+Status: Private App Store signing, Xcode Organizer validation, focused signed-runtime regression, and final signed-build screenshots pass. Clean-install beta, App Store Connect entry, final acquisition verification, and submission remain open.
 
 ## Release source
 
@@ -72,4 +72,8 @@ The exact validated archive application was installed separately on Hooli as `/U
 
 No existing World or place was added, removed, renamed, or reordered. The only remote write was the deliberately created immutable Shared World snapshot. The pass did not exercise a clean recipient account, exhaustively inspect all 30 Living Clock scenes, prove the automatic 60-second rotation, use a live App Store acquisition destination, begin beta testing, or submit the application.
 
-Still open: complete App Store metadata and screenshots; connect and verify the live App Store destination; run the clean-install and beta gates; finish the full final-display Living Clock catalogue/rotation check; and submit only after Lance's separate authorization.
+The six approved `2880 × 1800` RGB App Store screenshots are preserved under [`release/app-store-screenshots/`](release/app-store-screenshots/) and use one additive fictional World throughout.
+
+The Living Clock release package also passes its final M11 check: all 30 installed signed-bundle scenes are byte-identical to the accepted Gate B catalogue; the focused 10-test mapping, loading, navigation, and rotation suite passes; and the approved daylight/night App Store captures show that the existing resolution remains strong on the final target display. No V1 upscale is justified.
+
+Still open: complete App Store Connect metadata; connect and verify the live App Store destination; run the clean-install and beta gates; and submit only after Lance's separate authorization.

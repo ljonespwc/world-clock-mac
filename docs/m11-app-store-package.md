@@ -2,7 +2,7 @@
 
 Date: September 7, 2026
 
-Status: Prepared for review. Nothing in this document has been entered or published in App Store Connect.
+Status: Metadata prepared for review and the final signed-build screenshots approved. Nothing in this document has been entered or published in App Store Connect.
 
 ## Product record
 
@@ -110,7 +110,7 @@ Before submission, append one fresh fictional Shared World URL for the reviewer.
 
 ## Final screenshot set
 
-Capture the approved signed Release build at one supported 16:10 App Store size, preferably `2880 × 1800`. Use one polished fictional World throughout; do not expose Lance's personal Worlds or transient review fixtures.
+The approved signed Release build was captured at `2880 × 1800` using the additive fictional **Friends Around the World** World. No personal World appears, and no existing World or place was removed or modified. Every final file is an 8-bit RGB PNG with no alpha channel.
 
 Recommended six-image story:
 
@@ -122,6 +122,16 @@ Recommended six-image story:
 6. **Share a World:** Mondo's concise link-sharing panel with a fictional World and no personal URL left readable.
 
 Keep window chrome intentional, avoid cursor/tooltips/focus rings, and confirm every exported PNG is exactly the selected size with no alpha channel before upload.
+
+Durable files:
+
+- [`01-places-2880x1800.png`](release/app-store-screenshots/01-places-2880x1800.png)
+- [`02-globe-2880x1800.png`](release/app-store-screenshots/02-globe-2880x1800.png)
+- [`03-shared-time-travel-2880x1800.png`](release/app-store-screenshots/03-shared-time-travel-2880x1800.png)
+- [`04-living-clock-daylight-2880x1800.png`](release/app-store-screenshots/04-living-clock-daylight-2880x1800.png)
+- [`05-living-clock-night-2880x1800.png`](release/app-store-screenshots/05-living-clock-night-2880x1800.png)
+- [`06-share-world-2880x1800.png`](release/app-store-screenshots/06-share-world-2880x1800.png)
+- [`contact-sheet.png`](release/app-store-screenshots/contact-sheet.png)
 
 ## App Store Connect entry sequence
 
@@ -143,7 +153,6 @@ No demo account is required. Add the final signed build, screenshots, and a fres
 
 - Confirm whether `2026 Lance Jones` matches the Apple account’s legal copyright owner.
 - Confirm the US$19.99 price after beta feedback.
-- Capture and approve the final signed-build screenshots.
 - Create one fresh fictional reviewer link shortly before submission.
 - Confirm export-compliance and DSA answers against the actual account and final archive.
 - Enter and publish these values only after Lance explicitly authorizes App Store Connect changes.

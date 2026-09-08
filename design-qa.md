@@ -481,3 +481,29 @@ final result: passed
 Living Clock's supporting-place phase glyphs now use the scene's neutral secondary foreground instead of inheriting a featured-scene accent/celestial pair. WeatherKit symbols remain native multicolour, real solar data retains amber/cool-blue semantics, and selection is expressed by the existing scene-accent underline. The corresponding Globe marker uses an accent selection ring around a solar/lunar daylight dot; World Import uses accent for Home identity instead of borrowing solar amber.
 
 The Globe detail hierarchy is vertically centred beside Earth whenever its natural content height fits the rail. A compact window retains the 30-point safe inset and scrollable overflow. Windowed Hooli inspection covered the large balanced composition and the constrained fallback; neither treatment changes the globe renderer, atmosphere, detail hierarchy, or information content.
+
+---
+
+# M11 Mondo globe mark integration
+
+## Source and placement
+
+The accepted 1254 x 1254 transparent day-and-night globe remains byte-identical to Lance's selected source. Deterministic derivatives now cover the complete macOS icon catalogue, About, favicon, Apple touch icon, and each of the three website acquisition buttons. The accepted menu-bar SF Symbol and World-specific social preview were deliberately left alone.
+
+## Rendered review
+
+The live local landing page was inspected in the Codex in-app browser at the opening, Mac-benefits, and closing acquisition placements. Each button uses the same real globe asset, 38-point desktop mark, 18-point semibold label, 62-point minimum height, balanced left/right padding, and preserved accessible name. The mark remains legible against the teal button without crowding its label; all three placements match.
+
+The source and every derivative report genuine alpha. The native asset catalogue contains the required 16, 32, 128, 256, and 512 point macOS slots at 1x and 2x. Xcode compiled the catalogue into `AppIcon.icns` with no asset warnings, the built application identifies `AppIcon` in both icon metadata keys, and About now presents that same application icon instead of a separate symbol.
+
+## Verification
+
+- Web format, 63 unit tests, and production build: passed.
+- Native complete suite: 186 tests passed with zero failures.
+- Clean universal Release with Swift warnings treated as errors: passed for `x86_64 arm64`.
+- Release diagnostics: the single expected App Intents metadata-extraction skip; no icon or Swift warnings.
+- Responsive CTA sizing is explicitly covered at the existing narrow breakpoint; direct narrow native icon inspection remains part of Lance's M11 hands-on acceptance.
+
+No P0, P1, or P2 issues remain in the implemented identity-mark slice.
+
+final result: passed

@@ -162,6 +162,15 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
   expect(acquisitionStyles).toHaveLength(3);
   expect(acquisitionStyles[1]).toEqual(acquisitionStyles[0]);
   expect(acquisitionStyles[2]).toEqual(acquisitionStyles[0]);
+  const acquisitionMarks = page.locator(
+    ".landing-acquisition .get-mac .get-mac-mark",
+  );
+  await expect(acquisitionMarks).toHaveCount(3);
+  await expect(acquisitionMarks.first()).toHaveAttribute("alt", "");
+  await expect(acquisitionMarks.first()).toHaveAttribute(
+    "src",
+    /mondo-globe-cta-192\.png/,
+  );
   const acquisitionNoteStyles = await page
     .locator(".page-hero-note")
     .evaluateAll((notes) =>

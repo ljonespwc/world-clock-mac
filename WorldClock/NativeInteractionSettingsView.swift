@@ -249,13 +249,12 @@ struct NativeInteractionSettingsView: View {
   private var aboutContent: some View {
     VStack(alignment: .leading, spacing: 28) {
       HStack(alignment: .center, spacing: 20) {
-        Image(systemName: "globe.americas.fill")
-          .font(.system(size: 52, weight: .light))
-          .foregroundStyle(MeridianVisualStyle.accent)
+        Image(nsImage: NSApplication.shared.applicationIconImage)
+          .resizable()
+          .interpolation(.high)
+          .antialiased(true)
+          .scaledToFit()
           .frame(width: 72, height: 72)
-          .background {
-            Circle().fill(MeridianVisualStyle.accent.opacity(0.08))
-          }
           .accessibilityHidden(true)
 
         VStack(alignment: .leading, spacing: 6) {

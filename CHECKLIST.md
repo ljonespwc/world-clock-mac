@@ -385,6 +385,7 @@ M9 proves the native snapshot, preview, import, and collision-safety foundations
 - [ ] Add the required privacy, weather attribution, support, and legal surfaces without adding analytics or accounts.
 - [ ] Complete a focused release code audit for correctness, unnecessary complexity, dead paths, duplicated state or networking, privacy boundaries, accessibility regressions, and resource behavior; resolve material findings before archive validation.
 - [ ] Complete App Store screenshots, description, keywords, pricing, category, support URL, and privacy answers.
+- [x] Produce and verify the Mondo application icon and web icon family from the selected transparent globe master in `docs/design/mondo-identity/`. Keep the master unchanged; create macOS asset-catalog sizes, favicon and touch-icon derivatives, and any accepted CTA/About use as size-specific exports rather than regenerated artwork. Retain the accepted menu-bar symbol unless native small-size review proves the brand mark clearer.
 - [ ] Test a clean install and upgrade path outside the development account.
 - [ ] Archive and validate the release candidate in Xcode.
 - [ ] Complete a focused TestFlight or external beta pass with recorded findings and fixes.

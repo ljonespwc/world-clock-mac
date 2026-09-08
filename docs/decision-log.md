@@ -453,3 +453,17 @@ Durable decisions for the product and its development environment. The product b
 - Lance then authorized a systematic commit, push, and production deployment of the reviewed Mondo identity source. This authorization does not by itself mark the identity migration accepted, complete the final production-link recipient pass, submit to Apple, or begin another M11 slice.
 - Commit `9b41b05` carried the coordinated native, web, server, asset, test, evidence, and documentation migration to `origin/main`. Vercel production deployment `dpl_4C94uiyAoTkJNDdkNmtdz4hvR7jP` then served the Mondo revision at both final HTTPS names after the three non-secret production identity values were updated.
 - A fresh fictional five-place production World proved the final-domain URL, Mondo-specific metadata and preview asset, exact immutable retrieval, live weather response, removed download route, and `mondoclock://share/CODE` handoff. The remaining gate is Lance's installed-app recipient journey and explicit identity acceptance.
+
+## 2026-09-07 — Select the Mondo day-and-night globe mark
+
+- Lance selected the Atlantic-centred blue-and-gold globe with an S-shaped terminator and one New York beacon as Mondo's source identity artwork. The reviewed 1254 x 1254 RGBA master is preserved unchanged at `docs/design/mondo-identity/mondo-globe-mark-master.png`.
+- The selected file is source artwork, not a finished universal icon. M11 will derive the macOS application icon, website favicon and touch icon, and any accepted About or acquisition-button mark from this one master with deterministic, size-specific treatment and rendered-size review.
+- The existing native Metal globe, Living Clock imagery, Shared World preview art, weather symbols, and product wordmark are separate presentation assets and are not replaced by the logo master. The accepted coloured SF Symbol remains the menu-bar item unless direct native review shows the derived mark is clearer at menu-bar size.
+- Do not regenerate the core globe for each destination. Preserve its geography, blue-gold relationship, terminator, marker, and genuine transparency while simplifying glow and detail only where small sizes require it.
+
+## 2026-09-07 — Integrate the Mondo globe mark across release surfaces
+
+- The selected master now owns the macOS application icon family, the About mark, both website favicons, the Apple touch icon, and all three `Get Mondo for Mac` acquisition buttons. The buttons use a 38-point globe with an 18-point label on desktop and a 34-point globe with a 17-point label in the narrow layout.
+- The application asset catalogue contains every required macOS rendition from 16 x 16 through 1024 x 1024 and compiles into `AppIcon.icns`. The exact master remains unchanged and every derivative retains real alpha.
+- The menu-bar SF Symbol, native Metal globe, Living Clock art, weather glyphs, and World-specific social preview remain intentionally independent. They solve different scale and information problems and are not generic logo placements.
+- Web unit tests, the production web build, the complete 186-test native suite, and a clean warnings-as-errors universal `x86_64 arm64` Release build passed. Direct rendered review covered all three acquisition placements; native packaging review confirmed the named icon catalogue and compiled icon resource. Lance's final native visual acceptance remains part of the M11 gate.

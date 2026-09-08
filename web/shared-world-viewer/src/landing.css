@@ -37,15 +37,30 @@
   margin-top: 34px;
 }
 .landing-acquisition .get-mac {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 62px;
   border-color: #5ccbd36b;
+  border-radius: 12px;
   background: #1d7782;
   box-shadow:
     0 0 0 1px #7ad6db36,
     0 12px 34px #245c6538,
     inset 0 1px 0 #ffffff3d;
   color: #f7ffff;
-  font-size: 15px;
-  padding: 15px 22px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 11px 22px 11px 13px;
+}
+.landing-acquisition .get-mac-mark {
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
 }
 .landing-acquisition .get-mac:hover {
   background: #238794;
@@ -431,6 +446,17 @@
   }
   .landing-acquisition {
     margin-top: 28px;
+  }
+  .landing-acquisition .get-mac {
+    gap: 10px;
+    min-height: 58px;
+    font-size: 17px;
+    padding: 10px 19px 10px 12px;
+  }
+  .landing-acquisition .get-mac-mark {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
   }
   .shared-world-note {
     height: 74px;

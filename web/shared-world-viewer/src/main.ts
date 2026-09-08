@@ -89,19 +89,34 @@ function clockNode(value: { digits: string; period: string }, className = "") {
 }
 function acquisition() {
   const url = acquisitionURL();
+  const label = `Get ${brandName} for Mac`;
+  const decorate = <T extends HTMLElement>(node: T) => {
+    const mark = document.createElement("img");
+    mark.className = "get-mac-mark";
+    mark.src = "/assets/mondo-globe-cta-192.png?v=20260907a";
+    mark.alt = "";
+    mark.width = 38;
+    mark.height = 38;
+    mark.setAttribute("aria-hidden", "true");
+    node.append(mark, el("span", "get-mac-label", label));
+    return node;
+  };
   if (url) {
-    const a = el("a", "get-mac", `Get ${brandName} for Mac`);
+    const a = el("a", "get-mac");
     a.href = url;
     a.rel = "noreferrer";
-    return a;
+    return decorate(a);
   }
-  return button(
-    `Get ${brandName} for Mac`,
-    () => {
-      const dialog = document.querySelector<HTMLDialogElement>("#mac-dialog")!;
-      dialog.showModal();
-    },
-    "get-mac",
+  return decorate(
+    button(
+      "",
+      () => {
+        const dialog =
+          document.querySelector<HTMLDialogElement>("#mac-dialog")!;
+        dialog.showModal();
+      },
+      "get-mac",
+    ),
   );
 }
 const macDialog = el("dialog");

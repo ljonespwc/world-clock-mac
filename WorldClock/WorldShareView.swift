@@ -157,7 +157,7 @@ struct WorldShareView: View {
       }
 
       VStack(alignment: .leading, spacing: 10) {
-        disclosure("Anyone with the link can view this World and download an independent copy.")
+        disclosure("Anyone with the link can view this World and open an independent copy in Mondo.")
         disclosure(
           "The World name, labels, cities, timezones, coordinates, and display preferences are included."
         )

@@ -12,6 +12,7 @@ struct AmbientDisplayView: View {
   @State private var controlsVisible = false
   @State private var featuredEntryID: UUID?
   @State private var isPointerInside = false
+  @State private var panoramaRailAnchorID: UUID?
   @FocusState private var controlsFocused: Bool
   @FocusState private var placeControlsFocused: Bool
 
@@ -76,6 +77,7 @@ struct AmbientDisplayView: View {
         height: proxy.size.height,
         usesAccessibilityTextSize: usesAccessibilityText
       )
+      let insets = contentInsets(for: layout)
 
       ZStack {
         AmbientBackground(
@@ -94,9 +96,10 @@ struct AmbientDisplayView: View {
             phase: phase,
             palette: palette,
             layout: layout,
-            usesEnvironmentalScene: scene != nil
+            usesEnvironmentalScene: scene != nil,
+            availableWidth: max(1, proxy.size.width - insets.leading - insets.trailing)
           )
-          .padding(contentInsets(for: layout))
+          .padding(insets)
           .modifier(AmbientDriftModifier(reduceMotion: effectiveReduceMotion))
           .shadow(
             color: scene?.foregroundTone == .light ? Color.black.opacity(0.52) : .clear,
@@ -151,8 +154,12 @@ struct AmbientDisplayView: View {
     .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: world.id) { _, _ in
       featuredEntryID = world.homeEntry?.id ?? world.orderedEntries.first?.id
+      panoramaRailAnchorID = nil
     }
     .onChange(of: orderedEntryIDs) { _, ids in
+      if let panoramaRailAnchorID, !ids.contains(panoramaRailAnchorID) {
+        self.panoramaRailAnchorID = nil
+      }
       guard let featuredEntryID, ids.contains(featuredEntryID) else {
         self.featuredEntryID = world.homeEntry?.id ?? ids.first
         return
@@ -190,7 +197,8 @@ struct AmbientDisplayView: View {
     phase: AmbientDaylightPhase,
     palette: AmbientPalette,
     layout: AmbientLayoutDecision,
-    usesEnvironmentalScene: Bool
+    usesEnvironmentalScene: Bool,
+    availableWidth: CGFloat
   ) -> some View {
     let navigationEntries = LivingClockRotation.navigationEntries(in: world)
 
@@ -224,7 +232,8 @@ struct AmbientDisplayView: View {
           entries: navigationEntries,
           featuredEntryID: featured.id,
           palette: palette,
-          visibleLimit: layout.remotePlaceLimit + 1
+          visibleLimit: layout.remotePlaceLimit + 1,
+          availableWidth: availableWidth
         )
       }
 
@@ -485,7 +494,8 @@ struct AmbientDisplayView: View {
     entries: [WorldEntry],
     featuredEntryID: UUID,
     palette: AmbientPalette,
-    visibleLimit: Int
+    visibleLimit: Int,
+    availableWidth: CGFloat
   ) -> some View {
     if entries.count <= visibleLimit {
       HStack(alignment: .bottom, spacing: 0) {
@@ -500,8 +510,24 @@ struct AmbientDisplayView: View {
         }
       }
     } else {
+      let visibleCardCount = LivingClockRailPaging.visibleCardCount(
+        availableWidth: availableWidth,
+        maximumVisibleCount: visibleLimit
+      )
+      let cardWidth = LivingClockRailPaging.cardWidth(
+        availableWidth: availableWidth,
+        visibleCardCount: visibleCardCount
+      )
+      let currentStartIndex = panoramaRailAnchorID.flatMap { anchorID in
+        entries.firstIndex(where: { $0.id == anchorID })
+      } ?? 0
+      let maximumStartIndex = LivingClockRailPaging.maximumStartIndex(
+        entryCount: entries.count,
+        visibleCardCount: visibleCardCount
+      )
+
       ScrollView(.horizontal) {
-        HStack(alignment: .bottom, spacing: 28) {
+        HStack(alignment: .bottom, spacing: LivingClockRailPaging.cardSpacing) {
           ForEach(entries) { entry in
             selectablePlaceReading(
               entry,
@@ -509,10 +535,89 @@ struct AmbientDisplayView: View {
               palette: palette,
               compact: false
             )
-            .frame(width: 280, alignment: .center)
+            .frame(width: cardWidth, alignment: .center)
           }
         }
+        .scrollTargetLayout()
       }
+      .scrollIndicators(.hidden)
+      .scrollTargetBehavior(.viewAligned)
+      .scrollPosition(id: $panoramaRailAnchorID, anchor: .leading)
+      .overlay(alignment: .leading) {
+        if currentStartIndex > 0 {
+          panoramaRailChevron(
+            direction: .backward,
+            entries: entries,
+            currentStartIndex: currentStartIndex,
+            visibleCardCount: visibleCardCount
+          )
+          .offset(x: -52)
+        }
+      }
+      .overlay(alignment: .trailing) {
+        if currentStartIndex < maximumStartIndex {
+          panoramaRailChevron(
+            direction: .forward,
+            entries: entries,
+            currentStartIndex: currentStartIndex,
+            visibleCardCount: visibleCardCount
+          )
+          .offset(x: 52)
+        }
+      }
+      .onChange(of: featuredEntryID) { _, newFeaturedID in
+        guard let featuredIndex = entries.firstIndex(where: { $0.id == newFeaturedID }) else {
+          return
+        }
+        let targetIndex = LivingClockRailPaging.startIndexEnsuringVisible(
+          featuredIndex: featuredIndex,
+          currentStartIndex: currentStartIndex,
+          entryCount: entries.count,
+          visibleCardCount: visibleCardCount
+        )
+        guard targetIndex != currentStartIndex else { return }
+        setPanoramaRailAnchor(entries[targetIndex].id)
+      }
+    }
+  }
+
+  private func panoramaRailChevron(
+    direction: LivingClockRailPaging.Direction,
+    entries: [WorldEntry],
+    currentStartIndex: Int,
+    visibleCardCount: Int
+  ) -> some View {
+    let targetIndex = LivingClockRailPaging.targetStartIndex(
+      from: currentStartIndex,
+      direction: direction,
+      entryCount: entries.count,
+      visibleCardCount: visibleCardCount
+    )
+    let movesBackward = direction == .backward
+
+    return Button {
+      setPanoramaRailAnchor(entries[targetIndex].id)
+    } label: {
+      Image(systemName: movesBackward ? "chevron.left" : "chevron.right")
+        .font(.system(size: 18, weight: .semibold))
+        .foregroundStyle(Color.white.opacity(0.96))
+        .frame(width: 42, height: 42)
+        .background(Color.black.opacity(0.44), in: Circle())
+        .overlay {
+          Circle()
+            .stroke(Color.white.opacity(0.22), lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(0.34), radius: 8, y: 2)
+        .contentShape(Circle())
+    }
+    .buttonStyle(.plain)
+    .help(movesBackward ? "Show previous places" : "Show more places")
+    .accessibilityLabel(movesBackward ? "Show previous places" : "Show more places")
+  }
+
+  private func setPanoramaRailAnchor(_ id: UUID) {
+    withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.34)) {
+      panoramaRailAnchorID = id
     }
   }
 

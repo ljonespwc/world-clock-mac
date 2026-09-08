@@ -98,7 +98,7 @@ final class ApplicationState: ObservableObject {
       homeEntryID: id,
       viewPreferences: .defaults
     )
-    guard personal.isValid else { return false }
+    guard Self.isShareableWorld(personal) else { return false }
     guard replaceWorlds([personal], activeWorldID: personal.id) else { return false }
     requiresHomeConfirmation = false
     removableUndo = nil
@@ -214,7 +214,7 @@ final class ApplicationState: ObservableObject {
       homeEntryID: homeEntryID,
       viewPreferences: activeWorld.viewPreferences
     )
-    guard world.isValid else { return nil }
+    guard Self.isShareableWorld(world) else { return nil }
     var updatedWorlds = worlds
     updatedWorlds.append(world)
     guard replaceWorlds(updatedWorlds, activeWorldID: id) else { return nil }
@@ -424,6 +424,7 @@ final class ApplicationState: ObservableObject {
 
     var updatedWorlds = worlds
     updatedWorlds[worldIndex].entries.append(entry)
+    guard Self.isShareableWorld(updatedWorlds[worldIndex]) else { return nil }
     guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return nil }
     removableUndo = nil
     focusedPlace = FocusedPlace(entry: entry)
@@ -456,6 +457,7 @@ final class ApplicationState: ObservableObject {
     updatedWorlds[worldIndex].entries[entryIndex].placeLabel =
       trimmed?.isEmpty == false ? trimmed : nil
     let updatedEntry = updatedWorlds[worldIndex].entries[entryIndex]
+    guard Self.isShareableWorld(updatedWorlds[worldIndex]) else { return false }
     guard replaceWorlds(updatedWorlds, activeWorldID: activeWorldID) else { return false }
     if focusedPlace?.source == .saved(id) {
       focusedPlace = FocusedPlace(entry: updatedEntry)
@@ -555,6 +557,10 @@ final class ApplicationState: ObservableObject {
 
   func clearRemoveUndo() {
     removableUndo = nil
+  }
+
+  private static func isShareableWorld(_ world: World) -> Bool {
+    (try? WorldDocumentCodec.validate(world: world)) != nil
   }
 
   @discardableResult

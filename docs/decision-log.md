@@ -467,3 +467,25 @@ Durable decisions for the product and its development environment. The product b
 - The application asset catalogue contains every required macOS rendition from 16 x 16 through 1024 x 1024 and compiles into `AppIcon.icns`. The exact master remains unchanged and every derivative retains real alpha.
 - The menu-bar SF Symbol, native Metal globe, Living Clock art, weather glyphs, and World-specific social preview remain intentionally independent. They solve different scale and information problems and are not generic logo placements.
 - Web unit tests, the production web build, the complete 186-test native suite, and a clean warnings-as-errors universal `x86_64 arm64` Release build passed. Direct rendered review covered all three acquisition placements; native packaging review confirmed the named icon catalogue and compiled icon resource. Lance's final native visual acceptance remains part of the M11 gate.
+
+## 2026-09-07 — Complete the focused M11 release code audit
+
+- Apple Weather attribution remains in the single accepted Settings/About location. It is not repeated across clock, Globe, Living Clock, search, management, sharing, or import surfaces.
+- The checked-in release entitlement boundary now enables App Sandbox, outbound client networking, and WeatherKit only. No inbound server, broad filesystem, Apple Events, contacts, calendar, camera, microphone, or device-location entitlement is introduced.
+- A signed sandbox build requires the intended Apple developer team and provisioning profile. Those private distribution inputs stay out of source control, so signed sandbox runtime and archive validation remain open M11 gates.
+- Every newly created or edited local World must remain valid under the same bounded private snapshot contract used by Shared World links. First Home, New World, Add Place, and Rename Place now reject mutations that would later fail at Share; valid 64-place Worlds remain supported.
+- The stale Share disclosure about downloading a copy is removed. Public document registration and download UI remain absent; the private versioned codec stays as transport validation rather than a customer-facing file.
+- The audit and evidence are recorded in [`m11-release-code-audit.md`](m11-release-code-audit.md). It completed the source audit only; it did not commit, push, deploy, alter an Apple account, create an archive, upload a build, or complete M11.
+
+## 2026-09-07 — Page larger Worlds through the accepted Living Clock rail
+
+- Preserve the accepted panorama composition at a maximum of six evenly spaced rail positions, including the featured place. Do not shrink or crowd additional saved places into the available width merely because a display is very wide.
+- When a World contains more than six places, provide restrained circular previous and next chevrons at the rail edges. The right control appears while later places remain; the left appears after moving forward. Native trackpad scrolling remains available.
+- Paging never changes persisted World order. Manual selection and the existing 60-second rotation automatically reveal an offscreen featured place without shuffling the cards, and Reduce Motion removes the paging animation.
+- Lance accepted the native nine-place proof. Focused Living Clock coverage passed 25 tests, the complete native suite passed 190 tests, and a clean warnings-as-errors universal `x86_64 arm64` Release build passed on Hooli.
+
+## 2026-09-07 — Open the website and Shared Worlds in Places
+
+- The ordinary Mondo website demo and every Shared World initially open in Places. A sender's saved native `lastUsedView` does not choose the recipient's initial website presentation.
+- Globe remains a first-class view one explicit selection away, and switching views remains fully interactive after the initial render.
+- A regression fixture whose saved view is Globe proves the Places-first rule across Chrome, Firefox, and WebKit. The complete web browser suite passes 147 checks.

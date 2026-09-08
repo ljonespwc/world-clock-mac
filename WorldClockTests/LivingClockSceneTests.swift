@@ -135,6 +135,67 @@ final class LivingClockSceneTests: XCTestCase {
     )
   }
 
+  func testLivingClockRailPagingKeepsOneCardOfContextAndFollowsTheFeaturedPlace() {
+    XCTAssertEqual(
+      LivingClockRailPaging.visibleCardCount(availableWidth: 1_288, maximumVisibleCount: 6),
+      4
+    )
+    XCTAssertEqual(
+      LivingClockRailPaging.visibleCardCount(availableWidth: 2_408, maximumVisibleCount: 6),
+      6
+    )
+    XCTAssertEqual(
+      LivingClockRailPaging.cardWidth(availableWidth: 1_288, visibleCardCount: 4),
+      301
+    )
+
+    XCTAssertEqual(
+      LivingClockRailPaging.targetStartIndex(
+        from: 0,
+        direction: .forward,
+        entryCount: 9,
+        visibleCardCount: 4
+      ),
+      3
+    )
+    XCTAssertEqual(
+      LivingClockRailPaging.targetStartIndex(
+        from: 3,
+        direction: .backward,
+        entryCount: 9,
+        visibleCardCount: 4
+      ),
+      0
+    )
+    XCTAssertEqual(
+      LivingClockRailPaging.targetStartIndex(
+        from: 3,
+        direction: .forward,
+        entryCount: 9,
+        visibleCardCount: 4
+      ),
+      5
+    )
+    XCTAssertEqual(
+      LivingClockRailPaging.startIndexEnsuringVisible(
+        featuredIndex: 5,
+        currentStartIndex: 0,
+        entryCount: 9,
+        visibleCardCount: 4
+      ),
+      2
+    )
+    XCTAssertEqual(
+      LivingClockRailPaging.startIndexEnsuringVisible(
+        featuredIndex: 3,
+        currentStartIndex: 2,
+        entryCount: 9,
+        visibleCardCount: 4
+      ),
+      2
+    )
+  }
+
   func testSceneIdentifierRoundTripsHyphenatedFamilies() {
     let scene = LivingClockScene(phase: .night, family: .lowVisibility)
     XCTAssertEqual(scene.identifier, "night-low-visibility")

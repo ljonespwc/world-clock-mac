@@ -93,6 +93,46 @@ final class PlaceManagementTests: XCTestCase {
   }
 
   @MainActor
+  func testPlaceMutationsCannotCreateAWorldThatSharingWouldReject() throws {
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: PlaceMemoryStore()),
+      startsLiveClock: false
+    )
+    let result = searchResult(
+      id: "bounded-place",
+      name: "Montreal",
+      city: "Montreal",
+      timeZone: "America/Toronto",
+      latitude: 45.5017,
+      longitude: -73.5673
+    )
+    let oversizedLabel = String(
+      repeating: "L",
+      count: WorldDocumentLimits.maximumLabelLength + 1
+    )
+
+    XCTAssertNil(state.addPlace(result, personalLabel: oversizedLabel))
+    XCTAssertFalse(
+      state.renamePlace(id: PersistedApplicationData.vancouverID, label: oversizedLabel)
+    )
+
+    var fullWorld = state.activeWorld
+    let template = try XCTUnwrap(fullWorld.homeEntry)
+    fullWorld.entries = (0..<WorldDocumentLimits.maximumEntryCount).map { order in
+      var entry = template
+      entry.id = UUID()
+      entry.order = order
+      return entry
+    }
+    fullWorld.homeEntryID = fullWorld.entries[0].id
+    XCTAssertTrue(state.replaceWorlds([fullWorld], activeWorldID: fullWorld.id))
+    XCTAssertNoThrow(try WorldDocumentCodec.validate(world: state.activeWorld))
+
+    XCTAssertNil(state.addPlace(result))
+    XCTAssertEqual(state.activeWorld.entries.count, WorldDocumentLimits.maximumEntryCount)
+  }
+
+  @MainActor
   func testRemovingHomeSelectsValidReplacementAndUndoRestoresHome() {
     let state = ApplicationState(
       persistence: WorldPersistence(store: PlaceMemoryStore()),

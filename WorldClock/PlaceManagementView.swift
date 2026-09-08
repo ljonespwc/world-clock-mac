@@ -374,6 +374,8 @@ private struct PlaceRenameView: View {
         Button("Save", action: save)
           .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
           .keyboardShortcut(.defaultAction)
+          .disabled(!canSave)
+          .opacity(canSave ? 1 : 0.34)
       }
       .padding(.top, 24)
     }
@@ -385,7 +387,12 @@ private struct PlaceRenameView: View {
   }
 
   private func save() {
-    _ = applicationState.renamePlace(id: entry.id, label: label)
+    guard canSave, applicationState.renamePlace(id: entry.id, label: label) else { return }
     dismiss()
+  }
+
+  private var canSave: Bool {
+    label.trimmingCharacters(in: .whitespacesAndNewlines).count
+      <= WorldDocumentLimits.maximumLabelLength
   }
 }

@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { encodeFragment } from "../src/document";
 import { exampleWorld } from "../src/example-world";
-import { fixtureBytes, REVIEW_NOW } from "../src/review";
+import { fixture, fixtureBytes, REVIEW_NOW } from "../src/review";
 
 test("homepage shows an explicit public example with a live clock and no import file", async ({
   page,
@@ -102,6 +102,25 @@ test("a World URL parameter uses the supplied snapshot instead of the example", 
   await expect(page.getByRole("link", { name: "Download World" })).toHaveCount(
     0,
   );
+});
+
+test("a shared World always opens in Places even when its saved app view was Globe", async ({
+  page,
+}) => {
+  const snapshot = fixture("five");
+  snapshot.world.viewPreferences.lastUsedView = "globe";
+  const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
+
+  await page.goto("/?world=" + encodeFragment(bytes).slice(7));
+
+  await expect(page.locator(".places")).toBeVisible();
+  await expect(page.locator(".globe-section")).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "▤ Places", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "◎ Globe", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false");
 });
 
 test("invalid and ambiguous World parameters do not fall back to the homepage example", async ({

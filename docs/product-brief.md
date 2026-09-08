@@ -88,6 +88,8 @@ A detachable, resizable, full-screen-capable display intended to remain visible.
 
 The Living Clock advances calmly through the active World's places every 60 seconds. Each visible supporting place is a direct manual destination; selecting it changes the hero and environment immediately and restarts its full interval. Changing the featured place never changes the World's canonical selected instant or persisted order. Automatic advance pauses during direct interaction, keyboard focus, or time exploration.
 
+At panorama sizes, the accepted rail keeps at most six evenly spaced place positions visible, including the featured place. Larger Worlds retain their saved order and use restrained previous/next chevrons to page through the remaining places; automatic rotation brings an offscreen featured place into view without rearranging the rail. Smaller Worlds keep the established composition without unnecessary navigation controls.
+
 ### 5. Worlds
 
 A restrained switcher and editor for named collections of people and places. A World uses the same panel, globe, selected instant, and Living Clock as the personal clock; it is an organizing and sharing layer, not a separate application mode.
@@ -319,6 +321,7 @@ These screens show how Meridian can make the people and places in someone’s wo
 
 - The page is Mondo's front door and sharing surface, not a browser replacement for the Mac app.
 - It presents one immutable World snapshot through the two core views only: the full Places view and the interactive Globe view.
+- The ordinary website demo and every Shared World open in Places, regardless of the sender's last-used native view. Globe remains one explicit selection away.
 - Places supports row selection and synchronized shared time travel. Globe supports place selection, rotation, zoom, accurate markers, and day/night lighting for the same selected instant.
 - Current time, local dates, offsets, relative-day labels, daylight, solar transitions, and globe lighting continue to calculate in the browser from the snapshot's IANA timezones, coordinates, and one selected instant.
 - The viewer is read-only. It has no Find Place, Edit Places, World management, Settings, persistence, or Living Clock controls.

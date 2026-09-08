@@ -281,6 +281,8 @@ struct PlaceSearchView: View {
         Button("Add to World") { savePendingPlace() }
           .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
           .keyboardShortcut(.defaultAction)
+          .disabled(!canSavePendingPlace)
+          .opacity(canSavePendingPlace ? 1 : 0.34)
       }
     }
     .padding(.horizontal, 28)
@@ -439,14 +441,16 @@ struct PlaceSearchView: View {
 
   @MainActor
   private func savePendingPlace() {
-    guard let pendingPlace else { return }
-    guard applicationState.addPlace(pendingPlace, personalLabel: personalLabel) != nil else {
-      returnToSearch()
-      return
-    }
+    guard let pendingPlace, canSavePendingPlace else { return }
+    guard applicationState.addPlace(pendingPlace, personalLabel: personalLabel) != nil else { return }
     _ = applicationState.setWorldView(.globe)
     dismiss()
     onComplete()
+  }
+
+  private var canSavePendingPlace: Bool {
+    personalLabel.trimmingCharacters(in: .whitespacesAndNewlines).count
+      <= WorldDocumentLimits.maximumLabelLength
   }
 
   private func returnToSearch() {

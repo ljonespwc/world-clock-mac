@@ -280,8 +280,7 @@ async function start() {
     return copy;
   }
   let selected = reference.id;
-  let view =
-    world.viewPreferences.lastUsedView === "globe" ? "globe" : "places";
+  let view: "places" | "globe" = "places";
   let globe: Globe | undefined;
   let gestureAnchor: number | null = null;
   let rulerAnchor = now();
@@ -466,7 +465,7 @@ async function start() {
     globe?.focus(entries.find((e) => e.id === id)!);
     update();
   }
-  function setView(next: string) {
+  function setView(next: "places" | "globe") {
     view = next;
     places.hidden = view !== "places";
     globeSection.hidden = view !== "globe";

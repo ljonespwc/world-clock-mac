@@ -42,6 +42,29 @@ final class WorldPersistenceTests: XCTestCase {
     XCTAssertEqual(restored.activeWorld.orderedEntries.map(\.city), ["Victoria"])
   }
 
+  @MainActor
+  func testFirstRunRejectsAHomeThatCouldNotBeShared() {
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: MemoryWorldDataStore()),
+      startsLiveClock: false
+    )
+    let oversizedCity = String(
+      repeating: "V",
+      count: WorldDocumentLimits.maximumCityLength + 1
+    )
+    let invalid = PlaceSearchResult(
+      id: "oversized-home",
+      name: oversizedCity,
+      city: oversizedCity,
+      context: "British Columbia, Canada",
+      timeZoneIdentifier: "America/Vancouver",
+      coordinates: WorldCoordinates(latitude: 48.4284, longitude: -123.3656)
+    )
+
+    XCTAssertFalse(state.confirmFirstRunHome(invalid))
+    XCTAssertTrue(state.requiresHomeConfirmation)
+  }
+
   func testRoundTripPreservesMultipleWorldsActiveWorldEntriesAndPreferences() {
     let store = MemoryWorldDataStore()
     let persistence = WorldPersistence(store: store)

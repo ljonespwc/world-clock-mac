@@ -197,4 +197,23 @@ final class MeridianVisualStyleTests: XCTestCase {
       "https://weather.apple.com/legal-attribution.html"
     )
   }
+
+  func testReleaseEntitlementsKeepTheAppSandboxedWithOnlyOutboundNetworking() throws {
+    let repositoryRoot = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+    let entitlementURL = repositoryRoot
+      .appendingPathComponent("WorldClock")
+      .appendingPathComponent("WorldClock.entitlements")
+    let data = try Data(contentsOf: entitlementURL)
+    let propertyList = try PropertyListSerialization.propertyList(from: data, format: nil)
+    let entitlements = try XCTUnwrap(propertyList as? [String: Any])
+
+    XCTAssertEqual(entitlements["com.apple.security.app-sandbox"] as? Bool, true)
+    XCTAssertEqual(entitlements["com.apple.security.network.client"] as? Bool, true)
+    XCTAssertEqual(entitlements["com.apple.developer.weatherkit"] as? Bool, true)
+    XCTAssertNil(entitlements["com.apple.security.network.server"])
+    XCTAssertNil(entitlements["com.apple.security.files.user-selected.read-only"])
+    XCTAssertNil(entitlements["com.apple.security.files.user-selected.read-write"])
+  }
 }

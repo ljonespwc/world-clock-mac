@@ -200,8 +200,8 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
       }),
     );
   expect(acquisitionNoteStyles).toEqual([
-    { fontSize: "14px", marginTop: "19px" },
-    { fontSize: "14px", marginTop: "19px" },
+    { fontSize: "14px", marginTop: "10px" },
+    { fontSize: "14px", marginTop: "10px" },
   ]);
   for (const width of [390, 820, 1280]) {
     await page.setViewportSize({ width, height: 900 });

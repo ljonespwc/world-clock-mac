@@ -2,7 +2,7 @@
 
 Date: September 8, 2026
 
-Status: Private App Store signing and Xcode Organizer validation pass. Signed runtime regression, beta, and submission remain open.
+Status: Private App Store signing, Xcode Organizer validation, and focused signed-runtime regression pass. Clean-install beta, final store presentation, and submission remain open.
 
 ## Release source
 
@@ -57,4 +57,19 @@ Xcode's validation process necessarily transmitted a temporary validation asset 
 
 The repository project remains manual and unsigned with no developer team, automatic-signing selection, certificate identity, or provisioning-profile value. Xcode's temporary Hooli project rewrite was removed after validation, and the Hooli source checkout returned clean at the archive source revision.
 
-Still open: install and exercise the final signed candidate against live WeatherKit, Shared World links, persistence, and the accepted Living Clock catalogue; complete App Store metadata and screenshots; run the clean-install and beta gates; and submit only after Lance's separate authorization.
+## Focused signed-runtime regression
+
+The exact validated archive application was installed separately on Hooli as `/Users/clockdev/Applications/Mondo Signed RC 1.0 (1).app`, preserving the existing review application. The focused September 8 runtime pass confirmed:
+
+- the existing `Toyo Team` World and all of its saved places loaded without migration or data loss;
+- live current WeatherKit readings appeared across the compact panel;
+- Find Place returned multiple live results for `Oslo` without adding a place;
+- Share World created an immutable link, Preview in Browser opened the correct `mondoclock.com` recipient page, and the shared page retained the World identity, Places default, current-time presentation, and available weather;
+- Globe rendering, labels, current detail, shared time travel, lighting change, out-of-range weather handling, and Return to Now behaved correctly;
+- a graceful quit and relaunch preserved the active World and selected Globe view;
+- Living Clock switched cleanly between a bright cloudy scene and Hanan's night scene with legible hero and rail text; and
+- a settled sample reported 0.2% CPU, about 217 MB RSS, and no established TCP connection.
+
+No existing World or place was added, removed, renamed, or reordered. The only remote write was the deliberately created immutable Shared World snapshot. The pass did not exercise a clean recipient account, exhaustively inspect all 30 Living Clock scenes, prove the automatic 60-second rotation, use a live App Store acquisition destination, begin beta testing, or submit the application.
+
+Still open: complete App Store metadata and screenshots; connect and verify the live App Store destination; run the clean-install and beta gates; finish the full final-display Living Clock catalogue/rotation check; and submit only after Lance's separate authorization.

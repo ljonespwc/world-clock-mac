@@ -547,3 +547,9 @@ Durable decisions for the product and its development environment. The product b
 - Production returned HTTP 200 for the landing, Privacy, and Support pages. A real-browser pass verified the homepage World-name omission across both views, retained shared-World identity, shared Places default, footer destinations, and support email. No post-deployment error logs were present.
 - Support directs recipients to install Mondo and paste the complete shared link through **File → Open Shared World…**; it does not refer to the removed web-view **Open in Mondo** action. Public privacy copy distinguishes 60-minute fresh-weather reuse from the separate two-hour stale fallback.
 - This deployment does not commit or push source, change native state, alter any World, configure Apple signing, enter App Store Connect data, upload a build, or submit Mondo.
+
+## 2026-09-08 — Pass the focused signed-runtime regression
+
+- The exact Organizer-validated `Mondo 1.0 (1)` archive application was installed separately on Hooli and passed focused runtime checks for live current WeatherKit, multi-result place search, immutable Shared World link creation and browser preview, Globe interaction and shared time travel, Return to Now, persistence across quit/relaunch, and representative bright-cloud and night Living Clock scenes.
+- The existing `Toyo Team` World and its places were preserved unchanged. Find Place added nothing; the only remote write was one deliberately created immutable Shared World snapshot.
+- The signed pass closes the immediate runtime-risk follow-up to archive validation. It does not complete the live App Store acquisition destination, exhaustive 30-scene/automatic-rotation review, clean-install beta, metadata, submission, or M11 acceptance.

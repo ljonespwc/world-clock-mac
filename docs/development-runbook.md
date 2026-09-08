@@ -162,10 +162,10 @@ Never log out, restart, or shut down the `lanceclone` session as part of World C
 
 - Passwords, Apple Account credentials, two-factor codes, SSH private keys, signing certificates, provisioning profiles, and here.now credentials never enter the repository or chat.
 - Lance handles private authentication directly in Screen Sharing.
-- Private development signing is configured on Hooli only for the narrow M6 live WeatherKit proof. The repository project stays manual and unsigned, with no developer team, automatic-signing selection, certificate identity, or provisioning-profile value.
+- Private development and App Store distribution signing are configured only in `clockdev`'s Hooli keychain and Xcode account state. The repository project stays manual and unsigned, with no developer team, automatic-signing selection, certificate identity, or provisioning-profile value.
 - The explicit App ID is `com.lancejones.WorldClock`. WeatherKit must be enabled for it in the Apple Developer portal under both **App Capabilities** and **App Services**. If App Services changes, refresh or regenerate the Xcode-managed profile before rebuilding so the embedded profile carries `com.apple.developer.weatherkit = true`.
 - The repository preserves `WorldClock/WorldClock.entitlements` with the WeatherKit entitlement. The certificate and profile remain in Hooli's private keychain/account state.
-- General signing, sandbox, archive, and App Store distribution work remain in M11 unless a future task explicitly narrows that boundary.
+- M11's first signed `1.0 (1)` Organizer archive and App Store validation pass are recorded in [`m11-distribution-readiness.md`](m11-distribution-readiness.md). Signed runtime regression, beta, metadata completion, and submission remain separate gates.
 
 ## Current implementation handoff
 

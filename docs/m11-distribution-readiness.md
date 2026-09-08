@@ -2,7 +2,7 @@
 
 Date: September 8, 2026
 
-Status: Source packaging and unsigned archive preflight pass. Private App Store signing remains open.
+Status: Private App Store signing and Xcode Organizer validation pass. Signed runtime regression, beta, and submission remain open.
 
 ## Release source
 
@@ -37,15 +37,24 @@ The only Release diagnostic was Xcode's expected App Intents metadata skip becau
 
 ## Private signing state
 
-Hooli currently has one valid Apple Development identity and no Apple Distribution identity. Its one installed provisioning profile is a device-bound non-debug profile that does not match `com.lancejones.WorldClock`. No private identifier, certificate, profile, or Apple Account value is stored in this repository.
+Hooli now has valid Apple Development and Apple Distribution identities in `clockdev`'s private login keychain. Xcode created both a development profile and a Mac App Store profile for `com.lancejones.WorldClock`; the Store profile includes WeatherKit and is not device-bound. No private identifier, certificate, profile, team selection, or Apple Account value is stored in this repository.
 
 The public privacy and support pages are deployed at `mondoclock.com` and return their intended Mondo content. Production verification also confirms that the ordinary homepage example omits its synthetic World name in both Places and Globe, while a real shared-World URL retains the sender's World name.
 
-The remaining distribution step is interactive and account-scoped:
+## Signed archive and Organizer validation
 
-1. Create or install one Apple Distribution certificate in the intended developer account.
-2. Create or refresh the Mac App Store provisioning profile for `com.lancejones.WorldClock` with WeatherKit enabled.
-3. Select the intended team and profile for the Release archive on Hooli without committing private signing values.
-4. Archive, inspect the signed entitlements and embedded profile, validate in Xcode Organizer, and only upload after Lance separately authorizes it.
+The September 8 signed pass completed the private distribution prerequisites and produced `Mondo 1.0 (1)` in Xcode Organizer:
 
-This preflight did not alter the Apple developer account, create an archive, upload a build, enter App Store Connect metadata, start a beta, or submit Mondo.
+- Apple Distribution identity created in the intended developer account;
+- Xcode-managed Mac App Store profile created for the stable bundle identifier with WeatherKit enabled;
+- universal `arm64 x86_64` application and dSYM slices;
+- strict local signature verification passed;
+- sandbox, outbound client networking, and WeatherKit entitlements present;
+- no test bundle, preview artifact, or review fixture in the archived application; and
+- Apple App Store validation completed with no errors or warnings.
+
+Xcode's validation process necessarily transmitted a temporary validation asset to App Store Connect. A separate distribution attempt was cancelled after transport while Apple analysis was pending; it did not submit the application for review or release it. An App Store Connect record now exists and must be completed deliberately during the remaining metadata step. Its customer-facing name must be set to the accepted **Mondo Clock** App Store name before submission.
+
+The repository project remains manual and unsigned with no developer team, automatic-signing selection, certificate identity, or provisioning-profile value. Xcode's temporary Hooli project rewrite was removed after validation, and the Hooli source checkout returned clean at the archive source revision.
+
+Still open: install and exercise the final signed candidate against live WeatherKit, Shared World links, persistence, and the accepted Living Clock catalogue; complete App Store metadata and screenshots; run the clean-install and beta gates; and submit only after Lance's separate authorization.

@@ -41,7 +41,8 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 62px;
+  max-width: 100%;
+  min-height: 80px;
   border-color: #5ccbd36b;
   border-radius: 12px;
   background: #1d7782;
@@ -50,10 +51,48 @@
     0 12px 34px #245c6538,
     inset 0 1px 0 #ffffff3d;
   color: #f7ffff;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1;
-  padding: 11px 22px 11px 13px;
+  padding: 16px 20px 16px 16px;
+  text-align: left;
+}
+.get-mac-action,
+.get-mac-purchase {
+  display: grid;
+  gap: 7px;
+}
+.get-mac-purchase {
+  margin-left: 8px;
+  padding-left: 20px;
+  border-left: 1px solid #ffffff40;
+  text-align: center;
+}
+.get-mac-price {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.get-mac-detail {
+  color: #f0fafb;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.purchase-reassurance {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 7px;
+  margin-top: 19px;
+  color: #4f5760;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.purchase-reassurance span {
+  white-space: nowrap;
 }
 .landing-acquisition .get-mac-mark {
   display: block;
@@ -63,16 +102,11 @@
   object-fit: contain;
 }
 .landing-acquisition .get-mac:hover {
-  background: #238794;
+  background: #216f7a;
   box-shadow:
     0 0 0 1px #7ad6db52,
     0 14px 38px #245c6545,
     inset 0 1px 0 #ffffff4a;
-}
-.page-hero-note {
-  margin-top: 11px;
-  color: #636b74;
-  font-size: 13px;
 }
 .shared-world-note {
   position: relative;
@@ -421,7 +455,7 @@
   padding: 116px 0 76px;
   text-align: center;
 }
-.landing-close > p:not(.page-hero-note) {
+.landing-close > p {
   width: fit-content;
   max-width: min(100%, 780px);
   margin-inline: auto;
@@ -462,15 +496,25 @@
     margin-top: 28px;
   }
   .landing-acquisition .get-mac {
-    gap: 10px;
-    min-height: 58px;
-    font-size: 17px;
-    padding: 10px 19px 10px 12px;
+    gap: 9px;
+    min-height: 76px;
+    font-size: 15px;
+    padding: 14px 12px;
+  }
+  .get-mac-purchase {
+    margin-left: 2px;
+    padding-left: 12px;
+  }
+  .get-mac-price {
+    font-size: 19px;
+  }
+  .get-mac-detail {
+    font-size: 11px;
   }
   .landing-acquisition .get-mac-mark {
-    flex-basis: 34px;
-    width: 34px;
-    height: 34px;
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
   }
   .shared-world-note {
     height: 74px;
@@ -551,7 +595,7 @@
     padding: 90px 0 60px;
     text-align: center;
   }
-  .landing-close > p:not(.page-hero-note) {
+  .landing-close > p {
     font-size: 19px;
   }
 }

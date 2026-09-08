@@ -147,10 +147,10 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".page-hero-note")).toHaveCount(2);
-  await expect(page.locator(".page-hero-note")).toHaveText([
-    "macOS 15 or later. No account required.",
-    "macOS 15 or later. No account required.",
+  await expect(page.locator(".purchase-reassurance")).toHaveCount(2);
+  await expect(page.locator(".purchase-reassurance")).toHaveText([
+    "No account required. No ads. No subscription. No in-app purchases.",
+    "No account required. No ads. No subscription. No in-app purchases.",
   ]);
   await expect(page.locator(".mac-feature-grid > li")).toHaveCount(4);
   expect(
@@ -192,7 +192,7 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
     /mondo-globe-cta-192\.png/,
   );
   const acquisitionNoteStyles = await page
-    .locator(".page-hero-note")
+    .locator(".purchase-reassurance")
     .evaluateAll((notes) =>
       notes.map((note) => {
         const style = getComputedStyle(note);
@@ -200,8 +200,8 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
       }),
     );
   expect(acquisitionNoteStyles).toEqual([
-    { fontSize: "13px", marginTop: "11px" },
-    { fontSize: "13px", marginTop: "11px" },
+    { fontSize: "14px", marginTop: "19px" },
+    { fontSize: "14px", marginTop: "19px" },
   ]);
   for (const width of [390, 820, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -220,11 +220,12 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
           decks.every((deck) => getComputedStyle(deck).textAlign === "left"),
         ),
     ).toBe(true);
-    await expect(
-      page.locator(".landing-close > p:not(.page-hero-note)"),
-    ).toHaveCSS("text-align", "center");
+    await expect(page.locator(".landing-close > p")).toHaveCSS(
+      "text-align",
+      "center",
+    );
     const centeredCopy = page.locator(
-      ".page-hero-deck, .story-deck, .landing-close > p:not(.page-hero-note)",
+      ".page-hero-deck, .story-deck, .landing-close > p",
     );
     const copyLayout = await centeredCopy.evaluateAll((elements) =>
       elements.map((element) => {

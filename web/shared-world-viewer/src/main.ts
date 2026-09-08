@@ -105,7 +105,22 @@ function acquisition() {
     mark.width = 38;
     mark.height = 38;
     mark.setAttribute("aria-hidden", "true");
-    node.append(mark, el("span", "get-mac-label", label));
+    const action = el("span", "get-mac-action");
+    action.append(
+      el("span", "get-mac-label", label),
+      el("span", "get-mac-detail", "macOS 15 or later"),
+    );
+    const purchase = el("span", "get-mac-purchase");
+    purchase.append(
+      el("span", "get-mac-price", "US$19.99"),
+      el("span", "get-mac-detail", "One-time purchase"),
+    );
+    node.setAttribute("aria-label", label);
+    node.setAttribute(
+      "aria-description",
+      "US$19.99. One-time purchase. macOS 15 or later.",
+    );
+    node.append(mark, action, purchase);
     return node;
   };
   if (url) {
@@ -144,6 +159,18 @@ document.body.append(macDialog);
 document.querySelector("#page-hero-acquisition")!.append(acquisition());
 document.querySelector("#landing-acquisition")!.append(acquisition());
 document.querySelector("#benefits-acquisition")!.append(acquisition());
+for (const id of ["page-hero-acquisition", "landing-acquisition"]) {
+  const reassurance = el("p", "purchase-reassurance");
+  for (const promise of [
+    "No account required.",
+    "No ads.",
+    "No subscription.",
+    "No in-app purchases.",
+  ]) {
+    reassurance.append(el("span", "", promise), document.createTextNode(" "));
+  }
+  document.getElementById(id)!.append(reassurance);
+}
 animateLandingDisclosures();
 document
   .querySelectorAll<HTMLElement>(".landing-weather-glyph")

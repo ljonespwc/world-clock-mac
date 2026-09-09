@@ -2,12 +2,12 @@
 
 Date: September 8, 2026
 
-Status: Private App Store signing, Xcode Organizer validation, focused signed-runtime regression, final signed-build screenshots, core App Store Connect entry, and internal TestFlight setup pass. Clean-install beta, a few account-specific App Store fields, final acquisition verification, and submission remain open.
+Status: Private App Store signing, Xcode Organizer validation, focused signed-runtime regression, final signed-build screenshots, core App Store Connect entry, and the internal TestFlight build `1.0 (2)` pass are complete. An accepted post-TestFlight Living Clock interaction correction is prepared as source build `1.0 (3)`. Its signed archive, TestFlight verification, App Store build replacement, final account checks, acquisition verification, and submission remain open.
 
 ## Release source
 
 - Product version: `1.0`
-- Build number: `1`
+- Build number: `3`
 - Installed application name: **Mondo**
 - Bundle identifier: `com.lancejones.WorldClock`
 - Minimum system: macOS 15.0
@@ -78,8 +78,16 @@ The Living Clock release package also passes its final M11 check: all 30 install
 
 ## App Store Connect and internal TestFlight state
 
-The September 8 App Store Connect pass saved the accepted product-page metadata, six screenshots, signed build `1.0 (1)`, US$19.99 price, manual-release choice, worldwide availability in all 175 countries and regions, conservative privacy disclosure, and sandbox usage explanations. The privacy disclosure is published. The **Mondo Internal** TestFlight group contains build `1.0 (1)` and Lance is invited with focused test guidance.
+The September 8 App Store Connect pass saved the accepted product-page metadata, six screenshots, signed build `1.0 (1)`, US$19.99 price, manual-release choice, worldwide availability in all 175 countries and regions, conservative privacy disclosure, and sandbox usage explanations. The privacy disclosure is published. The **Mondo Internal** TestFlight group subsequently received build `1.0 (2)`, which Lance installed and tested successfully on his personal Mac.
 
 The five verified Mac accessibility features are saved as a draft; Apple enables publication only after an app version is released. App Store Connect reads `App Uses Non-Exempt Encryption: No` from build `1.0 (1)`, so no export-compliance document is pending. The Free Apps Agreement and all three required tax records are active. The Paid Apps Agreement and Canadian bank account are processing, and Apple's EU Digital Services Act trader verification is in review. The remaining app-specific entry is bounded to reviewer contact details. No version has been added for review or submitted.
 
 Still open: enter the reviewer contact details; confirm the processing agreement, bank account, and DSA review complete successfully; connect and verify the live App Store destination; run the clean-install and beta gates; and submit only after Lance's separate authorization.
+
+## Build 2 TestFlight and Build 3 candidate
+
+Signed `1.0 (2)` passed archive inspection, Apple upload, internal TestFlight installation, and Lance's personal-Mac visual and interaction review. Its signed runtime supplied the two revised Living Clock App Store screenshots: daylight with Forecast open and nighttime with Forecast closed.
+
+Before submission, Lance reopened two interaction decisions. Living Clock now rotates from Home through every saved place every 60 seconds without pointer or keyboard focus suppressing the sequence, and every visible card remains directly selectable whether Forecast is open or closed. Forecast-open, hidden-window, and shared-time-exploration states retain their intentional pauses. The corrected source is `1.0 (3)` and passes 29 focused tests, all 201 tests, and a warnings-as-errors universal `x86_64 arm64` Release build.
+
+Build 3 still requires a signed archive, validation/upload, processing, and a focused TestFlight pass before it can replace build `1.0 (1)` in the App Store version record. The screenshot composition did not change, so the signed Build 2 captures remain accurate for Build 3. No App Review submission has occurred.

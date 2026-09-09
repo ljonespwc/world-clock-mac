@@ -121,6 +121,14 @@ enum LivingClockRotation {
   static let interval: Duration = .seconds(60)
   static let transitionDuration: TimeInterval = 1.2
 
+  static func shouldPause(
+    isVisible: Bool,
+    forecastTrayIsVisible: Bool,
+    selectedInstantMode: SelectedInstantMode
+  ) -> Bool {
+    !isVisible || forecastTrayIsVisible || selectedInstantMode == .exploring
+  }
+
   static func featuredEntry(
     in world: World,
     selectedEntryID: UUID?

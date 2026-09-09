@@ -10,7 +10,6 @@ struct AmbientDisplayView: View {
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
   @State private var featuredEntryID: UUID?
-  @State private var isPointerInside = false
   @State private var remoteStartIndex = 0
   @State private var visibleRemoteCapacity = 5
   @State private var isForecastTrayVisible = false
@@ -18,8 +17,6 @@ struct AmbientDisplayView: View {
   @State private var stripHeight = AmbientWindowPositioning.idealSize.height
   @State private var forecastTransitionGeneration = 0
   @State private var isForecastWindowTransitioning = false
-  @FocusState private var controlsFocused: Bool
-  @FocusState private var placeControlsFocused: Bool
 
   let reviewOverrides: AmbientReviewOverrides?
   let onForecastTrayVisibilityChanged: (Bool) -> Void
@@ -49,12 +46,11 @@ struct AmbientDisplayView: View {
     dynamicTypeSize.isAccessibilitySize || reviewOverrides?.accessibilityText == true
   }
   private var rotationIsPaused: Bool {
-    !isVisible
-      || isPointerInside
-      || placeControlsFocused
-      || controlsFocused
-      || forecastTrayTargetIsVisible
-      || applicationState.selectedInstantMode == .exploring
+    LivingClockRotation.shouldPause(
+      isVisible: isVisible,
+      forecastTrayIsVisible: forecastTrayTargetIsVisible,
+      selectedInstantMode: applicationState.selectedInstantMode
+    )
   }
   private var rotationTaskID: String {
     [
@@ -141,12 +137,6 @@ struct AmbientDisplayView: View {
       .frame(maxHeight: .infinity, alignment: .top)
       .clipped()
       .foregroundStyle(Color.white)
-      .onContinuousHover { hoverPhase in
-        switch hoverPhase {
-        case .active: isPointerInside = true
-        case .ended: isPointerInside = false
-        }
-      }
       .animation(
         effectiveReduceMotion ? nil : .easeInOut(duration: LivingClockRotation.transitionDuration),
         value: scene.identifier
@@ -246,7 +236,6 @@ struct AmbientDisplayView: View {
         Button("Return to Now") { applicationState.returnToLive() }
           .keyboardShortcut("r", modifiers: .command)
           .buttonStyle(AmbientControlButtonStyle(chrome: chrome))
-          .focused($controlsFocused)
           .focusEffectDisabled()
       }
 
@@ -262,7 +251,6 @@ struct AmbientDisplayView: View {
       }
       .buttonStyle(AmbientControlButtonStyle(chrome: chrome))
       .disabled(isForecastWindowTransitioning)
-      .focused($controlsFocused)
       .focusEffectDisabled()
       .help("\(forecastTrayTargetIsVisible ? "Hide" : "Show") the weather outlook for \(featured.city)")
       .accessibilityLabel("Forecast for \(featured.displayName)")
@@ -511,20 +499,13 @@ struct AmbientDisplayView: View {
     )
     .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-    return Group {
-      if forecastTrayTargetIsVisible {
-        Button {
-          guard !isForecastWindowTransitioning else { return }
-          selectFeatured(entry.id)
-        } label: {
-          card
-        }
-        .buttonStyle(.plain)
-        .focused($placeControlsFocused)
-      } else {
-        card
-      }
+    return Button {
+      guard !isForecastWindowTransitioning else { return }
+      selectFeatured(entry.id)
+    } label: {
+      card
     }
+    .buttonStyle(.plain)
     .animation(
       effectiveReduceMotion ? nil : .easeOut(duration: 0.16),
       value: isFeatured
@@ -532,7 +513,7 @@ struct AmbientDisplayView: View {
     .help(
       forecastTrayTargetIsVisible
         ? (isFeatured ? "\(entry.displayName) forecast is shown" : "Show \(entry.displayName) forecast")
-        : "\(entry.displayName)"
+        : (isFeatured ? "\(entry.displayName) is shown" : "Show \(entry.displayName)")
     )
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
@@ -553,7 +534,7 @@ struct AmbientDisplayView: View {
     .accessibilityHint(
       forecastTrayTargetIsVisible
         ? (isFeatured ? "Forecast currently shown" : "Shows this place's forecast")
-        : "Open Forecast to choose this place"
+        : (isFeatured ? "Currently shown" : "Shows this place in Living Clock")
     )
   }
 

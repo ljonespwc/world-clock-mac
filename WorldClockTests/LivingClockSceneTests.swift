@@ -155,6 +155,37 @@ final class LivingClockSceneTests: XCTestCase {
     )
   }
 
+  func testRotationRunsThroughPointerAndKeyboardInteractionButPausesForForecastOrTimeTravel() {
+    XCTAssertFalse(
+      LivingClockRotation.shouldPause(
+        isVisible: true,
+        forecastTrayIsVisible: false,
+        selectedInstantMode: .live
+      )
+    )
+    XCTAssertTrue(
+      LivingClockRotation.shouldPause(
+        isVisible: true,
+        forecastTrayIsVisible: true,
+        selectedInstantMode: .live
+      )
+    )
+    XCTAssertTrue(
+      LivingClockRotation.shouldPause(
+        isVisible: true,
+        forecastTrayIsVisible: false,
+        selectedInstantMode: .exploring
+      )
+    )
+    XCTAssertTrue(
+      LivingClockRotation.shouldPause(
+        isVisible: false,
+        forecastTrayIsVisible: false,
+        selectedInstantMode: .live
+      )
+    )
+  }
+
   func testNavigationPlacesPreserveSavedOrderAndKeepTheFeatureInItsSlot() throws {
     let world = PersistedApplicationData.seed.worlds[0]
     let featured = try XCTUnwrap(world.orderedEntries.dropFirst(2).first)

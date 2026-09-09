@@ -157,29 +157,26 @@ enum LivingClockRotation {
   }
 }
 
-enum LivingClockRailPaging {
+enum LivingClockRailNavigation {
   enum Direction: Equatable {
     case backward
     case forward
   }
 
-  static func targetStartIndex(
-    from currentStartIndex: Int,
+  static func targetEntryID(
+    from selectedEntryID: UUID?,
     direction: Direction,
-    entryCount: Int,
-    visibleCardCount: Int
-  ) -> Int {
-    let maximumStart = maximumStartIndex(
-      entryCount: entryCount,
-      visibleCardCount: visibleCardCount
-    )
-    let current = min(max(currentStartIndex, 0), maximumStart)
-    let step = max(1, visibleCardCount - 1)
+    entryIDs: [UUID]
+  ) -> UUID? {
+    guard !entryIDs.isEmpty else { return nil }
+    let current = entryIDs.firstIndex(of: selectedEntryID ?? entryIDs[0]) ?? 0
     switch direction {
     case .backward:
-      return max(0, current - step)
+      guard current > 0 else { return nil }
+      return entryIDs[current - 1]
     case .forward:
-      return min(maximumStart, current + step)
+      guard current + 1 < entryIDs.count else { return nil }
+      return entryIDs[current + 1]
     }
   }
 

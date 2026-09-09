@@ -29,6 +29,9 @@ test("homepage shows an explicit public example with a live clock and no import 
   );
   await expect(page.locator("#shared-world-note")).toBeHidden();
   await expect(page.locator("#app .get-mac")).toHaveCount(0);
+  await expect(page.locator(".interactive-caption")).toHaveText(
+    "This is Mondo in action. Choose a place, turn the globe, or move everyone through time.",
+  );
   await expect(page.locator(".local-story h2")).toHaveText(
     "Feel closer to the people who matter, wherever they are.",
   );
@@ -50,12 +53,12 @@ test("homepage shows an explicit public example with a live clock and no import 
     page.locator('img[src*="mondo-world-constellations"]'),
   ).toHaveCount(1);
   await expect(
-    page.locator('img[src*="mondo-living-clock-four-phase"]'),
+    page.locator('img[src*="mondo-living-clock-forecast"]'),
   ).toHaveCount(1);
-  await expect(page.locator(".living-clock-samples > li")).toHaveCount(4);
-  await expect(
-    page.locator(".living-clock-samples .weather-glyph"),
-  ).toHaveCount(4);
+  await expect(page.locator(".living-clock-samples")).toHaveCount(0);
+  await expect(page.locator(".living-story .story-deck")).toContainText(
+    "extended forecast",
+  );
   await expect(page.locator('img[src*="meridian-shared-moment"]')).toHaveCount(
     0,
   );
@@ -151,6 +154,12 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
   await expect(page.locator(".purchase-reassurance")).toHaveText([
     "No account required. No ads. No subscription. No in-app purchases.",
     "No account required. No ads. No subscription. No in-app purchases.",
+  ]);
+  await expect(page.locator(".get-mac-price")).toHaveCount(3);
+  await expect(page.locator(".get-mac-price")).toHaveText([
+    "US$14.99",
+    "US$14.99",
+    "US$14.99",
   ]);
   await expect(page.locator(".mac-feature-grid > li")).toHaveCount(4);
   expect(

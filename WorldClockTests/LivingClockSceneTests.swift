@@ -198,36 +198,44 @@ final class LivingClockSceneTests: XCTestCase {
     )
   }
 
-  func testLivingClockRailPagingKeepsOneCardOfContextAndFollowsTheFeaturedPlace() {
-    XCTAssertEqual(
-      LivingClockRailPaging.targetStartIndex(
-        from: 0,
-        direction: .forward,
-        entryCount: 9,
-        visibleCardCount: 4
-      ),
-      3
-    )
-    XCTAssertEqual(
-      LivingClockRailPaging.targetStartIndex(
-        from: 3,
+  func testLivingClockRailChevronsMoveOnePlaceAtATimeWithoutWrapping() {
+    let ids = (0..<7).map { _ in UUID() }
+
+    XCTAssertNil(
+      LivingClockRailNavigation.targetEntryID(
+        from: ids[0],
         direction: .backward,
-        entryCount: 9,
-        visibleCardCount: 4
-      ),
-      0
+        entryIDs: ids
+      )
     )
     XCTAssertEqual(
-      LivingClockRailPaging.targetStartIndex(
-        from: 3,
+      LivingClockRailNavigation.targetEntryID(
+        from: ids[0],
         direction: .forward,
-        entryCount: 9,
-        visibleCardCount: 4
+        entryIDs: ids
       ),
-      5
+      ids[1]
     )
     XCTAssertEqual(
-      LivingClockRailPaging.startIndexEnsuringVisible(
+      LivingClockRailNavigation.targetEntryID(
+        from: ids[6],
+        direction: .backward,
+        entryIDs: ids
+      ),
+      ids[5]
+    )
+    XCTAssertNil(
+      LivingClockRailNavigation.targetEntryID(
+        from: ids[6],
+        direction: .forward,
+        entryIDs: ids
+      )
+    )
+  }
+
+  func testLivingClockRailOnlyScrollsWhenTheFeaturedPlaceLeavesTheViewport() {
+    XCTAssertEqual(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
         featuredIndex: 5,
         currentStartIndex: 0,
         entryCount: 9,
@@ -236,13 +244,62 @@ final class LivingClockSceneTests: XCTestCase {
       2
     )
     XCTAssertEqual(
-      LivingClockRailPaging.startIndexEnsuringVisible(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
         featuredIndex: 3,
         currentStartIndex: 2,
         entryCount: 9,
         visibleCardCount: 4
       ),
       2
+    )
+    XCTAssertEqual(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: 0,
+        currentStartIndex: 2,
+        entryCount: 9,
+        visibleCardCount: 4
+      ),
+      0
+    )
+  }
+
+  func testSevenPlaceRailKeepsItsOrderAndScrollsOnlyForTheSeventhPlace() {
+    let visibleCardCount = 6
+    XCTAssertEqual(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: 5,
+        currentStartIndex: 0,
+        entryCount: 7,
+        visibleCardCount: visibleCardCount
+      ),
+      0
+    )
+    XCTAssertEqual(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: 6,
+        currentStartIndex: 0,
+        entryCount: 7,
+        visibleCardCount: visibleCardCount
+      ),
+      1
+    )
+    XCTAssertEqual(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: 5,
+        currentStartIndex: 1,
+        entryCount: 7,
+        visibleCardCount: visibleCardCount
+      ),
+      1
+    )
+    XCTAssertEqual(
+      LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: 0,
+        currentStartIndex: 1,
+        entryCount: 7,
+        visibleCardCount: visibleCardCount
+      ),
+      0
     )
   }
 

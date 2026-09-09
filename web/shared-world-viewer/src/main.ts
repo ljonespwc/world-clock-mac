@@ -112,13 +112,13 @@ function acquisition() {
     );
     const purchase = el("span", "get-mac-purchase");
     purchase.append(
-      el("span", "get-mac-price", "US$19.99"),
+      el("span", "get-mac-price", "US$14.99"),
       el("span", "get-mac-detail", "One-time purchase"),
     );
     node.setAttribute("aria-label", label);
     node.setAttribute(
       "aria-description",
-      "US$19.99. One-time purchase. macOS 15 or later.",
+      "US$14.99. One-time purchase. macOS 15 or later.",
     );
     node.append(mark, action, purchase);
     return node;
@@ -172,13 +172,6 @@ for (const id of ["page-hero-acquisition", "landing-acquisition"]) {
   document.getElementById(id)!.append(reassurance);
 }
 animateLandingDisclosures();
-document
-  .querySelectorAll<HTMLElement>(".landing-weather-glyph")
-  .forEach((slot) => {
-    const code = slot.dataset.weatherCode;
-    if (!code) return;
-    slot.replaceChildren(weatherGlyph(code, slot.dataset.daylight === "true"));
-  });
 
 async function start() {
   let snapshot: ReturnType<typeof decodeDocument>;

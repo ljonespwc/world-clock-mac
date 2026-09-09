@@ -539,7 +539,7 @@ This is a product constraint, not a complete technical design.
 ### Distribution
 
 - Sandboxed Mac App Store application.
-- Paid upfront; provisional price target is **US$19.99**, subject to positioning and beta feedback.
+- Paid upfront at **US$14.99**, with no subscription.
 - Treat the shared World link as the version 1.0 acquisition surface: it opens without installation, demonstrates the exact World through Places and Globe, and leads prominently to the Mac App Store.
 - After installation, let the same HTTPS link be pasted into the clean-launch/shared-import flow. Do not expose a document download, public file association, or backward-compatibility path for the unused provisional format.
 - Keep direct Slack support out of version 1.0; ordinary links and the standard macOS share sheet are sufficient.

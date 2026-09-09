@@ -10,8 +10,8 @@ struct AmbientDisplayView: View {
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
   @State private var featuredEntryID: UUID?
-  @State private var remoteStartIndex = 0
-  @State private var visibleRemoteCapacity = 5
+  @State private var railStartIndex = 0
+  @State private var visibleCardCapacity = LivingClockStripLayout.maximumVisiblePlaces
   @State private var isForecastTrayVisible = false
   @State private var forecastTrayTargetIsVisible = false
   @State private var stripHeight = AmbientWindowPositioning.idealSize.height
@@ -142,7 +142,17 @@ struct AmbientDisplayView: View {
         value: scene.identifier
       )
       .onChange(of: layout.visiblePlaces, initial: true) { _, visiblePlaces in
-        visibleRemoteCapacity = max(1, visiblePlaces - (world.homeEntry == nil ? 0 : 1))
+        let capacity = max(1, visiblePlaces)
+        visibleCardCapacity = capacity
+        guard let featuredIndex = orderedEntries.firstIndex(where: {
+          $0.id == featuredEntryID
+        }) else { return }
+        railStartIndex = LivingClockRailNavigation.startIndexEnsuringVisible(
+          featuredIndex: featuredIndex,
+          currentStartIndex: railStartIndex,
+          entryCount: orderedEntries.count,
+          visibleCardCount: capacity
+        )
       }
       .onChange(of: proxy.size.height, initial: true) { _, height in
         guard !isForecastTrayVisible, !isForecastWindowTransitioning else { return }
@@ -167,15 +177,21 @@ struct AmbientDisplayView: View {
     .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: world.id) { _, _ in
       featuredEntryID = orderedEntries.first?.id
-      remoteStartIndex = 0
+      railStartIndex = 0
     }
     .onChange(of: orderedEntryIDs) { _, ids in
       guard let featuredEntryID, ids.contains(featuredEntryID) else {
         self.featuredEntryID = ids.first
-        remoteStartIndex = 0
+        railStartIndex = 0
         return
       }
-      remoteStartIndex = min(remoteStartIndex, max(0, ids.count - 2))
+      guard let featuredIndex = ids.firstIndex(of: featuredEntryID) else { return }
+      railStartIndex = LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: featuredIndex,
+        currentStartIndex: railStartIndex,
+        entryCount: ids.count,
+        visibleCardCount: visibleCardCapacity
+      )
     }
     .onChange(of: applicationState.selectedInstantMode) { _, _ in
       synchronizeWeatherActivity()
@@ -267,63 +283,53 @@ struct AmbientDisplayView: View {
     layout: LivingClockStripLayout,
     availableWidth: CGFloat
   ) -> some View {
-    let home = orderedEntries.first
-    let remoteEntries = Array(orderedEntries.dropFirst())
-    let visibleRemoteCount = min(
-      remoteEntries.count,
-      max(0, layout.visiblePlaces - (home == nil ? 0 : 1))
+    let visibleCardCount = min(orderedEntries.count, max(1, layout.visiblePlaces))
+    let safeStart = min(
+      railStartIndex,
+      LivingClockRailNavigation.maximumStartIndex(
+        entryCount: orderedEntries.count,
+        visibleCardCount: visibleCardCount
+      )
     )
-    let safeStart = min(remoteStartIndex, max(0, remoteEntries.count - visibleRemoteCount))
-    let visibleRemoteEntries = Array(
-      remoteEntries.dropFirst(safeStart).prefix(visibleRemoteCount)
-    )
-    let displayedCount = (home == nil ? 0 : 1) + visibleRemoteEntries.count
-    let chevronWidth: CGFloat = remoteEntries.count > visibleRemoteCount ? 34 : 0
+    let visibleEntries = Array(orderedEntries.dropFirst(safeStart).prefix(visibleCardCount))
+    let chevronWidth: CGFloat = orderedEntries.count > visibleCardCount ? 34 : 0
     let totalChevronWidth = chevronWidth * 2
-    let totalSpacing = LivingClockStripLayout.cardSpacing * CGFloat(max(0, displayedCount - 1))
+    let totalSpacing = LivingClockStripLayout.cardSpacing * CGFloat(max(0, visibleEntries.count - 1))
     let cardWidth = max(
       150,
       (availableWidth - layout.horizontalInset * 2 - totalChevronWidth - totalSpacing - 12)
-        / CGFloat(max(1, displayedCount))
+        / CGFloat(max(1, visibleEntries.count))
+    )
+    let previousEntryID = LivingClockRailNavigation.targetEntryID(
+      from: featuredEntryID,
+      direction: .backward,
+      entryIDs: orderedEntryIDs
+    )
+    let nextEntryID = LivingClockRailNavigation.targetEntryID(
+      from: featuredEntryID,
+      direction: .forward,
+      entryIDs: orderedEntryIDs
     )
 
     HStack(spacing: 6) {
       if chevronWidth > 0 {
         railChevron(
           systemName: "chevron.left",
-          label: "Show previous places",
-          enabled: safeStart > 0,
+          label: "Show previous place",
+          enabled: previousEntryID != nil,
           chrome: chrome
         ) {
-          setRemoteStart(
-            LivingClockRailPaging.targetStartIndex(
-              from: safeStart,
-              direction: .backward,
-              entryCount: remoteEntries.count,
-              visibleCardCount: visibleRemoteCount
-            )
-          )
+          guard let previousEntryID else { return }
+          selectFeatured(previousEntryID)
         }
         .frame(width: chevronWidth)
       }
 
       HStack(spacing: LivingClockStripLayout.cardSpacing) {
-        if let home {
-          placeCard(
-            home,
-            isHome: true,
-            isFeatured: home.id == featuredEntryID,
-            palette: palette,
-            chrome: chrome,
-            height: layout.cardHeight
-          )
-          .frame(width: cardWidth)
-        }
-
-        ForEach(visibleRemoteEntries) { entry in
+        ForEach(visibleEntries) { entry in
           placeCard(
             entry,
-            isHome: false,
+            isHome: entry.id == world.homeEntry?.id,
             isFeatured: entry.id == featuredEntryID,
             palette: palette,
             chrome: chrome,
@@ -336,18 +342,12 @@ struct AmbientDisplayView: View {
       if chevronWidth > 0 {
         railChevron(
           systemName: "chevron.right",
-          label: "Show more places",
-          enabled: safeStart + visibleRemoteCount < remoteEntries.count,
+          label: "Show next place",
+          enabled: nextEntryID != nil,
           chrome: chrome
         ) {
-          setRemoteStart(
-            LivingClockRailPaging.targetStartIndex(
-              from: safeStart,
-              direction: .forward,
-              entryCount: remoteEntries.count,
-              visibleCardCount: visibleRemoteCount
-            )
-          )
+          guard let nextEntryID else { return }
+          selectFeatured(nextEntryID)
         }
         .frame(width: chevronWidth)
       }
@@ -609,12 +609,6 @@ struct AmbientDisplayView: View {
     )
   }
 
-  private func setRemoteStart(_ index: Int) {
-    withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.28)) {
-      remoteStartIndex = index
-    }
-  }
-
   private func toggleForecastTray() {
     guard !isForecastWindowTransitioning else { return }
     forecastTransitionGeneration &+= 1
@@ -666,16 +660,13 @@ struct AmbientDisplayView: View {
       return
     }
     featuredEntryID = entryID
-    if selectedIndex > 0 {
-      let remoteIndex = selectedIndex - 1
-      withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.28)) {
-        remoteStartIndex = LivingClockRailPaging.startIndexEnsuringVisible(
-          featuredIndex: remoteIndex,
-          currentStartIndex: remoteStartIndex,
-          entryCount: max(0, orderedEntries.count - 1),
-          visibleCardCount: visibleRemoteCapacity
-        )
-      }
+    withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.28)) {
+      railStartIndex = LivingClockRailNavigation.startIndexEnsuringVisible(
+        featuredIndex: selectedIndex,
+        currentStartIndex: railStartIndex,
+        entryCount: orderedEntries.count,
+        visibleCardCount: visibleCardCapacity
+      )
     }
   }
 }

@@ -2,7 +2,7 @@
 
 Date: September 8, 2026
 
-Status: The product-page metadata, price, privacy disclosure, manual-release choice, sandbox explanations, and internal TestFlight setup are entered in App Store Connect. Signed build `1.0 (2)` passed TestFlight on Lance's personal Mac. Source build `1.0 (3)` contains the final interaction correction, and two revised Living Clock screenshot assets are ready. The Build 3 upload, App Store build and screenshot replacement, final account checks, accessibility pass, reviewer information, acquisition verification, and submission remain open.
+Status: The product-page metadata, price, privacy disclosure, manual-release choice, sandbox explanations, and internal TestFlight setup are entered in App Store Connect. Signed build `1.0 (4)` passed TestFlight on Lance's personal Mac, and two revised Living Clock screenshot assets are ready. App Store build and screenshot replacement, final account checks, accessibility publication, reviewer information, acquisition verification, and submission remain open.
 
 ## Product record
 
@@ -12,13 +12,13 @@ Status: The product-page metadata, price, privacy disclosure, manual-release cho
 | Subtitle                   | Time zones, daylight & weather                                                     |
 | Installed application name | Mondo                                                                              |
 | Bundle identifier          | `com.lancejones.WorldClock`                                                        |
-| Version / build            | `1.0 (3)`                                                                          |
+| Version / build            | `1.0 (4)`                                                                          |
 | Primary language           | English (Canada)                                                                   |
 | Primary category           | Utilities                                                                          |
 | Secondary category         | None                                                                               |
 | Age rating                 | 4+; no objectionable-content categories                                            |
 | Business model             | Paid upfront; no subscription or in-app purchase                                   |
-| Price                      | US$19.99 with App Store equivalents                                                  |
+| Price                      | US$14.99 with App Store equivalents                                                  |
 | Marketing URL              | `https://mondoclock.com/`                                                          |
 | Support URL                | `https://mondoclock.com/support/`                                                  |
 | Privacy policy URL         | `https://mondoclock.com/privacy/`                                                  |
@@ -158,11 +158,11 @@ As of September 8, 2026:
 - App Store name, subtitle, primary category, English (Canada) localization, age rating, third-party content answer, Apple standard licence, and manual release are saved.
 - The original six approved screenshots are uploaded in the intended order and signed build `1.0 (1)` is attached. The two revised Living Clock assets are prepared locally and still need to replace positions 4 and 5 in App Store Connect.
 - Promotional text, description, keywords, support URL, marketing URL, copyright, and review notes are saved.
-- US$19.99 is the saved United States price, with Apple's territory equivalents.
+- US$14.99 is the saved United States price, with Apple's territory equivalents.
 - The privacy policy URL and the conservative Name, Coarse Location, and Other User Content disclosures are published. Each is limited to app functionality, linked when included in a shared snapshot, and not used for tracking.
 - `com.apple.security.network.client` and `com.apple.developer.weatherkit` are listed with narrow usage explanations matching the signed archive.
 - App Store Connect reads `App Uses Non-Exempt Encryption: No` directly from the uploaded builds; no export-compliance document is pending.
-- Internal TestFlight group **Mondo Internal** contains build `1.0 (2)`, which Lance installed and tested successfully on his personal Mac.
+- Internal TestFlight group **Mondo Internal** contains build `1.0 (4)`, which Lance installed and tested successfully on his personal Mac.
 - VoiceOver, Dark Interface, Differentiate Without Color Alone, Sufficient Contrast, and Reduced Motion are saved as the Mac accessibility draft. Apple enables publication only after an app version is released, so the draft cannot yet be published.
 - Worldwide availability is saved for all 175 countries and regions, with each territory marked **Available on App Release**.
 - The Free Apps Agreement is active. The Paid Apps Agreement and Canadian bank account are processing. The Canadian GST/HST Form 506, U.S. Certificate of Foreign Status of Beneficial Owner, and U.S. Form W-8BEN are active. Apple's EU Digital Services Act trader verification is in review.
@@ -170,9 +170,7 @@ As of September 8, 2026:
 
 ## Still required before submission
 
-- Create, validate, and upload the signed `1.0 (3)` archive, then install that exact build through TestFlight.
-- Verify the restored 60-second Home-first sequence, closed-Forecast card selection, Forecast-open pause and selection, overflow chevrons, and the focused keyboard, VoiceOver, Reduce Motion, and larger-text cases on the signed build.
-- Attach build `1.0 (3)` to the App Store version and replace screenshot positions 4 and 5 with the prepared Living Clock assets.
+- Attach signed build `1.0 (4)` to the App Store version and replace screenshot positions 4 and 5 with the prepared Living Clock assets.
 - Retain the five saved accessibility-feature drafts for publication after Apple enables the action for the released app version; this is a post-release task, not a submission blocker.
 - Enter the App Review contact name, phone number, and email after Lance confirms the exact private contact details for transmission.
 - Create one fresh fictional reviewer link shortly before submission.

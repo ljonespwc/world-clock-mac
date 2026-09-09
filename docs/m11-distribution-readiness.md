@@ -2,7 +2,7 @@
 
 Date: September 8, 2026
 
-Status: Private App Store signing, Xcode Organizer validation, focused signed-runtime regression, and final signed-build screenshots pass. Clean-install beta, App Store Connect entry, final acquisition verification, and submission remain open.
+Status: Private App Store signing, Xcode Organizer validation, focused signed-runtime regression, final signed-build screenshots, core App Store Connect entry, and internal TestFlight setup pass. Clean-install beta, a few account-specific App Store fields, final acquisition verification, and submission remain open.
 
 ## Release source
 
@@ -76,4 +76,10 @@ The six approved `2880 × 1800` RGB App Store screenshots are preserved under [`
 
 The Living Clock release package also passes its final M11 check: all 30 installed signed-bundle scenes are byte-identical to the accepted Gate B catalogue; the focused 10-test mapping, loading, navigation, and rotation suite passes; and the approved daylight/night App Store captures show that the existing resolution remains strong on the final target display. No V1 upscale is justified.
 
-Still open: complete App Store Connect metadata; connect and verify the live App Store destination; run the clean-install and beta gates; and submit only after Lance's separate authorization.
+## App Store Connect and internal TestFlight state
+
+The September 8 App Store Connect pass saved the accepted product-page metadata, six screenshots, signed build `1.0 (1)`, US$19.99 price, manual-release choice, worldwide availability in all 175 countries and regions, conservative privacy disclosure, and sandbox usage explanations. The privacy disclosure is published. The **Mondo Internal** TestFlight group contains build `1.0 (1)` and Lance is invited with focused test guidance.
+
+The five verified Mac accessibility features are saved as a draft; Apple enables publication only after an app version is released. App Store Connect reads `App Uses Non-Exempt Encryption: No` from build `1.0 (1)`, so no export-compliance document is pending. The Free Apps Agreement and all three required tax records are active. The Paid Apps Agreement and Canadian bank account are processing, and Apple's EU Digital Services Act trader verification is in review. The remaining app-specific entry is bounded to reviewer contact details. No version has been added for review or submitted.
+
+Still open: enter the reviewer contact details; confirm the processing agreement, bank account, and DSA review complete successfully; connect and verify the live App Store destination; run the clean-install and beta gates; and submit only after Lance's separate authorization.

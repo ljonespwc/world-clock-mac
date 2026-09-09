@@ -28,6 +28,7 @@ enum MeridianVisualStyle {
   static let accentGreen = 0.84
   static let accentBlue = 0.86
   static let accent = Color(red: accentRed, green: accentGreen, blue: accentBlue)
+  static let livingClockSelection = Color(red: 0.59, green: 0.65, blue: 1.0)
   static let live = Color(red: 0.58, green: 0.80, blue: 0.38)
   static let forecast = Color(red: 0.69, green: 0.74, blue: 0.95)
 

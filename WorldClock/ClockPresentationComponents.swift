@@ -12,6 +12,7 @@ struct HomeClockView: View {
   let distanceFromNow: String
   let weather: WeatherPresentation
   let units: MeasurementUnits
+  let onOpenForecast: () -> Void
 
   private var timeZone: TimeZone {
     entry.timeZone ?? TimeZone(secondsFromGMT: 0)!
@@ -55,7 +56,7 @@ struct HomeClockView: View {
     .padding(.trailing, 24)
     .padding(.vertical, 28)
     .foregroundStyle(MeridianVisualStyle.primary)
-    .accessibilityElement(children: .ignore)
+    .accessibilityElement(children: .contain)
     .accessibilityLabel(
       "Home, \(expandedIdentityAccessibility), \(time), \(heroDate), \(instantAccessibilitySummary), \(solarAccessibilitySummary)"
     )
@@ -172,7 +173,7 @@ struct HomeClockView: View {
 
         Spacer(minLength: 4)
 
-        WeatherReadout(presentation: weather, units: units, style: .homeCompact)
+        weatherButton(style: .homeCompact)
       }
 
       DaylightLane(
@@ -186,7 +187,7 @@ struct HomeClockView: View {
     .padding(.horizontal, CompactPanelStyle.horizontalInset)
     .padding(.top, 8)
     .padding(.bottom, 12)
-    .accessibilityElement(children: .ignore)
+    .accessibilityElement(children: .contain)
     .accessibilityLabel(
       "Home, \(entry.displayName), \(entry.city), \(time), \(fullDate), \(instantAccessibilitySummary), \(WeatherCopy.accessibilityDescription(for: weather, units: units)), \(solarAccessibilitySummary)"
     )
@@ -194,6 +195,16 @@ struct HomeClockView: View {
 
   private var solarAccessibilitySummary: String {
     SolarCopy.accessibilitySummary(for: solarSnapshot, in: timeZone)
+  }
+
+  private func weatherButton(style: WeatherReadout.Style) -> some View {
+    Button(action: onOpenForecast) {
+      WeatherReadout(presentation: weather, units: units, style: style)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .help("Open the weather outlook for \(entry.city)")
+    .accessibilityLabel("Open weather outlook for \(entry.city)")
   }
 
   private var instantAccessibilitySummary: String {
@@ -313,6 +324,7 @@ struct WorldEntryRow: View {
   let isSelected: Bool
   let focusBinding: FocusState<UUID?>.Binding
   let onSelect: () -> Void
+  let onOpenForecast: () -> Void
   let onMoveFocus: (Int) -> Void
   let onScrub: (Double, Date) -> Void
   let onIncrement: (Int, TimeTravelIncrement) -> Void
@@ -380,7 +392,7 @@ struct WorldEntryRow: View {
           }
           Text("\(date) · \(relativeDay.label) · \(offset)")
             .font(.title3.weight(.medium))
-          WeatherReadout(presentation: weather, units: units, style: .expanded)
+          weatherButton(style: .expanded)
           DaylightLane(
             snapshot: solarSnapshot,
             selectedDate: selectedDate,
@@ -462,7 +474,7 @@ struct WorldEntryRow: View {
       }
       .frame(width: 120, alignment: .leading)
 
-      WeatherReadout(presentation: weather, units: units, style: .expanded)
+      weatherButton(style: .expanded)
         .frame(width: 160, alignment: .leading)
 
       DaylightLane(
@@ -514,7 +526,7 @@ struct WorldEntryRow: View {
       }
       return .handled
     }
-    .accessibilityElement(children: .ignore)
+    .accessibilityElement(children: .contain)
     .accessibilityLabel(accessibilityLabel)
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     .accessibilityAction { onSelect() }
@@ -555,7 +567,7 @@ struct WorldEntryRow: View {
         .frame(width: 104, alignment: .trailing)
       }
 
-      WeatherReadout(presentation: weather, units: units, style: .compact)
+      weatherButton(style: .compact)
         .frame(maxWidth: .infinity, alignment: .trailing)
 
       DaylightLane(
@@ -586,7 +598,7 @@ struct WorldEntryRow: View {
       Text("\(relativeDay.label) · \(timeZoneAbbreviation) \(offset)")
         .font(.headline.weight(.medium))
         .foregroundStyle(relativeDayColor)
-      WeatherReadout(presentation: weather, units: units, style: .compact)
+      weatherButton(style: .compact)
       DaylightLane(
         snapshot: solarSnapshot,
         selectedDate: selectedDate,
@@ -657,6 +669,16 @@ struct WorldEntryRow: View {
         : MeridianVisualStyle.forecast
     }
     return relativeDay == .today ? MeridianVisualStyle.live : MeridianVisualStyle.forecast
+  }
+
+  private func weatherButton(style: WeatherReadout.Style) -> some View {
+    Button(action: onOpenForecast) {
+      WeatherReadout(presentation: weather, units: units, style: style)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .help("Open the weather outlook for \(entry.city)")
+    .accessibilityLabel("Open weather outlook for \(entry.city)")
   }
 
   private var accessibilityLabel: String {

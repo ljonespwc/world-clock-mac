@@ -27,10 +27,11 @@ struct LiveWeatherProvider: WeatherProviding {
       latitude: coordinates.latitude,
       longitude: coordinates.longitude
     )
-    let (current, hourly) = try await service.weather(
+    let (current, hourly, daily) = try await service.weather(
       for: providerLocation,
       including: .current,
-      .hourly
+      .hourly,
+      .daily
     )
     let fetchedAt = nowProvider()
 
@@ -39,7 +40,13 @@ struct LiveWeatherProvider: WeatherProviding {
         date: current.date,
         temperature: current.temperature,
         condition: current.condition,
-        symbolName: current.symbolName
+        symbolName: current.symbolName,
+        apparentTemperature: current.apparentTemperature,
+        precipitationChance: nil,
+        humidity: current.humidity,
+        wind: current.wind,
+        visibility: current.visibility,
+        uvIndex: current.uvIndex.value
       ),
       currentExpiresAt: WeatherFreshness.expiration(
         providerDate: current.metadata.expirationDate,
@@ -50,11 +57,33 @@ struct LiveWeatherProvider: WeatherProviding {
           date: $0.date,
           temperature: $0.temperature,
           condition: $0.condition,
-          symbolName: $0.symbolName
+          symbolName: $0.symbolName,
+          apparentTemperature: $0.apparentTemperature,
+          precipitationChance: $0.precipitationChance,
+          humidity: $0.humidity,
+          wind: $0.wind,
+          visibility: $0.visibility,
+          uvIndex: $0.uvIndex.value
         )
       },
       hourlyExpiresAt: WeatherFreshness.expiration(
         providerDate: hourly.metadata.expirationDate,
+        fetchedAt: fetchedAt
+      ),
+      daily: daily.forecast.map {
+        WeatherDayReading(
+          date: $0.date,
+          lowTemperatureCelsius: $0.lowTemperature.converted(to: .celsius).value,
+          highTemperatureCelsius: $0.highTemperature.converted(to: .celsius).value,
+          conditionCode: $0.condition.rawValue,
+          conditionDescription: $0.condition.description,
+          accessibilityDescription: $0.condition.accessibilityDescription,
+          symbolName: $0.symbolName,
+          precipitationChance: $0.precipitationChance
+        )
+      },
+      dailyExpiresAt: WeatherFreshness.expiration(
+        providerDate: daily.metadata.expirationDate,
         fetchedAt: fetchedAt
       ),
       fetchedAt: fetchedAt
@@ -75,7 +104,13 @@ struct LiveWeatherProvider: WeatherProviding {
     date: Date,
     temperature: Measurement<UnitTemperature>,
     condition: WeatherCondition,
-    symbolName: String
+    symbolName: String,
+    apparentTemperature: Measurement<UnitTemperature>,
+    precipitationChance: Double?,
+    humidity: Double,
+    wind: Wind,
+    visibility: Measurement<UnitLength>,
+    uvIndex: Int
   ) -> WeatherReading {
     WeatherReading(
       date: date,
@@ -83,7 +118,14 @@ struct LiveWeatherProvider: WeatherProviding {
       conditionCode: condition.rawValue,
       conditionDescription: condition.description,
       accessibilityDescription: condition.accessibilityDescription,
-      symbolName: symbolName
+      symbolName: symbolName,
+      apparentTemperatureCelsius: apparentTemperature.converted(to: .celsius).value,
+      precipitationChance: precipitationChance,
+      humidity: humidity,
+      windSpeedKilometresPerHour: wind.speed.converted(to: .kilometersPerHour).value,
+      windDirection: wind.compassDirection.abbreviation,
+      visibilityKilometres: visibility.converted(to: .kilometers).value,
+      uvIndex: uvIndex
     )
   }
 }

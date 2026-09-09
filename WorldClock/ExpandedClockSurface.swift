@@ -9,6 +9,8 @@ struct ExpandedClockSurface: View {
   @State private var isVisible = false
   @FocusState private var focusedEntryID: UUID?
 
+  let onOpenForecast: (WorldEntry) -> Void
+
   private var world: World { applicationState.activeWorld }
   private var homeTimeZone: TimeZone {
     world.homeEntry?.timeZone ?? TimeZone(secondsFromGMT: 0)!
@@ -37,7 +39,8 @@ struct ExpandedClockSurface: View {
             instantMode: applicationState.selectedInstantMode,
             distanceFromNow: distanceFromNow,
             weather: weather(for: homeEntry),
-            units: world.viewPreferences.units
+            units: world.viewPreferences.units,
+            onOpenForecast: { onOpenForecast(homeEntry) }
           )
         }
         .frame(
@@ -124,6 +127,7 @@ struct ExpandedClockSurface: View {
       isSelected: applicationState.focusedPlace?.source == .saved(entry.id),
       focusBinding: $focusedEntryID,
       onSelect: { applicationState.focusSavedPlace(id: entry.id) },
+      onOpenForecast: { onOpenForecast(entry) },
       onMoveFocus: { direction in moveFocus(from: entry.id, direction: direction) },
       onScrub: { fraction, anchor in
         applicationState.explore(

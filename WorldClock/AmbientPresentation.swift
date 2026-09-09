@@ -41,30 +41,6 @@ enum AmbientDaylightClassifier {
   }
 }
 
-enum AmbientLayoutKind: Equatable, Sendable {
-  case panorama
-  case landscape
-  case compact
-}
-
-enum AmbientHeroPlacement: Equatable, Sendable {
-  case leading
-  case centered
-  case trailing
-
-  static func resolve(
-    phase: AmbientDaylightPhase,
-    usesEnvironmentalScene: Bool
-  ) -> AmbientHeroPlacement {
-    if usesEnvironmentalScene { return .leading }
-    switch phase {
-    case .day: return .leading
-    case .twilight: return .centered
-    case .night: return .trailing
-    }
-  }
-}
-
 struct AmbientReviewOverrides: Equatable, Sendable {
   var reduceMotion = false
   var increasedContrast = false
@@ -72,57 +48,57 @@ struct AmbientReviewOverrides: Equatable, Sendable {
   var scene: LivingClockScene?
 }
 
-struct AmbientLayoutDecision: Equatable, Sendable {
-  let kind: AmbientLayoutKind
-  let remotePlaceLimit: Int
-  let usesHorizontalRemotePlaces: Bool
+struct LivingClockStripLayout: Equatable, Sendable {
+  static let maximumVisiblePlaces = 6
+  static let cardSpacing: CGFloat = 10
+
+  let visiblePlaces: Int
+  let cardHeight: CGFloat
+  let horizontalInset: CGFloat
 
   static func resolve(
     width: CGFloat,
-    height: CGFloat,
     usesAccessibilityTextSize: Bool
-  ) -> AmbientLayoutDecision {
-    if !usesAccessibilityTextSize, width >= 1_180, height >= 680 {
-      return AmbientLayoutDecision(
-        kind: .panorama,
-        remotePlaceLimit: 5,
-        usesHorizontalRemotePlaces: true
+  ) -> LivingClockStripLayout {
+    if usesAccessibilityTextSize {
+      return LivingClockStripLayout(
+        visiblePlaces: width >= 1_180 ? 4 : 3,
+        cardHeight: 250,
+        horizontalInset: width >= 900 ? 24 : 16
       )
     }
-    if width >= 760, height >= 500 {
-      return AmbientLayoutDecision(
-        kind: .landscape,
-        remotePlaceLimit: usesAccessibilityTextSize ? 2 : 3,
-        usesHorizontalRemotePlaces: !usesAccessibilityTextSize
-      )
+    let visiblePlaces: Int
+    switch width {
+    case 1_180...: visiblePlaces = 6
+    case 940...: visiblePlaces = 5
+    case 760...: visiblePlaces = 4
+    default: visiblePlaces = 3
     }
-    if !usesAccessibilityTextSize, width >= 1_100 {
-      return AmbientLayoutDecision(
-        kind: .compact,
-        remotePlaceLimit: 5,
-        usesHorizontalRemotePlaces: true
-      )
-    }
-    return AmbientLayoutDecision(
-      kind: .compact,
-      remotePlaceLimit: 2,
-      usesHorizontalRemotePlaces: false
+    return LivingClockStripLayout(
+      visiblePlaces: visiblePlaces,
+      cardHeight: 218,
+      horizontalInset: width >= 900 ? 24 : 16
     )
   }
 }
 
-struct AmbientHomeIdentity: Equatable, Sendable {
-  let primary: String
-  let secondary: String
-
-  static func resolve(entry: WorldEntry, date: String) -> AmbientHomeIdentity {
-    if entry.displayName == entry.city {
-      return AmbientHomeIdentity(primary: entry.city, secondary: date)
-    }
-    return AmbientHomeIdentity(
-      primary: entry.displayName,
-      secondary: "\(entry.city) · \(date)"
-    )
+enum LivingClockCardCopy {
+  static func dateLine(
+    at date: Date,
+    entryTimeZone: TimeZone,
+    homeTimeZone: TimeZone,
+    locale: Locale = Locale(identifier: "en_US_POSIX")
+  ) -> String {
+    let relationship = WorldTime.relativeDay(
+      at: date,
+      entryTimeZone: entryTimeZone,
+      homeTimeZone: homeTimeZone
+    ).label.uppercased()
+    let formatter = DateFormatter()
+    formatter.locale = locale
+    formatter.timeZone = entryTimeZone
+    formatter.setLocalizedDateFormatFromTemplate("MMM d")
+    return "\(relationship) · \(formatter.string(from: date).uppercased())"
   }
 }
 
@@ -252,36 +228,6 @@ enum AmbientSolarCopy {
   ) -> String {
     guard let date else { return "—" }
     return WorldTime.timeString(at: date, in: timeZone, clockFormat: clockFormat)
-  }
-}
-
-enum AmbientDrift {
-  static let interval: Duration = .seconds(11 * 60)
-  static let maximumOffset: CGFloat = 7
-
-  private static let unitOffsets: [CGPoint] = [
-    .zero,
-    CGPoint(x: 0.65, y: -0.35),
-    CGPoint(x: -0.45, y: 0.55),
-    CGPoint(x: 0.25, y: 0.75),
-    CGPoint(x: -0.75, y: -0.2),
-    CGPoint(x: 0.5, y: 0.35),
-    CGPoint(x: -0.2, y: -0.7),
-    CGPoint(x: 0.75, y: 0.05),
-    .zero,
-  ]
-
-  static func offset(step: Int, reduceMotion: Bool) -> CGPoint {
-    guard !reduceMotion else { return .zero }
-    let index = abs(step) % unitOffsets.count
-    return CGPoint(
-      x: unitOffsets[index].x * maximumOffset,
-      y: unitOffsets[index].y * maximumOffset
-    )
-  }
-
-  static func isWithinBounds(_ offset: CGPoint) -> Bool {
-    abs(offset.x) <= maximumOffset && abs(offset.y) <= maximumOffset
   }
 }
 

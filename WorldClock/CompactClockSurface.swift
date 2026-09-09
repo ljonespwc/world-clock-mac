@@ -43,6 +43,7 @@ struct CompactClockSurface: View {
   let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
+  let onOpenForecast: (WorldEntry) -> Void
   let onManageWorlds: () -> Void
   let onShareWorld: () -> Void
 
@@ -111,9 +112,11 @@ struct CompactClockSurface: View {
         } label: {
           MeridianWorldMenuLabel(worldName: world.name, compact: true)
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .tint(MeridianVisualStyle.accent)
         .meridianWorldMenuChrome(compact: true)
+        .focusEffectDisabled()
         .help("Switch or manage Worlds")
         .accessibilityLabel("Active World, \(world.name)")
         .accessibilityHint("Switch or manage Worlds")
@@ -142,7 +145,8 @@ struct CompactClockSurface: View {
           instantMode: applicationState.selectedInstantMode,
           distanceFromNow: distanceFromNow,
           weather: weather(for: homeEntry),
-          units: world.viewPreferences.units
+          units: world.viewPreferences.units,
+          onOpenForecast: { onOpenForecast(homeEntry) }
         )
       }
 
@@ -209,7 +213,7 @@ struct CompactClockSurface: View {
         .accessibilityHint("Opens Find Place in the standard Mondo window")
 
         compactAction("Living Clock", symbol: "display", action: onOpenAmbient)
-        .accessibilityHint("Opens Living Clock in a detachable, full-screen-capable window")
+        .accessibilityHint("Opens Living Clock in a compact, detachable strip")
 
         compactAction("Settings…", symbol: "gearshape", action: onOpenSettings)
         .accessibilityHint("Opens Mondo settings")
@@ -274,6 +278,7 @@ struct CompactClockSurface: View {
       isSelected: applicationState.focusedPlace?.source == .saved(entry.id),
       focusBinding: $focusedEntryID,
       onSelect: { applicationState.focusSavedPlace(id: entry.id) },
+      onOpenForecast: { onOpenForecast(entry) },
       onMoveFocus: { direction in moveFocus(from: entry.id, direction: direction) },
       onScrub: { _, _ in },
       onIncrement: { _, _ in }

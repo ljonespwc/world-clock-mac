@@ -39,7 +39,7 @@ struct WeatherCacheRecord: Codable, Equatable, Sendable {
 }
 
 struct WeatherCacheEnvelope: Codable, Equatable, Sendable {
-  static let currentVersion = 1
+  static let currentVersion = 2
 
   let version: Int
   let records: [WeatherCacheRecord]

@@ -19,6 +19,8 @@ struct IntegratedGlobeView: View {
   @State private var isVisible = false
   @State private var markerLayoutDecisions: [String: GlobeMarkerLayoutDecision] = [:]
 
+  let onOpenForecast: (WorldEntry) -> Void
+
   private var world: World { applicationState.activeWorld }
   private var focusedPlace: FocusedPlace? { applicationState.focusedPlace }
   private var isExploring: Bool { applicationState.selectedInstantMode == .exploring }
@@ -127,11 +129,20 @@ struct IntegratedGlobeView: View {
             globeIdentity(focusedPlace, timeZone: timeZone)
 
             GlobeDetailSection(title: "Weather") {
-              WeatherReadout(
-                presentation: focusedWeather,
-                units: world.viewPreferences.units,
-                style: .expanded
-              )
+              Button {
+                if let entry = savedEntry(for: focusedPlace) {
+                  onOpenForecast(entry)
+                }
+              } label: {
+                WeatherReadout(
+                  presentation: focusedWeather,
+                  units: world.viewPreferences.units,
+                  style: .expanded
+                )
+              }
+              .buttonStyle(.plain)
+              .disabled(savedEntry(for: focusedPlace) == nil)
+              .help("Open the weather outlook for \(focusedPlace.name)")
 
               if isExploring {
                 WeatherModeSummary(
@@ -446,6 +457,11 @@ struct IntegratedGlobeView: View {
     case .search:
       break
     }
+  }
+
+  private func savedEntry(for place: FocusedPlace) -> WorldEntry? {
+    guard case .saved(let id) = place.source else { return nil }
+    return world.entries.first(where: { $0.id == id })
   }
 
   private func coordinateDescription(_ coordinates: WorldCoordinates) -> String {

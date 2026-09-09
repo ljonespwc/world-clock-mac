@@ -48,16 +48,45 @@ struct AmbientPalette {
   }
 }
 
+struct AmbientChromePalette {
+  let primary: Color
+  let secondary: Color
+  let fill: Color
+  let stroke: Color
+  let shadow: Color
+
+  static func resolve(
+    phase: AmbientDaylightPhase,
+    increasedContrast: Bool
+  ) -> AmbientChromePalette {
+    let fillOpacity: Double
+    switch phase {
+    case .day:
+      fillOpacity = increasedContrast ? 0.78 : 0.52
+    case .twilight:
+      fillOpacity = increasedContrast ? 0.72 : 0.42
+    case .night:
+      fillOpacity = increasedContrast ? 0.68 : 0.34
+    }
+
+    return AmbientChromePalette(
+      primary: .white,
+      secondary: Color.white.opacity(increasedContrast ? 0.94 : 0.78),
+      fill: Color.black.opacity(fillOpacity),
+      stroke: Color.white.opacity(increasedContrast ? 0.46 : 0.24),
+      shadow: Color.black.opacity(increasedContrast ? 0.50 : 0.32)
+    )
+  }
+}
+
 struct AmbientBackground: View {
-  let phase: AmbientDaylightPhase
-  let scene: LivingClockScene?
+  let scene: LivingClockScene
   let palette: AmbientPalette
-  let increasedContrast: Bool
 
   var body: some View {
     GeometryReader { proxy in
       ZStack {
-        if let image = scene?.image() {
+        if let image = scene.image() {
           Image(nsImage: image)
             .resizable()
             .scaledToFill()
@@ -71,45 +100,6 @@ struct AmbientBackground: View {
           )
         }
 
-        if scene == nil {
-          AmbientCelestialArtwork(
-            phase: phase,
-            increasedContrast: increasedContrast
-          )
-
-          switch phase {
-          case .day:
-            Ellipse()
-              .stroke(palette.accent.opacity(0.24), lineWidth: 1)
-              .frame(width: proxy.size.width * 1.08, height: proxy.size.height * 0.74)
-              .offset(x: proxy.size.width * 0.15, y: proxy.size.height * 0.31)
-
-          case .twilight:
-            Rectangle()
-              .fill(
-                LinearGradient(
-                  colors: [.clear, palette.celestial.opacity(0.16), .clear],
-                  startPoint: .leading,
-                  endPoint: .trailing
-                )
-              )
-              .frame(height: 2)
-              .offset(y: proxy.size.height * 0.29)
-
-          case .night:
-            Ellipse()
-              .stroke(
-                LinearGradient(
-                  colors: [.clear, palette.accent.opacity(0.54), .clear],
-                  startPoint: .leading,
-                  endPoint: .trailing
-                ),
-                lineWidth: 1
-              )
-              .frame(width: proxy.size.width * 1.05, height: proxy.size.height * 0.58)
-              .offset(x: proxy.size.width * 0.33, y: proxy.size.height * 0.23)
-          }
-        }
       }
     }
     .ignoresSafeArea()
@@ -117,49 +107,24 @@ struct AmbientBackground: View {
   }
 }
 
-struct AmbientDriftModifier: ViewModifier {
-  let reduceMotion: Bool
-  @State private var step = 0
-
-  func body(content: Content) -> some View {
-    let offset = AmbientDrift.offset(step: step, reduceMotion: reduceMotion)
-    content
-      .offset(x: offset.x, y: offset.y)
-      .task(id: reduceMotion) {
-        step = 0
-        guard !reduceMotion else { return }
-        while !Task.isCancelled {
-          do {
-            try await Task.sleep(for: AmbientDrift.interval)
-          } catch {
-            return
-          }
-          guard !Task.isCancelled else { return }
-          withAnimation(.easeInOut(duration: 4)) {
-            step &+= 1
-          }
-        }
-      }
-  }
-}
-
 struct AmbientControlButtonStyle: ButtonStyle {
-  let palette: AmbientPalette
+  let chrome: AmbientChromePalette
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .font(.system(size: 14, weight: .medium))
-      .foregroundStyle(palette.primary)
+      .foregroundStyle(chrome.primary)
       .padding(.horizontal, 14)
       .frame(minHeight: MeridianNavigationStyle.height)
       .background {
         RoundedRectangle(cornerRadius: MeridianNavigationStyle.cornerRadius, style: .continuous)
-          .fill(palette.accent.opacity(configuration.isPressed ? 0.24 : 0.12))
+          .fill(chrome.fill.opacity(configuration.isPressed ? 0.84 : 1))
       }
       .overlay {
         RoundedRectangle(cornerRadius: MeridianNavigationStyle.cornerRadius, style: .continuous)
-          .stroke(palette.accent.opacity(0.44), lineWidth: 1)
+          .stroke(chrome.stroke, lineWidth: 1)
       }
+      .shadow(color: chrome.shadow, radius: 8, y: 2)
       .scaleEffect(configuration.isPressed ? 0.985 : 1)
       .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
   }

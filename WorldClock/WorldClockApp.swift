@@ -184,4 +184,12 @@ private final class MeridianAppDelegate: NSObject, NSApplicationDelegate {
       userInfo: ["url": url]
     )
   }
+
+  func applicationShouldHandleReopen(
+    _ sender: NSApplication,
+    hasVisibleWindows flag: Bool
+  ) -> Bool {
+    NotificationCenter.default.post(name: .mondoReopenApplication, object: nil)
+    return false
+  }
 }

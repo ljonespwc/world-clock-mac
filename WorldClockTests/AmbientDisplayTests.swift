@@ -303,147 +303,133 @@ final class AmbientDisplayTests: XCTestCase {
     XCTAssertTrue(label.contains("17°C"))
   }
 
-  func testResponsiveCompositionRecomposesRatherThanScalingOneCanvas() {
+  func testStripLayoutShowsSixPlacesAtNormalWidthAndRecomposesForSmallerWindows() {
     XCTAssertEqual(
-      AmbientLayoutDecision.resolve(width: 1_600, height: 900, usesAccessibilityTextSize: false),
-      AmbientLayoutDecision(kind: .panorama, remotePlaceLimit: 5, usesHorizontalRemotePlaces: true)
+      LivingClockStripLayout.resolve(width: 1_200, usesAccessibilityTextSize: false).visiblePlaces,
+      6
     )
     XCTAssertEqual(
-      AmbientLayoutDecision.resolve(width: 900, height: 620, usesAccessibilityTextSize: false).kind,
-      .landscape
+      LivingClockStripLayout.resolve(width: 1_000, usesAccessibilityTextSize: false).visiblePlaces,
+      5
     )
-    let accessibility = AmbientLayoutDecision.resolve(
-      width: 900,
-      height: 620,
+    XCTAssertEqual(
+      LivingClockStripLayout.resolve(width: 800, usesAccessibilityTextSize: false).visiblePlaces,
+      4
+    )
+    let accessibility = LivingClockStripLayout.resolve(
+      width: 1_200,
       usesAccessibilityTextSize: true
     )
-    XCTAssertEqual(accessibility.remotePlaceLimit, 2)
-    XCTAssertFalse(accessibility.usesHorizontalRemotePlaces)
-    XCTAssertEqual(
-      AmbientLayoutDecision.resolve(width: 650, height: 430, usesAccessibilityTextSize: false).kind,
-      .compact
-    )
-    let wideCompact = AmbientLayoutDecision.resolve(
-      width: 1_600,
-      height: 430,
-      usesAccessibilityTextSize: false
-    )
-    XCTAssertEqual(wideCompact.kind, .compact)
-    XCTAssertEqual(wideCompact.remotePlaceLimit, 5)
-    XCTAssertTrue(wideCompact.usesHorizontalRemotePlaces)
+    XCTAssertEqual(accessibility.visiblePlaces, 4)
+    XCTAssertGreaterThan(accessibility.cardHeight, 218)
   }
 
-  func testEnvironmentalScenesUseOneStableLeadingHeroAnchorAcrossEveryPhase() {
-    for phase in AmbientDaylightPhase.allCases {
-      XCTAssertEqual(
-        AmbientHeroPlacement.resolve(phase: phase, usesEnvironmentalScene: true),
-        .leading
-      )
+  func testForecastTrayGrowsDownwardWithoutMovingTheLivingClockTopEdge() {
+    let visible = NSRect(x: 0, y: 0, width: 1_920, height: 1_080)
+    let collapsed = NSRect(x: 240, y: 738, width: 1_440, height: 330)
+    let expanded = AmbientWindowPositioning.forecastTrayFrame(
+      collapsedFrame: collapsed,
+      visibleFrame: visible,
+      isVisible: true
+    )
+    XCTAssertEqual(expanded.maxY, collapsed.maxY)
+    XCTAssertEqual(expanded.width, collapsed.width)
+    XCTAssertEqual(
+      expanded.height,
+      collapsed.height + AmbientWindowPositioning.forecastTrayHeight
+    )
+
+    let restored = AmbientWindowPositioning.forecastTrayFrame(
+      collapsedFrame: collapsed,
+      visibleFrame: visible,
+      isVisible: false
+    )
+    XCTAssertEqual(restored, collapsed)
+  }
+
+  func testForecastTrayCapsToAShortScreensUsableHeightWithoutMovingItsTopEdge() {
+    let visible = NSRect(x: 0, y: 0, width: 1_440, height: 900)
+    let collapsed = NSRect(x: 120, y: 558, width: 1_200, height: 330)
+    let expanded = AmbientWindowPositioning.forecastTrayFrame(
+      collapsedFrame: collapsed,
+      visibleFrame: visible,
+      isVisible: true
+    )
+
+    XCTAssertEqual(expanded.maxY, collapsed.maxY)
+    XCTAssertEqual(expanded.height, visible.height - 24)
+    XCTAssertEqual(expanded.minY, 12)
+  }
+
+  func testCardDateLineCombinesCalendarRelationshipAndActualLocalDate() throws {
+    let instant = try XCTUnwrap(
+      ISO8601DateFormatter().date(from: "2026-09-08T23:30:00Z")
+    )
+    let vancouverTimeZone = try XCTUnwrap(TimeZone(identifier: "America/Vancouver"))
+    let tokyoTimeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
+
+    XCTAssertEqual(
+      LivingClockCardCopy.dateLine(
+        at: instant,
+        entryTimeZone: vancouverTimeZone,
+        homeTimeZone: vancouverTimeZone
+      ),
+      "TODAY · SEP 8"
+    )
+    XCTAssertEqual(
+      LivingClockCardCopy.dateLine(
+        at: instant,
+        entryTimeZone: tokyoTimeZone,
+        homeTimeZone: vancouverTimeZone
+      ),
+      "TOMORROW · SEP 9"
+    )
+  }
+
+  func testLivingClockAlwaysPutsHomeFirstInTheFixedRail() throws {
+    var world = PersistedApplicationData.seed.worlds[0]
+    let home = try XCTUnwrap(world.homeEntry)
+    world.entries = world.entries.reversed().enumerated().map { index, entry in
+      var reordered = entry
+      reordered.order = index
+      return reordered
     }
 
-    XCTAssertEqual(
-      AmbientHeroPlacement.resolve(phase: .day, usesEnvironmentalScene: false),
-      .leading
-    )
-    XCTAssertEqual(
-      AmbientHeroPlacement.resolve(phase: .twilight, usesEnvironmentalScene: false),
-      .centered
-    )
-    XCTAssertEqual(
-      AmbientHeroPlacement.resolve(phase: .night, usesEnvironmentalScene: false),
-      .trailing
-    )
+    XCTAssertEqual(LivingClockRotation.navigationEntries(in: world).first?.id, home.id)
   }
 
-  func testHomeIdentityPrefersSavedLabelWithoutDuplicatingAnUnlabelledCity() {
-    var labelled = vancouver
-    labelled.personLabel = "Lance"
-    XCTAssertEqual(
-      AmbientHomeIdentity.resolve(entry: labelled, date: "Thursday, September 3"),
-      AmbientHomeIdentity(
-        primary: "Lance",
-        secondary: "Vancouver · Thursday, September 3"
-      )
-    )
-    XCTAssertEqual(
-      AmbientHomeIdentity.resolve(entry: vancouver, date: "Thursday, September 3"),
-      AmbientHomeIdentity(primary: "Vancouver", secondary: "Thursday, September 3")
-    )
-  }
-
-  func testCelestialArtworkUsesPhaseSpecificAssetsAndResponsivePlacement() {
-    let panorama = CGSize(width: 1_600, height: 900)
-    let compact = CGSize(width: 640, height: 420)
-
-    let day = AmbientCelestialPlacement.resolve(
-      phase: .day,
-      canvasSize: panorama,
-      increasedContrast: false
-    )
-    XCTAssertEqual(day.asset, .sunCinematic)
-    XCTAssertEqual(day.center.x, 1_536, accuracy: 0.001)
-    XCTAssertEqual(day.center.y, 63, accuracy: 0.001)
-    XCTAssertEqual(day.diameter, 832)
-    XCTAssertEqual(day.opacity, 0.74)
-
-    let twilight = AmbientCelestialPlacement.resolve(
-      phase: .twilight,
-      canvasSize: compact,
-      increasedContrast: false
-    )
-    XCTAssertEqual(twilight.asset, .sunCinematic)
-    XCTAssertEqual(twilight.diameter, 320)
-    XCTAssertLessThan(twilight.center.y, compact.height * 0.5)
-
-    let night = AmbientCelestialPlacement.resolve(
-      phase: .night,
-      canvasSize: panorama,
-      increasedContrast: true
-    )
-    XCTAssertEqual(night.asset, .moonCinematic)
-    XCTAssertEqual(night.center, CGPoint(x: 1_440, y: 108))
-    XCTAssertEqual(night.diameter, 720)
-    XCTAssertEqual(night.opacity, 0.98)
-
-    let ultraWideNight = AmbientCelestialPlacement.resolve(
-      phase: .night,
-      canvasSize: CGSize(width: 3_840, height: 1_570),
-      increasedContrast: false
-    )
-    XCTAssertEqual(ultraWideNight.center.x, 499.2, accuracy: 0.001)
-    XCTAssertEqual(ultraWideNight.center.y, 266.9, accuracy: 0.001)
-    XCTAssertEqual(ultraWideNight.diameter, 1_507.2, accuracy: 0.001)
-    XCTAssertNotNil(AmbientCelestialAsset.sunCinematic.image())
-    XCTAssertNotNil(AmbientCelestialAsset.moonCinematic.image())
-  }
-
-  func testDriftIsBoundedInfrequentAndEliminatedByReduceMotion() {
-    for step in -100...100 {
-      XCTAssertTrue(AmbientDrift.isWithinBounds(AmbientDrift.offset(step: step, reduceMotion: false)))
-      XCTAssertEqual(AmbientDrift.offset(step: step, reduceMotion: true), .zero)
-    }
-    XCTAssertEqual(AmbientDrift.interval, .seconds(660))
-    XCTAssertLessThanOrEqual(AmbientDrift.maximumOffset, 8)
-  }
-
-  func testLargestWindowGeometryUsesTheRestoredDisplayAndFallsBackFromOffscreenFrames() {
+  func testLivingClockUsesATopAnchoredStripAndRepairsLegacyLargeFrames() {
     let primary = NSRect(x: 0, y: 0, width: 1_440, height: 900)
     let secondary = NSRect(x: -1_920, y: 0, width: 1_920, height: 1_080)
     let restored = NSRect(x: -1_700, y: 100, width: 1_200, height: 760)
-    let secondaryResult = AmbientWindowPositioning.largestFrame(
+    let secondaryResult = AmbientWindowPositioning.stripFrame(
       restoredFrame: restored,
       visibleFrames: [primary, secondary],
       preferredVisibleFrame: primary
     )
-    XCTAssertEqual(secondaryResult, secondary.insetBy(dx: 12, dy: 12))
+    XCTAssertEqual(secondaryResult.size, AmbientWindowPositioning.idealSize)
+    XCTAssertEqual(secondaryResult.maxY, secondary.maxY - 12)
+    XCTAssertLessThanOrEqual(secondaryResult.height, AmbientWindowPositioning.preferredMaximumHeight)
 
     let disconnected = NSRect(x: 8_000, y: -4_000, width: 1_500, height: 900)
-    let fallback = AmbientWindowPositioning.largestFrame(
+    let fallback = AmbientWindowPositioning.stripFrame(
       restoredFrame: disconnected,
       visibleFrames: [primary],
       preferredVisibleFrame: primary
     )
-    XCTAssertEqual(fallback, primary.insetBy(dx: 12, dy: 12))
+    XCTAssertEqual(fallback.size, NSSize(width: primary.width - 24, height: 330))
+    XCTAssertEqual(fallback.midX, primary.midX)
+    XCTAssertEqual(fallback.maxY, primary.maxY - 12)
+
+    let validRestored = NSRect(x: 100, y: 100, width: 1_000, height: 320)
+    XCTAssertEqual(
+      AmbientWindowPositioning.stripFrame(
+        restoredFrame: validRestored,
+        visibleFrames: [primary],
+        preferredVisibleFrame: primary
+      ),
+      validRestored
+    )
   }
 
   @MainActor
@@ -470,6 +456,34 @@ final class AmbientDisplayTests: XCTestCase {
     coordinator.showAmbientWindow()
     XCTAssertNotNil(first)
     XCTAssertEqual(coordinator.ambientWindowIdentity, first)
+  }
+
+  @MainActor
+  func testDockReopenShowsAndReusesTheMainWindow() {
+    let state = ApplicationState(
+      persistence: WorldPersistence(store: AmbientWorldStore()),
+      startsLiveClock: false
+    )
+    let weather = WeatherCoordinator(
+      provider: AmbientNoopWeatherProvider(),
+      persistence: WeatherCachePersistence(store: AmbientWeatherStore())
+    )
+    let preferences = NativeInteractionPreferences(
+      persistence: NativeInteractionPreferencesPersistence(store: AmbientInteractionStore())
+    )
+    let coordinator = NativePresentationCoordinator(
+      applicationState: state,
+      weatherCoordinator: weather,
+      preferences: preferences
+    )
+
+    coordinator.handleApplicationReopen()
+    let first = coordinator.expandedWindowIdentity
+    XCTAssertNotNil(first)
+    XCTAssertTrue(coordinator.isExpandedWindowVisible)
+
+    coordinator.handleApplicationReopen()
+    XCTAssertEqual(coordinator.expandedWindowIdentity, first)
   }
 
   func testAccessibilityHomeLabelIncludesOrderedMeaningfulState() throws {

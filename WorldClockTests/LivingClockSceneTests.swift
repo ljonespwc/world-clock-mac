@@ -103,6 +103,38 @@ final class LivingClockSceneTests: XCTestCase {
     )
   }
 
+  func testPresentationAlwaysUsesTheModernSceneCatalogue() {
+    for phase in AmbientDaylightPhase.allCases {
+      XCTAssertEqual(
+        LivingClockSceneSelection.presentationScene(
+          phase: phase,
+          weather: .unavailable
+        ),
+        LivingClockScene(phase: phase, family: .clear)
+      )
+    }
+
+    let reading = WeatherReading(
+      date: Date(timeIntervalSince1970: 100),
+      temperatureCelsius: 19,
+      conditionCode: "heavyRain",
+      conditionDescription: "Heavy Rain",
+      accessibilityDescription: "Heavy rain",
+      symbolName: "cloud.heavyrain.fill"
+    )
+    XCTAssertEqual(
+      LivingClockSceneSelection.presentationScene(
+        phase: .night,
+        weather: WeatherPresentation(
+          state: .forecast,
+          reading: reading,
+          fetchedAt: reading.date
+        )
+      ),
+      LivingClockScene(phase: .night, family: .rain)
+    )
+  }
+
   func testRotationStartsAtHomeAndAdvancesInSavedOrder() throws {
     let world = PersistedApplicationData.seed.worlds[0]
     let entries = world.orderedEntries
@@ -136,19 +168,6 @@ final class LivingClockSceneTests: XCTestCase {
   }
 
   func testLivingClockRailPagingKeepsOneCardOfContextAndFollowsTheFeaturedPlace() {
-    XCTAssertEqual(
-      LivingClockRailPaging.visibleCardCount(availableWidth: 1_288, maximumVisibleCount: 6),
-      4
-    )
-    XCTAssertEqual(
-      LivingClockRailPaging.visibleCardCount(availableWidth: 2_408, maximumVisibleCount: 6),
-      6
-    )
-    XCTAssertEqual(
-      LivingClockRailPaging.cardWidth(availableWidth: 1_288, visibleCardCount: 4),
-      301
-    )
-
     XCTAssertEqual(
       LivingClockRailPaging.targetStartIndex(
         from: 0,

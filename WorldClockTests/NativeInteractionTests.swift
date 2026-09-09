@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import WorldClock
 
@@ -205,14 +206,19 @@ final class NativeInteractionTests: XCTestCase {
     )
   }
 
-  func testMenuBarItemUsesTheAcceptedProminentColourSymbolTreatment() {
-    XCTAssertEqual(MenuBarItemStyle.symbolName, "globe.americas.fill")
-    XCTAssertEqual(MenuBarItemStyle.symbolPointSize, 17)
+  func testMenuBarItemUsesTheAcceptedMondoColourMark() {
+    XCTAssertEqual(MenuBarItemStyle.assetName, "MondoMenuBarIcon")
+    XCTAssertEqual(MenuBarItemStyle.iconPointSize, 18)
     XCTAssertEqual(MenuBarItemStyle.titlePointSize, 12)
 
     let image = MenuBarItemStyle.symbolImage()
     XCTAssertNotNil(image)
     XCTAssertFalse(image?.isTemplate ?? true)
+    XCTAssertEqual(image?.size, NSSize(width: 18, height: 18))
+
+    let bitmap = image?.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))
+    XCTAssertLessThan(bitmap?.colorAt(x: 0, y: 0)?.alphaComponent ?? 1, 0.05)
+    XCTAssertGreaterThan(bitmap?.colorAt(x: 9, y: 9)?.alphaComponent ?? 0, 0.95)
   }
 
   func testKeyboardPlaceAndSearchNavigationClampAtVisibleEdges() {

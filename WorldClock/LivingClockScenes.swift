@@ -107,6 +107,14 @@ enum LivingClockSceneSelection {
     }
     return LivingClockScene(phase: phase, family: family)
   }
+
+  static func presentationScene(
+    phase: AmbientDaylightPhase,
+    weather: WeatherPresentation
+  ) -> LivingClockScene {
+    resolve(phase: phase, weather: weather)
+      ?? LivingClockScene(phase: phase, family: .clear)
+  }
 }
 
 enum LivingClockRotation {
@@ -117,7 +125,7 @@ enum LivingClockRotation {
     in world: World,
     selectedEntryID: UUID?
   ) -> WorldEntry? {
-    let entries = world.orderedEntries
+    let entries = navigationEntries(in: world)
     return entries.first(where: { $0.id == selectedEntryID })
       ?? world.homeEntry
       ?? entries.first
@@ -127,7 +135,7 @@ enum LivingClockRotation {
     after selectedEntryID: UUID?,
     in world: World
   ) -> UUID? {
-    let entries = world.orderedEntries
+    let entries = navigationEntries(in: world)
     guard !entries.isEmpty else { return nil }
     guard let index = entries.firstIndex(where: { $0.id == selectedEntryID }) else {
       return world.homeEntry?.id ?? entries[0].id
@@ -136,7 +144,8 @@ enum LivingClockRotation {
   }
 
   static func navigationEntries(in world: World) -> [WorldEntry] {
-    world.orderedEntries
+    guard let home = world.homeEntry else { return world.orderedEntries }
+    return [home] + world.orderedEntries.filter { $0.id != home.id }
   }
 }
 
@@ -144,25 +153,6 @@ enum LivingClockRailPaging {
   enum Direction: Equatable {
     case backward
     case forward
-  }
-
-  static let minimumCardWidth: CGFloat = 280
-  static let cardSpacing: CGFloat = 28
-
-  static func visibleCardCount(
-    availableWidth: CGFloat,
-    maximumVisibleCount: Int
-  ) -> Int {
-    min(
-      max(1, maximumVisibleCount),
-      max(1, Int((availableWidth + cardSpacing) / (minimumCardWidth + cardSpacing)))
-    )
-  }
-
-  static func cardWidth(availableWidth: CGFloat, visibleCardCount: Int) -> CGFloat {
-    let count = max(1, visibleCardCount)
-    let spacingWidth = cardSpacing * CGFloat(max(0, count - 1))
-    return max(minimumCardWidth, (availableWidth - spacingWidth) / CGFloat(count))
   }
 
   static func targetStartIndex(

@@ -38,6 +38,7 @@ struct WorldSurfaceView: View {
   let onOpenAmbient: () -> Void
   let onOpenSettings: () -> Void
   let onSearch: () -> Void
+  let onOpenForecast: (WorldEntry) -> Void
   var compactVisibleRowLimit = CompactPanelStyle.preferredVisibleRows
   var reviewOverrides: ClockSurfaceReviewOverrides? = nil
 
@@ -62,6 +63,7 @@ struct WorldSurfaceView: View {
           onOpenAmbient: onOpenAmbient,
           onOpenSettings: onOpenSettings,
           onSearch: onSearch,
+          onOpenForecast: onOpenForecast,
           onManageWorlds: { isManagingWorlds = true },
           onShareWorld: { isSharingWorld = true }
         )
@@ -121,10 +123,10 @@ struct WorldSurfaceView: View {
 
       ZStack {
         if selectedView == .globe {
-          IntegratedGlobeView()
+          IntegratedGlobeView(onOpenForecast: onOpenForecast)
           .transition(surfaceTransition(insertingFrom: .trailing, removingTo: .leading))
         } else {
-          ExpandedClockSurface()
+          ExpandedClockSurface(onOpenForecast: onOpenForecast)
             .transition(surfaceTransition(insertingFrom: .leading, removingTo: .trailing))
         }
       }
@@ -233,7 +235,7 @@ struct WorldSurfaceView: View {
         Label("Living Clock", systemImage: "display")
       }
       .buttonStyle(MeridianNavigationActionButtonStyle(emphasis: .signature))
-      .help("Open Living Clock in a detachable, full-screen-capable window")
+      .help("Open Living Clock in its compact, detachable strip")
     }
     .fixedSize(horizontal: true, vertical: false)
   }
@@ -263,8 +265,10 @@ struct WorldSurfaceView: View {
         compact: false
       )
     }
-    .menuStyle(.borderlessButton)
+    .menuStyle(.button)
+    .buttonStyle(.plain)
     .meridianWorldMenuChrome(compact: false)
+    .focusEffectDisabled()
     .fixedSize(horizontal: true, vertical: false)
     .help(applicationState.activeWorld.name)
     .accessibilityLabel("Active World, \(applicationState.activeWorld.name)")

@@ -9,17 +9,27 @@ struct AmbientDisplayView: View {
   @StateObject private var solarAlmanac = SolarAlmanacCache()
   @State private var weatherConsumerID = UUID()
   @State private var isVisible = false
-  @State private var controlsVisible = false
   @State private var featuredEntryID: UUID?
   @State private var isPointerInside = false
-  @State private var panoramaRailAnchorID: UUID?
+  @State private var remoteStartIndex = 0
+  @State private var visibleRemoteCapacity = 5
+  @State private var isForecastTrayVisible = false
+  @State private var forecastTrayTargetIsVisible = false
+  @State private var stripHeight = AmbientWindowPositioning.idealSize.height
+  @State private var forecastTransitionGeneration = 0
+  @State private var isForecastWindowTransitioning = false
   @FocusState private var controlsFocused: Bool
   @FocusState private var placeControlsFocused: Bool
 
   let reviewOverrides: AmbientReviewOverrides?
+  let onForecastTrayVisibilityChanged: (Bool) -> Void
 
-  init(reviewOverrides: AmbientReviewOverrides? = nil) {
+  init(
+    reviewOverrides: AmbientReviewOverrides? = nil,
+    onForecastTrayVisibilityChanged: @escaping (Bool) -> Void = { _ in }
+  ) {
     self.reviewOverrides = reviewOverrides
+    self.onForecastTrayVisibilityChanged = onForecastTrayVisibilityChanged
   }
 
   private var world: World { applicationState.activeWorld }
@@ -27,12 +37,23 @@ struct AmbientDisplayView: View {
     world.homeEntry?.timeZone ?? TimeZone(secondsFromGMT: 0)!
   }
   private var selectedDate: Date { applicationState.selectedDate }
-  private var orderedEntryIDs: [UUID] { world.orderedEntries.map(\.id) }
+  private var orderedEntries: [WorldEntry] { LivingClockRotation.navigationEntries(in: world) }
+  private var orderedEntryIDs: [UUID] { orderedEntries.map(\.id) }
+  private var effectiveReduceMotion: Bool {
+    systemReduceMotion || reviewOverrides?.reduceMotion == true
+  }
+  private var effectiveIncreasedContrast: Bool {
+    systemContrast == .increased || reviewOverrides?.increasedContrast == true
+  }
+  private var usesAccessibilityText: Bool {
+    dynamicTypeSize.isAccessibilitySize || reviewOverrides?.accessibilityText == true
+  }
   private var rotationIsPaused: Bool {
     !isVisible
       || isPointerInside
       || placeControlsFocused
       || controlsFocused
+      || forecastTrayTargetIsVisible
       || applicationState.selectedInstantMode == .exploring
   }
   private var rotationTaskID: String {
@@ -43,127 +64,128 @@ struct AmbientDisplayView: View {
       orderedEntryIDs.map(\.uuidString).joined(separator: ","),
     ].joined(separator: "|")
   }
-  private var effectiveReduceMotion: Bool {
-    systemReduceMotion || reviewOverrides?.reduceMotion == true
-  }
-  private var effectiveIncreasedContrast: Bool {
-    systemContrast == .increased || reviewOverrides?.increasedContrast == true
-  }
-  private var usesAccessibilityText: Bool {
-    dynamicTypeSize.isAccessibilitySize || reviewOverrides?.accessibilityText == true
-  }
 
   var body: some View {
     GeometryReader { proxy in
+      let layout = LivingClockStripLayout.resolve(
+        width: proxy.size.width,
+        usesAccessibilityTextSize: usesAccessibilityText
+      )
       let featured = LivingClockRotation.featuredEntry(
         in: world,
         selectedEntryID: featuredEntryID
       )
-      let solar = featured.map(snapshot(for:))
-      let calculatedPhase = solar.map {
+      let featuredSolar = featured.map(snapshot(for:))
+      let calculatedPhase = featuredSolar.map {
         AmbientDaylightClassifier.phase(at: selectedDate, snapshot: $0)
-      }
-        ?? .night
+      } ?? .night
       let phase = reviewOverrides?.scene?.phase ?? calculatedPhase
       let featuredWeather = featured.map(weather(for:)) ?? .unavailable
       let scene = reviewOverrides?.scene
-        ?? LivingClockSceneSelection.resolve(phase: phase, weather: featuredWeather)
+        ?? LivingClockSceneSelection.presentationScene(
+          phase: phase,
+          weather: featuredWeather
+        )
       let palette = AmbientPalette.resolve(
         phase: phase,
         increasedContrast: effectiveIncreasedContrast
       )
-      let layout = AmbientLayoutDecision.resolve(
-        width: proxy.size.width,
-        height: proxy.size.height,
-        usesAccessibilityTextSize: usesAccessibilityText
+      let chrome = AmbientChromePalette.resolve(
+        phase: phase,
+        increasedContrast: effectiveIncreasedContrast
       )
-      let insets = contentInsets(for: layout)
+      let sceneCanvasHeight = max(
+        stripHeight + AmbientWindowPositioning.forecastTrayHeight,
+        proxy.size.height
+      )
 
-      ZStack {
+      ZStack(alignment: .top) {
         AmbientBackground(
-          phase: phase,
           scene: scene,
-          palette: palette,
-          increasedContrast: effectiveIncreasedContrast
+          palette: palette
         )
-        .id(scene?.identifier ?? "neutral-\(phase.rawValue)")
+        .frame(width: proxy.size.width, height: sceneCanvasHeight, alignment: .top)
+        .id(scene.identifier)
         .transition(.opacity)
 
-        if let featured, let solar {
-          content(
-            featured: featured,
-            solar: solar,
-            phase: phase,
-            palette: palette,
-            layout: layout,
-            usesEnvironmentalScene: scene != nil,
-            availableWidth: max(1, proxy.size.width - insets.leading - insets.trailing)
-          )
-          .padding(insets)
-          .modifier(AmbientDriftModifier(reduceMotion: effectiveReduceMotion))
-          .shadow(
-            color: scene?.foregroundTone == .light ? Color.black.opacity(0.52) : .clear,
-            radius: 2,
-            x: 0,
-            y: 1
-          )
-        }
+        VStack(spacing: 0) {
+          ZStack {
+            if let featured {
+              VStack(spacing: 12) {
+                topBar(featured: featured, chrome: chrome, layout: layout)
+                cardRail(
+                  featuredEntryID: featured.id,
+                  palette: palette,
+                  chrome: chrome,
+                  layout: layout,
+                  availableWidth: proxy.size.width
+                )
+                .frame(height: layout.cardHeight)
+              }
+              .padding(.horizontal, layout.horizontalInset)
+              .padding(.top, 10)
+              .padding(.bottom, 16)
+            }
+          }
+          .frame(height: min(stripHeight, proxy.size.height), alignment: .top)
+          .clipped()
 
-        controls(palette: palette)
+          if isForecastTrayVisible, let featured {
+            WeatherOutlookView(entry: featured, presentation: .tray)
+              .environmentObject(applicationState)
+              .environmentObject(weatherCoordinator)
+              .transition(.opacity)
+          }
+        }
       }
-      .foregroundStyle(palette.primary)
-      .onContinuousHover { phase in
-        switch phase {
-        case .active:
-          controlsVisible = true
-          isPointerInside = true
-        case .ended:
-          controlsVisible = false
-          isPointerInside = false
+      .frame(maxHeight: .infinity, alignment: .top)
+      .clipped()
+      .foregroundStyle(Color.white)
+      .onContinuousHover { hoverPhase in
+        switch hoverPhase {
+        case .active: isPointerInside = true
+        case .ended: isPointerInside = false
         }
       }
       .animation(
-        effectiveReduceMotion ? nil : .easeInOut(duration: 0.7),
-        value: phase
+        effectiveReduceMotion ? nil : .easeInOut(duration: LivingClockRotation.transitionDuration),
+        value: scene.identifier
       )
-      .animation(
-        effectiveReduceMotion
-          ? nil
-          : .easeInOut(duration: LivingClockRotation.transitionDuration),
-        value: featured?.id
-      )
-      .animation(
-        effectiveReduceMotion
-          ? nil
-          : .easeInOut(duration: LivingClockRotation.transitionDuration),
-        value: scene?.identifier
-      )
+      .onChange(of: layout.visiblePlaces, initial: true) { _, visiblePlaces in
+        visibleRemoteCapacity = max(1, visiblePlaces - (world.homeEntry == nil ? 0 : 1))
+      }
+      .onChange(of: proxy.size.height, initial: true) { _, height in
+        guard !isForecastTrayVisible, !isForecastWindowTransitioning else { return }
+        stripHeight = height
+      }
     }
-    .frame(minWidth: 640, minHeight: 420)
+    .frame(minWidth: 640, minHeight: 280)
     .onAppear {
       isVisible = true
       if featuredEntryID == nil {
-        featuredEntryID = world.homeEntry?.id ?? world.orderedEntries.first?.id
+        featuredEntryID = orderedEntries.first?.id
       }
       synchronizeWeatherActivity()
     }
     .onDisappear {
       isVisible = false
+      if forecastTrayTargetIsVisible {
+        onForecastTrayVisibilityChanged(false)
+      }
       weatherCoordinator.deactivate(consumer: weatherConsumerID)
     }
     .onChange(of: weatherLocations) { _, _ in synchronizeWeatherActivity() }
     .onChange(of: world.id) { _, _ in
-      featuredEntryID = world.homeEntry?.id ?? world.orderedEntries.first?.id
-      panoramaRailAnchorID = nil
+      featuredEntryID = orderedEntries.first?.id
+      remoteStartIndex = 0
     }
     .onChange(of: orderedEntryIDs) { _, ids in
-      if let panoramaRailAnchorID, !ids.contains(panoramaRailAnchorID) {
-        self.panoramaRailAnchorID = nil
-      }
       guard let featuredEntryID, ids.contains(featuredEntryID) else {
-        self.featuredEntryID = world.homeEntry?.id ?? ids.first
+        self.featuredEntryID = ids.first
+        remoteStartIndex = 0
         return
       }
+      remoteStartIndex = min(remoteStartIndex, max(0, ids.count - 2))
     }
     .onChange(of: applicationState.selectedInstantMode) { _, _ in
       synchronizeWeatherActivity()
@@ -173,7 +195,7 @@ struct AmbientDisplayView: View {
       weatherCoordinator.refreshIfNeeded(locations: weatherLocations)
     }
     .task(id: rotationTaskID) {
-      guard !rotationIsPaused, world.orderedEntries.count > 1 else { return }
+      guard !rotationIsPaused, orderedEntries.count > 1 else { return }
       do {
         try await Task.sleep(for: LivingClockRotation.interval)
       } catch {
@@ -183,481 +205,198 @@ struct AmbientDisplayView: View {
       guard let next = LivingClockRotation.nextEntryID(
         after: featuredEntryID,
         in: world
-      ) else {
-        return
-      }
+      ) else { return }
       selectFeatured(next)
     }
   }
 
-  @ViewBuilder
-  private func content(
+  private func topBar(
     featured: WorldEntry,
-    solar: SolarAlmanacSnapshot,
-    phase: AmbientDaylightPhase,
-    palette: AmbientPalette,
-    layout: AmbientLayoutDecision,
-    usesEnvironmentalScene: Bool,
-    availableWidth: CGFloat
+    chrome: AmbientChromePalette,
+    layout: LivingClockStripLayout
   ) -> some View {
-    let navigationEntries = LivingClockRotation.navigationEntries(in: world)
-
-    switch layout.kind {
-    case .panorama:
-      VStack(alignment: .leading, spacing: 28) {
-        Spacer(minLength: 8)
-        switch AmbientHeroPlacement.resolve(
-          phase: phase,
-          usesEnvironmentalScene: usesEnvironmentalScene
-        ) {
-        case .trailing:
-          HStack {
-            Spacer(minLength: 0)
-            featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-              .frame(maxWidth: 1_420, alignment: .leading)
-          }
-        case .centered:
-          HStack {
-            Spacer(minLength: 0)
-            featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-              .frame(maxWidth: 1_520, alignment: .leading)
-            Spacer(minLength: 0)
-          }
-        case .leading:
-          featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-            .frame(maxWidth: 1_520, alignment: .leading)
-        }
-        Spacer(minLength: 24)
-        panoramaPlaceRail(
-          entries: navigationEntries,
-          featuredEntryID: featured.id,
-          palette: palette,
-          visibleLimit: layout.remotePlaceLimit + 1,
-          availableWidth: availableWidth
-        )
+    let hasOverflow = orderedEntries.count > layout.visiblePlaces
+    return HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 1) {
+        Text("LIVING CLOCK")
+          .font(.system(size: 11, weight: .semibold))
+          .tracking(1.5)
+        Text(world.name)
+          .font(.system(size: 12, weight: .regular))
+          .foregroundStyle(chrome.secondary)
+          .lineLimit(1)
       }
-
-    case .landscape:
-      ViewThatFits(in: .vertical) {
-        HStack(alignment: .center, spacing: 48) {
-          featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          VStack(alignment: .leading, spacing: 24) {
-            ForEach(navigationEntries) { entry in
-              selectablePlaceReading(
-                entry,
-                isFeatured: entry.id == featured.id,
-                palette: palette,
-                compact: usesAccessibilityText
-              )
-            }
-          }
-          .frame(maxWidth: 360, alignment: .leading)
-        }
-
-        ScrollView {
-          compactStack(
-            featured: featured,
-            solar: solar,
-            phase: phase,
-            palette: palette,
-            layout: layout,
-            navigationEntries: navigationEntries
-          )
-        }
+      .foregroundStyle(chrome.primary)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 7)
+      .background {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+          .fill(chrome.fill)
       }
-
-    case .compact:
-      if layout.usesHorizontalRemotePlaces {
-        wideCompactStack(
-          featured: featured,
-          solar: solar,
-          phase: phase,
-          palette: palette,
-          layout: layout,
-          navigationEntries: navigationEntries
-        )
-      } else {
-        ScrollView {
-          compactStack(
-            featured: featured,
-            solar: solar,
-            phase: phase,
-            palette: palette,
-            layout: layout,
-            navigationEntries: navigationEntries
-          )
-        }
+      .overlay {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+          .stroke(chrome.stroke, lineWidth: 1)
       }
-    }
-  }
+      .shadow(color: chrome.shadow, radius: 8, y: 2)
+      .padding(.leading, hasOverflow ? 40 : 0)
 
-  private func wideCompactStack(
-    featured: WorldEntry,
-    solar: SolarAlmanacSnapshot,
-    phase: AmbientDaylightPhase,
-    palette: AmbientPalette,
-    layout: AmbientLayoutDecision,
-    navigationEntries: [WorldEntry]
-  ) -> some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .center, spacing: 30) {
-        featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-          .frame(minWidth: 340, maxWidth: 510, alignment: .leading)
+      Spacer(minLength: 12)
 
-        Divider()
-          .overlay(palette.faint)
-
-        ForEach(navigationEntries) { entry in
-          selectablePlaceReading(
-            entry,
-            isFeatured: entry.id == featured.id,
-            palette: palette,
-            compact: true
-          )
-            .frame(minWidth: 160, maxWidth: .infinity, alignment: .center)
-        }
-      }
-      .frame(maxWidth: .infinity)
-
-      ScrollView(.horizontal) {
-        HStack(alignment: .center, spacing: 34) {
-          featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-            .frame(width: 440, alignment: .leading)
-
-          Divider()
-            .overlay(palette.faint)
-
-          ForEach(navigationEntries) { entry in
-            selectablePlaceReading(
-              entry,
-              isFeatured: entry.id == featured.id,
-              palette: palette,
-              compact: true
-            )
-              .frame(width: 220, alignment: .center)
-          }
-        }
-      }
-    }
-  }
-
-  private func compactStack(
-    featured: WorldEntry,
-    solar: SolarAlmanacSnapshot,
-    phase: AmbientDaylightPhase,
-    palette: AmbientPalette,
-    layout: AmbientLayoutDecision,
-    navigationEntries: [WorldEntry]
-  ) -> some View {
-    VStack(alignment: .leading, spacing: usesAccessibilityText ? 34 : 26) {
-      featuredReading(featured, solar: solar, phase: phase, palette: palette, layout: layout)
-      Divider().overlay(palette.faint)
-      ForEach(navigationEntries) { entry in
-        selectablePlaceReading(
-          entry,
-          isFeatured: entry.id == featured.id,
-          palette: palette,
-          compact: true
-        )
-      }
-    }
-  }
-
-  private func featuredReading(
-    _ entry: WorldEntry,
-    solar: SolarAlmanacSnapshot,
-    phase: AmbientDaylightPhase,
-    palette: AmbientPalette,
-    layout: AmbientLayoutDecision
-  ) -> some View {
-    let weather = weather(for: entry)
-    let featuredTimeZone = entry.timeZone ?? TimeZone(secondsFromGMT: 0)!
-    let identity = AmbientHomeIdentity.resolve(
-      entry: entry,
-      date: WorldTime.fullDateString(at: selectedDate, in: featuredTimeZone)
-    )
-    let timeSize: CGFloat = switch layout.kind {
-    case .panorama: usesAccessibilityText ? 220 : 280
-    case .landscape: usesAccessibilityText ? 200 : 164
-    case .compact: usesAccessibilityText ? 140 : 122
-    }
-    let periodSize: CGFloat = switch layout.kind {
-    case .panorama: usesAccessibilityText ? 74 : 88
-    case .landscape: usesAccessibilityText ? 68 : 54
-    case .compact: usesAccessibilityText ? 48 : 42
-    }
-    let distance = TimeTravel.distanceDescription(
-      from: applicationState.currentDate,
-      to: selectedDate
-    )
-
-    return VStack(alignment: .leading, spacing: layout.kind == .compact ? 10 : 12) {
       if applicationState.selectedInstantMode == .exploring {
-        Label("Exploring · \(distance)", systemImage: "clock.arrow.2.circlepath")
-          .font(.system(size: 15, weight: .medium))
-          .textCase(.uppercase)
-          .tracking(1.2)
-          .foregroundStyle(palette.accent)
+        Button("Return to Now") { applicationState.returnToLive() }
+          .keyboardShortcut("r", modifiers: .command)
+          .buttonStyle(AmbientControlButtonStyle(chrome: chrome))
+          .focused($controlsFocused)
+          .focusEffectDisabled()
       }
 
-      VStack(alignment: .leading, spacing: layout.kind == .compact ? 3 : 5) {
-        ClockTimeText(
-          value: WorldTime.timeString(
-            at: selectedDate,
-            in: featuredTimeZone,
-            clockFormat: world.viewPreferences.clockFormat
-          ),
-          primarySize: timeSize,
-          periodSize: periodSize,
-          customFontName: MeridianVisualStyle.clockFontName,
-          periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
-          design: .default,
-          weight: .light
-        )
-          .tracking(-1.2)
-          .lineLimit(1)
-          .minimumScaleFactor(0.56)
-          .padding(.bottom, layout.kind == .panorama ? -18 : -6)
-          .accessibilityHidden(true)
-
-        Text(identity.primary.uppercased())
-          .font(.system(size: layout.kind == .panorama ? 38 : 28, weight: .medium))
-          .tracking(layout.kind == .panorama ? 4.6 : 3.2)
-          .lineLimit(1)
-          .minimumScaleFactor(0.65)
-          .accessibilityHidden(true)
-
-        Text(identity.secondary.uppercased())
-          .font(
-            .system(
-              size: usesAccessibilityText ? 28 : (layout.kind == .panorama ? 22 : 18),
-              weight: .regular
-            )
-          )
-          .foregroundStyle(palette.secondary)
-          .accessibilityHidden(true)
-      }
-
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 18) {
-          featuredWeatherLine(weather, palette: palette)
-          supportingLine(
-            AmbientSolarCopy.visibleDescription(
-              phase: phase,
-              snapshot: solar,
-              timeZone: featuredTimeZone,
-              clockFormat: world.viewPreferences.clockFormat
-            ),
-            symbol: phase == .day ? "sun.max" : (phase == .twilight ? "sun.horizon" : "moon.stars"),
-            palette: palette
-          )
-        }
-
-        VStack(alignment: .leading, spacing: 9) {
-          featuredWeatherLine(weather, palette: palette)
-          supportingLine(
-            AmbientSolarCopy.visibleDescription(
-              phase: phase,
-              snapshot: solar,
-              timeZone: featuredTimeZone,
-              clockFormat: world.viewPreferences.clockFormat
-            ),
-            symbol: phase == .day ? "sun.max" : (phase == .twilight ? "sun.horizon" : "moon.stars"),
-            palette: palette
-          )
+      Button {
+        toggleForecastTray()
+      } label: {
+        HStack(spacing: 7) {
+          Label("Forecast", systemImage: "cloud.sun")
+          Image(systemName: forecastTrayTargetIsVisible ? "chevron.up" : "chevron.down")
+            .font(.system(size: 9, weight: .semibold))
+            .accessibilityHidden(true)
         }
       }
+      .buttonStyle(AmbientControlButtonStyle(chrome: chrome))
+      .disabled(isForecastWindowTransitioning)
+      .focused($controlsFocused)
+      .focusEffectDisabled()
+      .help("\(forecastTrayTargetIsVisible ? "Hide" : "Show") the weather outlook for \(featured.city)")
+      .accessibilityLabel("Forecast for \(featured.displayName)")
+      .accessibilityValue(forecastTrayTargetIsVisible ? "Expanded" : "Collapsed")
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      AmbientAccessibility.featuredLabel(
-        entry: entry,
-        isHome: entry.id == world.homeEntryID,
-        selectedDate: selectedDate,
-        clockFormat: world.viewPreferences.clockFormat,
-        phase: phase,
-        solar: solar,
-        weather: weather,
-        units: world.viewPreferences.units,
-        mode: applicationState.selectedInstantMode,
-        distanceFromNow: distance
-      )
-    )
-    .accessibilitySortPriority(100)
-    .id(entry.id)
-    .transition(.opacity)
+    .frame(height: 42)
   }
 
   @ViewBuilder
-  private func panoramaPlaceRail(
-    entries: [WorldEntry],
+  private func cardRail(
     featuredEntryID: UUID,
     palette: AmbientPalette,
-    visibleLimit: Int,
+    chrome: AmbientChromePalette,
+    layout: LivingClockStripLayout,
     availableWidth: CGFloat
   ) -> some View {
-    if entries.count <= visibleLimit {
-      HStack(alignment: .bottom, spacing: 0) {
-        ForEach(entries) { entry in
-          selectablePlaceReading(
+    let home = orderedEntries.first
+    let remoteEntries = Array(orderedEntries.dropFirst())
+    let visibleRemoteCount = min(
+      remoteEntries.count,
+      max(0, layout.visiblePlaces - (home == nil ? 0 : 1))
+    )
+    let safeStart = min(remoteStartIndex, max(0, remoteEntries.count - visibleRemoteCount))
+    let visibleRemoteEntries = Array(
+      remoteEntries.dropFirst(safeStart).prefix(visibleRemoteCount)
+    )
+    let displayedCount = (home == nil ? 0 : 1) + visibleRemoteEntries.count
+    let chevronWidth: CGFloat = remoteEntries.count > visibleRemoteCount ? 34 : 0
+    let totalChevronWidth = chevronWidth * 2
+    let totalSpacing = LivingClockStripLayout.cardSpacing * CGFloat(max(0, displayedCount - 1))
+    let cardWidth = max(
+      150,
+      (availableWidth - layout.horizontalInset * 2 - totalChevronWidth - totalSpacing - 12)
+        / CGFloat(max(1, displayedCount))
+    )
+
+    HStack(spacing: 6) {
+      if chevronWidth > 0 {
+        railChevron(
+          systemName: "chevron.left",
+          label: "Show previous places",
+          enabled: safeStart > 0,
+          chrome: chrome
+        ) {
+          setRemoteStart(
+            LivingClockRailPaging.targetStartIndex(
+              from: safeStart,
+              direction: .backward,
+              entryCount: remoteEntries.count,
+              visibleCardCount: visibleRemoteCount
+            )
+          )
+        }
+        .frame(width: chevronWidth)
+      }
+
+      HStack(spacing: LivingClockStripLayout.cardSpacing) {
+        if let home {
+          placeCard(
+            home,
+            isHome: true,
+            isFeatured: home.id == featuredEntryID,
+            palette: palette,
+            chrome: chrome,
+            height: layout.cardHeight
+          )
+          .frame(width: cardWidth)
+        }
+
+        ForEach(visibleRemoteEntries) { entry in
+          placeCard(
             entry,
+            isHome: false,
             isFeatured: entry.id == featuredEntryID,
             palette: palette,
-            compact: false
+            chrome: chrome,
+            height: layout.cardHeight
           )
-          .frame(maxWidth: .infinity, alignment: .center)
+          .frame(width: cardWidth)
         }
       }
-    } else {
-      let visibleCardCount = LivingClockRailPaging.visibleCardCount(
-        availableWidth: availableWidth,
-        maximumVisibleCount: visibleLimit
-      )
-      let cardWidth = LivingClockRailPaging.cardWidth(
-        availableWidth: availableWidth,
-        visibleCardCount: visibleCardCount
-      )
-      let currentStartIndex = panoramaRailAnchorID.flatMap { anchorID in
-        entries.firstIndex(where: { $0.id == anchorID })
-      } ?? 0
-      let maximumStartIndex = LivingClockRailPaging.maximumStartIndex(
-        entryCount: entries.count,
-        visibleCardCount: visibleCardCount
-      )
 
-      ScrollView(.horizontal) {
-        HStack(alignment: .bottom, spacing: LivingClockRailPaging.cardSpacing) {
-          ForEach(entries) { entry in
-            selectablePlaceReading(
-              entry,
-              isFeatured: entry.id == featuredEntryID,
-              palette: palette,
-              compact: false
+      if chevronWidth > 0 {
+        railChevron(
+          systemName: "chevron.right",
+          label: "Show more places",
+          enabled: safeStart + visibleRemoteCount < remoteEntries.count,
+          chrome: chrome
+        ) {
+          setRemoteStart(
+            LivingClockRailPaging.targetStartIndex(
+              from: safeStart,
+              direction: .forward,
+              entryCount: remoteEntries.count,
+              visibleCardCount: visibleRemoteCount
             )
-            .frame(width: cardWidth, alignment: .center)
-          }
-        }
-        .scrollTargetLayout()
-      }
-      .scrollIndicators(.hidden)
-      .scrollTargetBehavior(.viewAligned)
-      .scrollPosition(id: $panoramaRailAnchorID, anchor: .leading)
-      .overlay(alignment: .leading) {
-        if currentStartIndex > 0 {
-          panoramaRailChevron(
-            direction: .backward,
-            entries: entries,
-            currentStartIndex: currentStartIndex,
-            visibleCardCount: visibleCardCount
           )
-          .offset(x: -52)
         }
-      }
-      .overlay(alignment: .trailing) {
-        if currentStartIndex < maximumStartIndex {
-          panoramaRailChevron(
-            direction: .forward,
-            entries: entries,
-            currentStartIndex: currentStartIndex,
-            visibleCardCount: visibleCardCount
-          )
-          .offset(x: 52)
-        }
-      }
-      .onChange(of: featuredEntryID) { _, newFeaturedID in
-        guard let featuredIndex = entries.firstIndex(where: { $0.id == newFeaturedID }) else {
-          return
-        }
-        let targetIndex = LivingClockRailPaging.startIndexEnsuringVisible(
-          featuredIndex: featuredIndex,
-          currentStartIndex: currentStartIndex,
-          entryCount: entries.count,
-          visibleCardCount: visibleCardCount
-        )
-        guard targetIndex != currentStartIndex else { return }
-        setPanoramaRailAnchor(entries[targetIndex].id)
+        .frame(width: chevronWidth)
       }
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
-  private func panoramaRailChevron(
-    direction: LivingClockRailPaging.Direction,
-    entries: [WorldEntry],
-    currentStartIndex: Int,
-    visibleCardCount: Int
+  private func railChevron(
+    systemName: String,
+    label: String,
+    enabled: Bool,
+    chrome: AmbientChromePalette,
+    action: @escaping () -> Void
   ) -> some View {
-    let targetIndex = LivingClockRailPaging.targetStartIndex(
-      from: currentStartIndex,
-      direction: direction,
-      entryCount: entries.count,
-      visibleCardCount: visibleCardCount
-    )
-    let movesBackward = direction == .backward
-
-    return Button {
-      setPanoramaRailAnchor(entries[targetIndex].id)
-    } label: {
-      Image(systemName: movesBackward ? "chevron.left" : "chevron.right")
-        .font(.system(size: 18, weight: .semibold))
-        .foregroundStyle(Color.white.opacity(0.96))
-        .frame(width: 42, height: 42)
-        .background(Color.black.opacity(0.44), in: Circle())
+    Button(action: action) {
+      Image(systemName: systemName)
+        .font(.system(size: 17, weight: .semibold))
+        .frame(width: 30, height: 46)
+        .background(chrome.fill.opacity(enabled ? 1 : 0.36), in: Capsule())
         .overlay {
-          Circle()
-            .stroke(Color.white.opacity(0.22), lineWidth: 1)
+          Capsule().stroke(chrome.stroke.opacity(enabled ? 1 : 0.36), lineWidth: 1)
         }
-        .shadow(color: Color.black.opacity(0.34), radius: 8, y: 2)
-        .contentShape(Circle())
     }
     .buttonStyle(.plain)
-    .help(movesBackward ? "Show previous places" : "Show more places")
-    .accessibilityLabel(movesBackward ? "Show previous places" : "Show more places")
+    .disabled(!enabled)
+    .opacity(enabled ? 1 : 0.28)
+    .help(label)
+    .accessibilityLabel(label)
   }
 
-  private func setPanoramaRailAnchor(_ id: UUID) {
-    withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.34)) {
-      panoramaRailAnchorID = id
-    }
-  }
-
-  private func selectablePlaceReading(
+  private func placeCard(
     _ entry: WorldEntry,
+    isHome: Bool,
     isFeatured: Bool,
     palette: AmbientPalette,
-    compact: Bool
-  ) -> some View {
-    Button {
-      selectFeatured(entry.id)
-    } label: {
-      remoteReading(
-        entry,
-        isFeatured: isFeatured,
-        palette: palette,
-        compact: compact
-      )
-        .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .focused($placeControlsFocused)
-    .help(
-      isFeatured
-        ? "\(entry.displayName) is featured"
-        : "Show \(entry.displayName) in Living Clock"
-    )
-    .accessibilityAddTraits(isFeatured ? .isSelected : [])
-    .accessibilityHint(
-      isFeatured
-        ? "Currently featured"
-        : "Makes this place the featured Living Clock scene"
-    )
-  }
-
-  private func remoteReading(
-    _ entry: WorldEntry,
-    isFeatured: Bool,
-    palette: AmbientPalette,
-    compact: Bool
+    chrome: AmbientChromePalette,
+    height: CGFloat
   ) -> some View {
     let timeZone = entry.timeZone ?? TimeZone(secondsFromGMT: 0)!
     let time = WorldTime.timeString(
@@ -665,208 +404,194 @@ struct AmbientDisplayView: View {
       in: timeZone,
       clockFormat: world.viewPreferences.clockFormat
     )
-    let relativeDay = WorldTime.relativeDay(
+    let dateLine = LivingClockCardCopy.dateLine(
       at: selectedDate,
       entryTimeZone: timeZone,
       homeTimeZone: referenceTimeZone
-    ).label
+    )
+    let weatherPresentation = weather(for: entry)
+    let weatherParts = AmbientWeatherCopy.components(
+      for: weatherPresentation,
+      units: world.viewPreferences.units,
+      includesUnavailableContext: false
+    )
     let solar = snapshot(for: entry)
     let phase = AmbientDaylightClassifier.phase(at: selectedDate, snapshot: solar)
-    let weather = weather(for: entry)
-    let periodSize: CGFloat = compact ? (usesAccessibilityText ? 22 : 18) : 25
+    let solarLine = AmbientSolarCopy.visibleDescription(
+      phase: phase,
+      snapshot: solar,
+      timeZone: timeZone,
+      clockFormat: world.viewPreferences.clockFormat
+    )
+    let distance = TimeTravel.distanceDescription(
+      from: applicationState.currentDate,
+      to: selectedDate
+    )
 
-    return VStack(alignment: .center, spacing: compact ? 5 : 8) {
-      VStack(alignment: .center, spacing: 1) {
-        Text(entry.displayName.uppercased())
-          .font(.system(size: compact ? 15 : 17, weight: .semibold))
-          .tracking(1.5)
-          .lineLimit(1)
+    let card = VStack(alignment: .center, spacing: usesAccessibilityText ? 7 : 5) {
+      VStack(spacing: 1) {
+        HStack(spacing: 5) {
+          if isHome {
+            Image(systemName: "house.fill")
+              .font(.system(size: 9, weight: .semibold))
+              .foregroundStyle(palette.accent)
+              .accessibilityHidden(true)
+          }
+          Text(entry.displayName.uppercased())
+            .font(.system(size: usesAccessibilityText ? 17 : 14, weight: .semibold))
+            .tracking(1.2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.72)
+        }
 
         if entry.displayName != entry.city {
           Text(entry.city.uppercased())
-            .font(.system(size: compact ? 10 : 11, weight: .medium))
-            .tracking(1.0)
-            .foregroundStyle(palette.secondary)
+            .font(.system(size: usesAccessibilityText ? 12 : 10, weight: .medium))
+            .tracking(0.8)
+            .foregroundStyle(Color.white.opacity(0.72))
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
         }
-      }
-      .overlay(alignment: .leading) {
-        Image(systemName: phase == .day ? "sun.max.fill" : (phase == .twilight ? "sun.horizon.fill" : "moon.fill"))
-          .symbolRenderingMode(.hierarchical)
-          .foregroundStyle(palette.secondary)
-          .offset(x: compact ? -20 : -23)
-          .accessibilityHidden(true)
       }
 
       ClockTimeText(
         value: time,
-        primarySize: compact ? (usesAccessibilityText ? 64 : 54) : 80,
-        periodSize: periodSize,
+        primarySize: usesAccessibilityText ? 48 : 40,
+        periodSize: usesAccessibilityText ? 17 : 14,
         customFontName: MeridianVisualStyle.clockFontName,
         periodSpacing: MeridianVisualStyle.clockPeriodSpacing,
         design: .default,
         weight: .light
       )
-        .monospacedDigit()
+      .lineLimit(1)
+      .minimumScaleFactor(0.68)
+
+      Text(dateLine)
+        .font(.system(size: usesAccessibilityText ? 12 : 10, weight: .semibold))
+        .tracking(0.8)
+        .foregroundStyle(Color.white.opacity(0.78))
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
 
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 12) {
-          remoteDayLabel(relativeDay, palette: palette, compact: compact)
-          remoteWeatherLine(weather, palette: palette, compact: compact)
-        }
+      weatherLine(weatherPresentation, parts: weatherParts)
 
-        VStack(alignment: .center, spacing: 5) {
-          remoteDayLabel(relativeDay, palette: palette, compact: compact)
-          remoteWeatherLine(weather, palette: palette, compact: compact)
-        }
+      HStack(spacing: 5) {
+        Image(systemName: phaseSymbol(phase))
+          .symbolRenderingMode(.hierarchical)
+          .foregroundStyle(palette.accent)
+          .accessibilityHidden(true)
+        Text(solarLine.uppercased())
+          .lineLimit(1)
+          .minimumScaleFactor(0.66)
       }
-
-      RoundedRectangle(cornerRadius: 2, style: .continuous)
-        .fill(palette.accent)
-        .frame(width: compact ? 108 : 136, height: compact ? 3 : 4)
-        .padding(.top, compact ? 4 : 6)
-        .opacity(isFeatured ? 1 : 0)
+      .font(.system(size: usesAccessibilityText ? 11 : 9, weight: .medium))
+      .tracking(0.35)
+      .foregroundStyle(Color.white.opacity(0.78))
+    }
+    .padding(.horizontal, 12)
+    .padding(.vertical, 9)
+    .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .center)
+    .background(
+      chrome.fill,
+      in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+    )
+    .overlay {
+      RoundedRectangle(cornerRadius: 14, style: .continuous)
+        .stroke(
+          isFeatured ? MeridianVisualStyle.livingClockSelection : chrome.stroke,
+          lineWidth: isFeatured ? 2 : 1
+        )
         .accessibilityHidden(true)
     }
+    .shadow(
+      color: isFeatured
+        ? MeridianVisualStyle.livingClockSelection.opacity(0.30)
+        : chrome.shadow.opacity(0.72),
+      radius: isFeatured ? 10 : 8,
+      y: 2
+    )
+    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+    return Group {
+      if forecastTrayTargetIsVisible {
+        Button {
+          guard !isForecastWindowTransitioning else { return }
+          selectFeatured(entry.id)
+        } label: {
+          card
+        }
+        .buttonStyle(.plain)
+        .focused($placeControlsFocused)
+      } else {
+        card
+      }
+    }
+    .animation(
+      effectiveReduceMotion ? nil : .easeOut(duration: 0.16),
+      value: isFeatured
+    )
+    .help(
+      forecastTrayTargetIsVisible
+        ? (isFeatured ? "\(entry.displayName) forecast is shown" : "Show \(entry.displayName) forecast")
+        : "\(entry.displayName)"
+    )
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      AmbientAccessibility.remoteLabel(
-        entry: entry,
-        time: time,
-        relativeDay: relativeDay,
-        phase: phase,
-        weather: weather,
-        units: world.viewPreferences.units
-      )
+      [
+        isHome ? "Home" : "Place",
+        entry.displayName == entry.city ? entry.city : "\(entry.displayName), \(entry.city)",
+        time,
+        dateLine,
+        WeatherCopy.accessibilityDescription(
+          for: weatherPresentation,
+          units: world.viewPreferences.units
+        ),
+        solarLine,
+        applicationState.selectedInstantMode == .live ? "Live time" : "Exploring, \(distance)",
+      ].joined(separator: ", ")
     )
-    .accessibilitySortPriority(50 - Double(entry.order))
+    .accessibilityAddTraits(isFeatured ? .isSelected : [])
+    .accessibilityHint(
+      forecastTrayTargetIsVisible
+        ? (isFeatured ? "Forecast currently shown" : "Shows this place's forecast")
+        : "Open Forecast to choose this place"
+    )
   }
 
-  private func remoteDayLabel(
-    _ relativeDay: String,
-    palette: AmbientPalette,
-    compact: Bool
-  ) -> some View {
-    Text(relativeDay.uppercased())
-      .font(.system(size: compact ? 12 : 14, weight: .medium))
-      .tracking(1.0)
-      .foregroundStyle(palette.secondary)
-      .lineLimit(1)
-  }
-
-  private func remoteWeatherLine(
+  private func weatherLine(
     _ weather: WeatherPresentation,
-    palette: AmbientPalette,
-    compact: Bool
+    parts: AmbientWeatherCopy.Components
   ) -> some View {
-    let parts = AmbientWeatherCopy.components(
-      for: weather,
-      units: world.viewPreferences.units,
-      includesUnavailableContext: false
-    )
-
-    return HStack(spacing: compact ? 5 : 6) {
+    HStack(spacing: 5) {
       if let temperature = parts.temperature {
         Text(temperature)
-          .foregroundStyle(palette.secondary)
+          .font(.system(size: usesAccessibilityText ? 15 : 13, weight: .medium))
+          .monospacedDigit()
       }
 
-      Image(systemName: weather.reading?.symbolName ?? "wifi.slash")
+      Image(systemName: weather.reading?.symbolName ?? "cloud")
         .symbolVariant(.fill)
         .symbolRenderingMode(.multicolor)
-        .font(.system(size: compact ? 14 : 16, weight: .regular))
+        .font(.system(size: usesAccessibilityText ? 15 : 13, weight: .regular))
         .accessibilityHidden(true)
 
       if parts.temperature != nil {
         Text("·")
-          .foregroundStyle(palette.secondary)
+          .foregroundStyle(Color.white.opacity(0.62))
       }
 
       Text(parts.detail)
-        .foregroundStyle(palette.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.68)
     }
-    .font(.system(size: compact ? 12 : 14, weight: .regular))
-    .lineLimit(1)
-    .minimumScaleFactor(0.72)
+    .font(.system(size: usesAccessibilityText ? 13 : 11, weight: .regular))
+    .foregroundStyle(Color.white.opacity(0.90))
   }
 
-  private func featuredWeatherLine(
-    _ weather: WeatherPresentation,
-    palette: AmbientPalette
-  ) -> some View {
-    let parts = AmbientWeatherCopy.components(
-      for: weather,
-      units: world.viewPreferences.units,
-      includesUnavailableContext: true
-    )
-
-    return HStack(spacing: 7) {
-      if let temperature = parts.temperature {
-        Text(temperature)
-          .foregroundStyle(palette.secondary)
-      }
-
-      Image(systemName: weather.reading?.symbolName ?? "wifi.slash")
-        .symbolVariant(.fill)
-        .symbolRenderingMode(.multicolor)
-        .accessibilityHidden(true)
-
-      if parts.temperature != nil {
-        Text("·")
-          .foregroundStyle(palette.secondary)
-      }
-
-      Text(parts.detail)
-        .foregroundStyle(palette.secondary)
-    }
-    .font(.system(size: usesAccessibilityText ? 28 : 22, weight: .regular))
-    .lineLimit(usesAccessibilityText ? 3 : 2)
-  }
-
-  private func supportingLine(
-    _ text: String,
-    symbol: String,
-    palette: AmbientPalette
-  ) -> some View {
-    HStack(spacing: 7) {
-      Image(systemName: symbol)
-        .symbolRenderingMode(.hierarchical)
-        .foregroundStyle(palette.secondary)
-        .accessibilityHidden(true)
-
-      Text(text)
-        .foregroundStyle(palette.secondary)
-    }
-    .font(.system(size: usesAccessibilityText ? 28 : 22, weight: .regular))
-    .lineLimit(usesAccessibilityText ? 3 : 2)
-  }
-
-  @ViewBuilder
-  private func controls(palette: AmbientPalette) -> some View {
-    VStack {
-      HStack {
-        Spacer()
-        if applicationState.selectedInstantMode == .exploring {
-          Button("Return to Now") { applicationState.returnToLive() }
-            .keyboardShortcut("r", modifiers: .command)
-            .buttonStyle(AmbientControlButtonStyle(palette: palette))
-            .focused($controlsFocused)
-        }
-      }
-      Spacer()
-    }
-    .padding(24)
-    .opacity(controlsVisible || controlsFocused || applicationState.selectedInstantMode == .exploring ? 1 : 0)
-    .animation(effectiveReduceMotion ? nil : .easeOut(duration: 0.22), value: controlsVisible)
-  }
-
-  private func contentInsets(for layout: AmbientLayoutDecision) -> EdgeInsets {
-    switch layout.kind {
-    case .panorama: EdgeInsets(top: 62, leading: 76, bottom: 58, trailing: 76)
-    case .landscape: EdgeInsets(top: 48, leading: 52, bottom: 42, trailing: 52)
-    case .compact: EdgeInsets(top: 38, leading: 34, bottom: 34, trailing: 34)
+  private func phaseSymbol(_ phase: AmbientDaylightPhase) -> String {
+    switch phase {
+    case .day: "sun.max.fill"
+    case .twilight: "sun.horizon.fill"
+    case .night: "moon.fill"
     }
   }
 
@@ -879,7 +604,7 @@ struct AmbientDisplayView: View {
   }
 
   private var weatherLocations: [WeatherLocation] {
-    world.orderedEntries.map { WeatherLocation(coordinates: $0.coordinates) }
+    orderedEntries.map { WeatherLocation(coordinates: $0.coordinates) }
   }
 
   private func weather(for entry: WorldEntry) -> WeatherPresentation {
@@ -903,15 +628,73 @@ struct AmbientDisplayView: View {
     )
   }
 
+  private func setRemoteStart(_ index: Int) {
+    withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.28)) {
+      remoteStartIndex = index
+    }
+  }
+
+  private func toggleForecastTray() {
+    guard !isForecastWindowTransitioning else { return }
+    forecastTransitionGeneration &+= 1
+    let generation = forecastTransitionGeneration
+    let shouldOpen = !forecastTrayTargetIsVisible
+    forecastTrayTargetIsVisible = shouldOpen
+    isForecastWindowTransitioning = true
+
+    if effectiveReduceMotion {
+      onForecastTrayVisibilityChanged(shouldOpen)
+      isForecastTrayVisible = shouldOpen
+      isForecastWindowTransitioning = false
+      return
+    }
+
+    if shouldOpen {
+      onForecastTrayVisibilityChanged(true)
+    } else {
+      withAnimation(.easeOut(duration: 0.14)) {
+        isForecastTrayVisible = false
+      }
+    }
+
+    Task { @MainActor in
+      if shouldOpen {
+        try? await Task.sleep(for: .milliseconds(260))
+        guard forecastTransitionGeneration == generation,
+          forecastTrayTargetIsVisible
+        else { return }
+        withAnimation(.easeOut(duration: 0.16)) {
+          isForecastTrayVisible = true
+        }
+        try? await Task.sleep(for: .milliseconds(170))
+      } else {
+        try? await Task.sleep(for: .milliseconds(150))
+        guard forecastTransitionGeneration == generation,
+          !forecastTrayTargetIsVisible
+        else { return }
+        onForecastTrayVisibilityChanged(false)
+        try? await Task.sleep(for: .milliseconds(260))
+      }
+      guard forecastTransitionGeneration == generation else { return }
+      isForecastWindowTransitioning = false
+    }
+  }
+
   private func selectFeatured(_ entryID: UUID) {
-    guard world.entries.contains(where: { $0.id == entryID }) else { return }
-    guard featuredEntryID != entryID else { return }
-    withAnimation(
-      effectiveReduceMotion
-        ? nil
-        : .easeInOut(duration: LivingClockRotation.transitionDuration)
-    ) {
-      featuredEntryID = entryID
+    guard let selectedIndex = orderedEntries.firstIndex(where: { $0.id == entryID }) else {
+      return
+    }
+    featuredEntryID = entryID
+    if selectedIndex > 0 {
+      let remoteIndex = selectedIndex - 1
+      withAnimation(effectiveReduceMotion ? nil : .easeInOut(duration: 0.28)) {
+        remoteStartIndex = LivingClockRailPaging.startIndexEnsuringVisible(
+          featuredIndex: remoteIndex,
+          currentStartIndex: remoteStartIndex,
+          entryCount: max(0, orderedEntries.count - 1),
+          visibleCardCount: visibleRemoteCapacity
+        )
+      }
     }
   }
 }

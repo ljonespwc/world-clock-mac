@@ -78,6 +78,62 @@ final class WeatherSelectionTests: XCTestCase {
     }
   }
 
+  func testExploredOutlookStartsAtTheSelectedHourAndLocalDay() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now)
+    let raw = WeatherOutlook(
+      state: .available,
+      current: payload.current,
+      hourly: payload.hourly,
+      daily: payload.daily,
+      fetchedAt: payload.fetchedAt
+    )
+    let selectedHour = payload.hourly[2]
+    let selectedDate = selectedHour.date.addingTimeInterval(20 * 60)
+    let timeZone = try XCTUnwrap(TimeZone(identifier: "America/Vancouver"))
+
+    let result = WeatherOutlookSelection.outlook(
+      from: raw,
+      mode: .exploring,
+      selectedDate: selectedDate,
+      timeZone: timeZone
+    )
+
+    XCTAssertEqual(result.current, selectedHour)
+    XCTAssertEqual(result.hourly.first, selectedHour)
+    XCTAssertTrue(result.hourly.allSatisfy { $0.date >= selectedHour.date })
+
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    let selectedDay = calendar.startOfDay(for: selectedDate)
+    XCTAssertTrue(
+      result.daily.allSatisfy { calendar.startOfDay(for: $0.date) >= selectedDay }
+    )
+  }
+
+  func testExploredOutlookNeverFallsBackToLiveConditionsOutsideForecastRange() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let payload = weatherPayload(now: now)
+    let raw = WeatherOutlook(
+      state: .available,
+      current: payload.current,
+      hourly: payload.hourly,
+      daily: payload.daily,
+      fetchedAt: payload.fetchedAt
+    )
+    let timeZone = try XCTUnwrap(TimeZone(identifier: "America/Vancouver"))
+
+    let result = WeatherOutlookSelection.outlook(
+      from: raw,
+      mode: .exploring,
+      selectedDate: now.addingTimeInterval(30 * 86_400),
+      timeZone: timeZone
+    )
+
+    XCTAssertEqual(result, .unavailable)
+    XCTAssertNotEqual(result.current, payload.current)
+  }
+
   func testExpiredCurrentAndHourlyDataRemainVisibleAsStale() {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let payload = weatherPayload(now: now, isStale: true)
@@ -223,6 +279,14 @@ final class WeatherSelectionTests: XCTestCase {
 }
 
 final class WeatherCacheTests: XCTestCase {
+  func testCurrentCacheSchemaCarriesDailyOutlookData() {
+    XCTAssertEqual(WeatherCacheEnvelope.currentVersion, 2)
+    let payload = weatherPayload(now: Date(timeIntervalSince1970: 1_800_000_000))
+    XCTAssertFalse(payload.daily.isEmpty)
+    XCTAssertNotNil(payload.dailyExpiresAt)
+    XCTAssertTrue(payload.isValid)
+  }
+
   func testCacheRoundTripPreservesWeatherAndAttribution() {
     let store = MemoryWeatherCacheStore()
     let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -299,6 +363,29 @@ final class WeatherCacheTests: XCTestCase {
 
 @MainActor
 final class WeatherCoordinatorTests: XCTestCase {
+  func testOutlookUsesCurrentHourlyAndDailyDataAndReportsStaleness() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let freshPayload = weatherPayload(now: now)
+    let fresh = coordinatorWithCache(
+      payload: freshPayload,
+      provider: ControlledWeatherProvider(result: .success(freshPayload)),
+      now: now
+    ).outlook(for: testCoordinates, now: now)
+
+    XCTAssertEqual(fresh.state, .available)
+    XCTAssertEqual(fresh.current, freshPayload.current)
+    XCTAssertEqual(fresh.hourly, freshPayload.hourly)
+    XCTAssertEqual(fresh.daily, freshPayload.daily)
+
+    let stalePayload = weatherPayload(now: now, isStale: true)
+    let stale = coordinatorWithCache(
+      payload: stalePayload,
+      provider: ControlledWeatherProvider(result: .success(stalePayload)),
+      now: now
+    ).outlook(for: testCoordinates, now: now)
+    XCTAssertEqual(stale.state, .stale)
+  }
+
   func testFreshCacheSatisfiesTwoConsumersWithoutARequest() async {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let provider = ControlledWeatherProvider(result: .success(weatherPayload(now: now)))
@@ -366,6 +453,28 @@ final class WeatherCoordinatorTests: XCTestCase {
       XCTAssertEqual(presentation.state, .forecast)
     }
     await settle()
+    XCTAssertEqual(provider.requestCount, 1)
+  }
+
+  func testExploringRefreshesAnExpiredDailyOutlook() async {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    var cached = weatherPayload(now: now)
+    cached.dailyExpiresAt = now.addingTimeInterval(-60)
+    let fresh = weatherPayload(now: now)
+    let provider = ControlledWeatherProvider(result: .success(fresh))
+    let coordinator = coordinatorWithCache(
+      payload: cached,
+      provider: provider,
+      now: now
+    )
+
+    coordinator.activate(
+      consumer: UUID(),
+      locations: [WeatherLocation(coordinates: testCoordinates)],
+      mode: .exploring
+    )
+    await eventually { provider.requestCount == 1 }
+
     XCTAssertEqual(provider.requestCount, 1)
   }
 
@@ -680,7 +789,14 @@ private func weatherReading(
     conditionCode: code,
     conditionDescription: "Cloudy",
     accessibilityDescription: "Cloudy",
-    symbolName: symbol
+    symbolName: symbol,
+    apparentTemperatureCelsius: temperature - 1,
+    precipitationChance: 0.25,
+    humidity: 0.72,
+    windSpeedKilometresPerHour: 18,
+    windDirection: "SW",
+    visibilityKilometres: 16,
+    uvIndex: 3
   )
 }
 
@@ -698,6 +814,19 @@ private func weatherPayload(now: Date, isStale: Bool = false) -> CachedWeatherPa
       )
     },
     hourlyExpiresAt: now.addingTimeInterval(isStale ? -60 : 20 * 60),
+    daily: (0..<7).map {
+      WeatherDayReading(
+        date: now.addingTimeInterval(Double($0 * 86_400)),
+        lowTemperatureCelsius: 10 + Double($0),
+        highTemperatureCelsius: 18 + Double($0),
+        conditionCode: $0.isMultiple(of: 2) ? "cloudy" : "rain",
+        conditionDescription: $0.isMultiple(of: 2) ? "Cloudy" : "Rain",
+        accessibilityDescription: $0.isMultiple(of: 2) ? "Cloudy" : "Rain",
+        symbolName: $0.isMultiple(of: 2) ? "cloud.fill" : "cloud.rain.fill",
+        precipitationChance: $0.isMultiple(of: 2) ? 0.1 : 0.6
+      )
+    },
+    dailyExpiresAt: now.addingTimeInterval(isStale ? -60 : 20 * 60),
     fetchedAt: now.addingTimeInterval(isStale ? -42 * 60 : -60)
   )
 }

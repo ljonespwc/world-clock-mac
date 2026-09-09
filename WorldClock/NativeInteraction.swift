@@ -134,16 +134,23 @@ enum MenuBarDisplayMode: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 enum MenuBarItemStyle {
-  static let symbolName = "globe.americas.fill"
-  static let symbolPointSize: CGFloat = 17
+  static let assetName = "MondoMenuBarIcon"
+  static let iconPointSize: CGFloat = 18
   static let titlePointSize: CGFloat = 12
 
   static func symbolImage() -> NSImage? {
-    guard let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) else {
-      return nil
+    if let image = NSImage(named: assetName)?.copy() as? NSImage {
+      image.size = NSSize(width: iconPointSize, height: iconPointSize)
+      image.isTemplate = false
+      return image
     }
+
+    guard let image = NSImage(
+      systemSymbolName: "globe.americas.fill",
+      accessibilityDescription: nil
+    ) else { return nil }
     let size = NSImage.SymbolConfiguration(
-      pointSize: symbolPointSize,
+      pointSize: 17,
       weight: .semibold
     )
     let palette = NSImage.SymbolConfiguration(paletteColors: [

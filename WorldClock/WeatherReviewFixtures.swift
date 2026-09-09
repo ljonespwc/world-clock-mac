@@ -195,6 +195,26 @@ private final class ReviewWeatherProvider: WeatherProviding {
         )
       },
       hourlyExpiresAt: expiration,
+      daily: (0..<7).map { day in
+        let conditions: [(String, String, String)] = [
+          place.condition,
+          ("partlyCloudy", "Partly Cloudy", "cloud.sun.fill"),
+          ("rain", "Rain", "cloud.rain.fill"),
+          ("clear", "Clear", "sun.max.fill"),
+        ]
+        let condition = conditions[day % conditions.count]
+        return WeatherDayReading(
+          date: now.addingTimeInterval(Double(day * 86_400)),
+          lowTemperatureCelsius: place.temperature - 5 + Double(day % 2),
+          highTemperatureCelsius: place.temperature + 3 + Double(day % 3),
+          conditionCode: condition.0,
+          conditionDescription: condition.1,
+          accessibilityDescription: condition.1,
+          symbolName: condition.2,
+          precipitationChance: condition.0 == "rain" ? 0.7 : 0.1
+        )
+      },
+      dailyExpiresAt: expiration,
       fetchedAt: fetchedAt
     )
   }
@@ -223,7 +243,14 @@ private final class ReviewWeatherProvider: WeatherProviding {
       conditionCode: condition.0,
       conditionDescription: condition.1,
       accessibilityDescription: condition.1,
-      symbolName: symbol
+      symbolName: symbol,
+      apparentTemperatureCelsius: temperature - 1,
+      precipitationChance: condition.0 == "rain" ? 0.65 : 0.08,
+      humidity: condition.0 == "rain" ? 0.84 : 0.58,
+      windSpeedKilometresPerHour: 14,
+      windDirection: "SW",
+      visibilityKilometres: 18,
+      uvIndex: condition.0 == "clear" ? 5 : 2
     )
   }
 }

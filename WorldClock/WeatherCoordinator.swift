@@ -116,6 +116,29 @@ final class WeatherCoordinator: ObservableObject {
     return presentation
   }
 
+  func outlook(
+    for coordinates: WorldCoordinates,
+    now: Date
+  ) -> WeatherOutlook {
+    let key = WeatherLocationKey(coordinates: coordinates)
+    guard let payload = payloads[key] else {
+      return requests[key] == nil ? .unavailable : .loading
+    }
+    let dailyExpiration = payload.dailyExpiresAt ?? payload.hourlyExpiresAt
+    let earliestExpiration = min(
+      min(payload.currentExpiresAt, payload.hourlyExpiresAt),
+      dailyExpiration
+    )
+    let state: WeatherOutlookState = earliestExpiration > now ? .available : .stale
+    return WeatherOutlook(
+      state: state,
+      current: payload.current,
+      hourly: payload.hourly,
+      daily: payload.daily,
+      fetchedAt: payload.fetchedAt
+    )
+  }
+
   func hasFailedRefresh(for coordinates: WorldCoordinates) -> Bool {
     failures[WeatherLocationKey(coordinates: coordinates)] != nil
   }
@@ -156,8 +179,10 @@ final class WeatherCoordinator: ObservableObject {
       switch registration.mode {
       case .live:
         return payload.currentExpiresAt <= now
+          || (payload.dailyExpiresAt ?? payload.hourlyExpiresAt) <= now
       case .exploring:
         return payload.hourlyExpiresAt <= now
+          || (payload.dailyExpiresAt ?? payload.hourlyExpiresAt) <= now
       }
     }
   }

@@ -39,6 +39,13 @@ struct WeatherReading: Codable, Equatable, Sendable {
   let conditionDescription: String
   let accessibilityDescription: String
   let symbolName: String
+  var apparentTemperatureCelsius: Double? = nil
+  var precipitationChance: Double? = nil
+  var humidity: Double? = nil
+  var windSpeedKilometresPerHour: Double? = nil
+  var windDirection: String? = nil
+  var visibilityKilometres: Double? = nil
+  var uvIndex: Int? = nil
 
   var isValid: Bool {
     date.timeIntervalSinceReferenceDate.isFinite
@@ -46,6 +53,34 @@ struct WeatherReading: Codable, Equatable, Sendable {
       && !conditionDescription.isEmpty
       && !accessibilityDescription.isEmpty
       && !symbolName.isEmpty
+      && apparentTemperatureCelsius.map(\.isFinite) ?? true
+      && precipitationChance.map { $0.isFinite && (0...1).contains($0) } ?? true
+      && humidity.map { $0.isFinite && (0...1).contains($0) } ?? true
+      && windSpeedKilometresPerHour.map { $0.isFinite && $0 >= 0 } ?? true
+      && visibilityKilometres.map { $0.isFinite && $0 >= 0 } ?? true
+      && uvIndex.map { $0 >= 0 } ?? true
+  }
+}
+
+struct WeatherDayReading: Codable, Equatable, Sendable {
+  let date: Date
+  let lowTemperatureCelsius: Double
+  let highTemperatureCelsius: Double
+  let conditionCode: String
+  let conditionDescription: String
+  let accessibilityDescription: String
+  let symbolName: String
+  let precipitationChance: Double
+
+  var isValid: Bool {
+    date.timeIntervalSinceReferenceDate.isFinite
+      && lowTemperatureCelsius.isFinite
+      && highTemperatureCelsius.isFinite
+      && !conditionDescription.isEmpty
+      && !accessibilityDescription.isEmpty
+      && !symbolName.isEmpty
+      && precipitationChance.isFinite
+      && (0...1).contains(precipitationChance)
   }
 }
 
@@ -54,15 +89,84 @@ struct CachedWeatherPayload: Codable, Equatable, Sendable {
   let currentExpiresAt: Date
   let hourly: [WeatherReading]
   let hourlyExpiresAt: Date
+  var daily: [WeatherDayReading] = []
+  var dailyExpiresAt: Date? = nil
   let fetchedAt: Date
 
   var isValid: Bool {
     current.isValid
       && currentExpiresAt.timeIntervalSinceReferenceDate.isFinite
       && hourlyExpiresAt.timeIntervalSinceReferenceDate.isFinite
+      && (dailyExpiresAt?.timeIntervalSinceReferenceDate.isFinite ?? true)
       && fetchedAt.timeIntervalSinceReferenceDate.isFinite
       && hourly.allSatisfy(\.isValid)
       && hourly.map(\.date) == hourly.map(\.date).sorted()
+      && daily.allSatisfy(\.isValid)
+      && daily.map(\.date) == daily.map(\.date).sorted()
+  }
+}
+
+enum WeatherOutlookState: Equatable, Sendable {
+  case available
+  case stale
+  case loading
+  case unavailable
+}
+
+struct WeatherOutlook: Equatable, Sendable {
+  let state: WeatherOutlookState
+  let current: WeatherReading?
+  let hourly: [WeatherReading]
+  let daily: [WeatherDayReading]
+  let fetchedAt: Date?
+
+  static let loading = WeatherOutlook(
+    state: .loading,
+    current: nil,
+    hourly: [],
+    daily: [],
+    fetchedAt: nil
+  )
+  static let unavailable = WeatherOutlook(
+    state: .unavailable,
+    current: nil,
+    hourly: [],
+    daily: [],
+    fetchedAt: nil
+  )
+}
+
+enum WeatherOutlookSelection {
+  static func outlook(
+    from outlook: WeatherOutlook,
+    mode: SelectedInstantMode,
+    selectedDate: Date,
+    timeZone: TimeZone
+  ) -> WeatherOutlook {
+    guard mode == .exploring else { return outlook }
+    guard outlook.state != .loading else { return .loading }
+    guard outlook.state != .unavailable,
+      let selectedHour = WeatherSelection.applicableHour(
+        at: selectedDate,
+        in: outlook.hourly
+      )
+    else {
+      return .unavailable
+    }
+
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    let selectedDay = calendar.startOfDay(for: selectedDate)
+
+    return WeatherOutlook(
+      state: outlook.state,
+      current: selectedHour,
+      hourly: outlook.hourly.filter { $0.date >= selectedHour.date },
+      daily: outlook.daily.filter {
+        calendar.startOfDay(for: $0.date) >= selectedDay
+      },
+      fetchedAt: outlook.fetchedAt
+    )
   }
 }
 

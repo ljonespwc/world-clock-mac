@@ -1,8 +1,8 @@
 # M11 App Store package
 
-Date: September 7, 2026
+Date: September 8, 2026
 
-Status: Metadata prepared for review and the final signed-build screenshots approved. Nothing in this document has been entered or published in App Store Connect.
+Status: The product-page metadata, signed build, screenshots, price, privacy disclosure, manual-release choice, sandbox explanations, and internal TestFlight setup are entered in App Store Connect. Availability, accessibility publication, reviewer contact, account-specific legal answers, and submission remain open.
 
 ## Product record
 
@@ -18,7 +18,7 @@ Status: Metadata prepared for review and the final signed-build screenshots appr
 | Secondary category         | None                                                                               |
 | Age rating                 | 4+; no objectionable-content categories                                            |
 | Business model             | Paid upfront; no subscription or in-app purchase                                   |
-| Provisional price          | US$19.99 or the equivalent App Store price point                                   |
+| Price                      | US$19.99 with App Store equivalents                                                  |
 | Marketing URL              | `https://mondoclock.com/`                                                          |
 | Support URL                | `https://mondoclock.com/support/`                                                  |
 | Privacy policy URL         | `https://mondoclock.com/privacy/`                                                  |
@@ -149,12 +149,31 @@ Prepare these account-scoped fields before associating the build:
 
 No demo account is required. Add the final signed build, screenshots, and a fresh fictional reviewer link only after the account record and metadata have been checked together.
 
-## Still required before entry in App Store Connect
+## Current App Store Connect state
 
-- Confirm whether `2026 Lance Jones` matches the Apple account’s legal copyright owner.
-- Confirm the US$19.99 price after beta feedback.
+As of September 8, 2026:
+
+- App Store name, subtitle, primary category, English (Canada) localization, age rating, third-party content answer, Apple standard licence, and manual release are saved.
+- The six approved screenshots are uploaded in the intended order and signed build `1.0 (1)` is attached.
+- Promotional text, description, keywords, support URL, marketing URL, copyright, and review notes are saved.
+- US$19.99 is the saved United States price, with Apple's territory equivalents.
+- The privacy policy URL and the conservative Name, Coarse Location, and Other User Content disclosures are published. Each is limited to app functionality, linked when included in a shared snapshot, and not used for tracking.
+- `com.apple.security.network.client` and `com.apple.developer.weatherkit` are listed with narrow usage explanations matching the signed archive.
+- App Store Connect reads `App Uses Non-Exempt Encryption: No` directly from build `1.0 (1)`; no export-compliance document is pending.
+- Internal TestFlight group **Mondo Internal** contains build `1.0 (1)`, Lance is invited, and the build's focused test guidance is saved.
+- VoiceOver, Dark Interface, Differentiate Without Color Alone, Sufficient Contrast, and Reduced Motion are saved as the Mac accessibility draft. Apple enables publication only after an app version is released, so the draft cannot yet be published.
+- Worldwide availability is saved for all 175 countries and regions, with each territory marked **Available on App Release**.
+- The Free Apps Agreement is active. The Paid Apps Agreement and Canadian bank account are processing. The Canadian GST/HST Form 506, U.S. Certificate of Foreign Status of Beneficial Owner, and U.S. Form W-8BEN are active. Apple's EU Digital Services Act trader verification is in review.
+- No version was added for review or submitted.
+
+## Still required before submission
+
+- Publish the five saved accessibility features after Apple enables the action for the released app version.
+- Enter the App Review contact name, phone number, and email after Lance confirms the exact private contact details for transmission.
 - Create one fresh fictional reviewer link shortly before submission.
-- Confirm export-compliance and DSA answers against the actual account and final archive.
-- Enter and publish these values only after Lance explicitly authorizes App Store Connect changes.
+- Confirm that the Digital Services Act review completes successfully.
+- Confirm that the processing Canadian bank account and Paid Apps Agreement become active.
+- Complete the internal TestFlight and clean-install findings record.
+- Do not click **Add for Review** or submit until Lance separately authorizes it.
 
 The source packaging preflight and current private-signing gap are recorded in [`m11-distribution-readiness.md`](m11-distribution-readiness.md).

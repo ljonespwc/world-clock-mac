@@ -8,6 +8,7 @@ extension Notification.Name {
   static let meridianManageWorlds = Notification.Name("MeridianManageWorlds")
   static let meridianShareWorld = Notification.Name("MeridianShareWorld")
   static let meridianOpenSharedWorld = Notification.Name("MeridianOpenSharedWorld")
+  static let mondoReopenApplication = Notification.Name("MondoReopenApplication")
 }
 
 @MainActor
@@ -25,8 +26,12 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
   private var expandedHostingController: NSViewController?
   private var ambientWindow: NSWindow?
   private var ambientHostingController: NSViewController?
+  private var ambientCollapsedFrame: NSRect?
+  private var ambientForecastTrayIsVisible = false
   private var settingsWindow: NSWindow?
   private var settingsHostingController: NSViewController?
+  private var weatherOutlookWindow: NSWindow?
+  private var weatherOutlookHostingController: NSViewController?
   private var importWindow: NSWindow?
   private var importHostingController: NSViewController?
   private var onboardingWindow: NSWindow?
@@ -39,7 +44,10 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     applicationState: ApplicationState,
     weatherCoordinator: WeatherCoordinator,
     preferences: NativeInteractionPreferences,
-    clockSurfaceReviewOverrides: ClockSurfaceReviewOverrides? = nil
+    clockSurfaceReviewOverrides: ClockSurfaceReviewOverrides? = nil,
+    opensMainWindowOnLaunch: Bool = ProcessInfo.processInfo.environment[
+      "XCTestConfigurationFilePath"
+    ] == nil
   ) {
     self.applicationState = applicationState
     self.weatherCoordinator = weatherCoordinator
@@ -49,11 +57,18 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     configureStatusItem()
     observeMenuBarLabel()
     observeSharedWorldLinks()
+    observeApplicationReopen()
     installKeyboardMonitor()
-    Task { @MainActor [weak self] in
-      try? await Task.sleep(for: .milliseconds(250))
-      guard let self, self.applicationState.requiresHomeConfirmation else { return }
-      self.showHomeOnboarding()
+    if opensMainWindowOnLaunch {
+      Task { @MainActor [weak self] in
+        try? await Task.sleep(for: .milliseconds(250))
+        guard let self else { return }
+        if self.applicationState.requiresHomeConfirmation {
+          self.showHomeOnboarding()
+        } else if !self.hasVisibleWindow {
+          self.showExpandedWindow()
+        }
+      }
     }
   }
 
@@ -170,13 +185,20 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     if !wasVisible {
       repairAmbientWindowFrame(window)
     }
+    let initialPresentationFrame = ambientHostingController == nil ? window.frame : nil
     if ambientHostingController == nil {
-      let root = AmbientDisplayView(reviewOverrides: reviewOverrides)
+      let root = AmbientDisplayView(
+        reviewOverrides: reviewOverrides,
+        onForecastTrayVisibilityChanged: { [weak self] isVisible in
+          self?.setAmbientForecastTrayVisible(isVisible)
+        }
+      )
         .environmentObject(applicationState)
         .environmentObject(weatherCoordinator)
       let controller = NSHostingController(rootView: root)
+      controller.sizingOptions = []
       ambientHostingController = controller
-      window.contentViewController = controller
+      window.contentView = controller.view
     }
     activateApplication()
     if window.isMiniaturized { window.deminiaturize(nil) }
@@ -187,6 +209,9 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       Task { @MainActor [weak self, weak window] in
         await Task.yield()
         guard let self, let window, window.isVisible else { return }
+        if let initialPresentationFrame {
+          window.setFrame(initialPresentationFrame, display: false)
+        }
         self.repairAmbientWindowFrame(window)
       }
     }
@@ -194,6 +219,37 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
 
   var ambientWindowIdentity: ObjectIdentifier? {
     ambientWindow.map(ObjectIdentifier.init)
+  }
+
+  var expandedWindowIdentity: ObjectIdentifier? {
+    expandedWindow.map(ObjectIdentifier.init)
+  }
+
+  var isExpandedWindowVisible: Bool {
+    expandedWindow?.isVisible == true
+  }
+
+  func handleApplicationReopen() {
+    showExpandedWindow()
+  }
+
+  func showWeatherOutlook(for entry: WorldEntry) {
+    guard !routeToHomeOnboardingIfNeeded() else { return }
+    dismissCompactPanel()
+    let window = weatherOutlookWindow ?? makeWeatherOutlookWindow()
+    let root = WeatherOutlookView(entry: entry)
+      .environmentObject(applicationState)
+      .environmentObject(weatherCoordinator)
+    let controller = NSHostingController(rootView: root)
+    controller.sizingOptions = []
+    weatherOutlookHostingController = controller
+    window.contentView = controller.view
+    window.title = "Weather in \(entry.city)"
+    repairWeatherOutlookWindowFrame(window)
+    activateApplication()
+    if window.isMiniaturized { window.deminiaturize(nil) }
+    window.makeKeyAndOrderFront(nil)
+    window.orderFrontRegardless()
   }
 
   func showSearch() {
@@ -349,6 +405,21 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       .store(in: &cancellables)
   }
 
+  private func observeApplicationReopen() {
+    NotificationCenter.default.publisher(for: .mondoReopenApplication)
+      .receive(on: RunLoop.main)
+      .sink { [weak self] _ in self?.handleApplicationReopen() }
+      .store(in: &cancellables)
+  }
+
+  private var hasVisibleWindow: Bool {
+    [expandedWindow, ambientWindow, settingsWindow, weatherOutlookWindow, importWindow,
+      onboardingWindow]
+      .compactMap { $0 }
+      .contains(where: \.isVisible)
+      || compactPanel?.isVisible == true
+  }
+
   private func updateMenuBarLabel() {
     guard let button = statusItem.button else { return }
     button.image = MenuBarItemStyle.symbolImage()
@@ -372,6 +443,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
       onSearch: { [weak self] in self?.showSearch() },
+      onOpenForecast: { [weak self] entry in self?.showWeatherOutlook(for: entry) },
       compactVisibleRowLimit: visibleRowLimit,
       reviewOverrides: clockSurfaceReviewOverrides
     )
@@ -432,6 +504,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       onOpenAmbient: { [weak self] in self?.showAmbientWindow() },
       onOpenSettings: { [weak self] in self?.showSettings() },
       onSearch: { [weak self] in self?.showSearch() },
+      onOpenForecast: { [weak self] entry in self?.showWeatherOutlook(for: entry) },
       reviewOverrides: clockSurfaceReviewOverrides
     )
     .environmentObject(applicationState)
@@ -535,6 +608,34 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     return window
   }
 
+  private func makeWeatherOutlookWindow() -> NSWindow {
+    let window = NSWindow(
+      contentRect: NSRect(origin: .zero, size: WeatherOutlookStyle.idealSize),
+      styleMask: [.titled, .closable, .miniaturizable, .resizable],
+      backing: .buffered,
+      defer: false
+    )
+    window.title = "Weather"
+    window.isReleasedWhenClosed = false
+    window.tabbingMode = .disallowed
+    window.collectionBehavior = [.moveToActiveSpace]
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.backgroundColor = NSColor(
+      calibratedRed: MeridianVisualStyle.surfaceRed,
+      green: MeridianVisualStyle.surfaceGreen,
+      blue: MeridianVisualStyle.surfaceBlue,
+      alpha: 1
+    )
+    window.titlebarSeparatorStyle = .none
+    window.minSize = WeatherOutlookStyle.minimumSize
+    let frameAutosaveName = "MondoWeatherOutlookWindowV2"
+    window.setFrameAutosaveName(frameAutosaveName)
+    _ = window.setFrameUsingName(frameAutosaveName)
+    window.delegate = self
+    weatherOutlookWindow = window
+    return window
+  }
+
   private func makeOnboardingWindow() -> NSWindow {
     let window = NSWindow(
       contentRect: NSRect(
@@ -579,16 +680,20 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     window.titlebarSeparatorStyle = .none
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
-    window.collectionBehavior = [.moveToActiveSpace, .fullScreenPrimary]
-    window.setFrameAutosaveName("MeridianAmbientWindow")
-    let restoredFrame = window.setFrameUsingName("MeridianAmbientWindow") ? window.frame : nil
+    window.collectionBehavior = [.moveToActiveSpace, .fullScreenNone]
+    let frameAutosaveName = "MondoLivingClockStripWindowV3"
+    window.setFrameAutosaveName(frameAutosaveName)
+    let restoredFrame = window.setFrameUsingName(frameAutosaveName) ? window.frame : nil
     let visibleFrames = NSScreen.screens.map(\.visibleFrame)
     let preferredFrame = (NSApp.keyWindow?.screen ?? NSScreen.main)?.visibleFrame
     window.minSize = AmbientWindowPositioning.minimumSize(
       visibleFrame: preferredFrame ?? visibleFrames.first ?? NSRect(origin: .zero, size: AmbientWindowPositioning.idealSize)
     )
+    window.maxSize = AmbientWindowPositioning.maximumSize(
+      visibleFrame: preferredFrame ?? visibleFrames.first ?? NSRect(origin: .zero, size: AmbientWindowPositioning.idealSize)
+    )
     window.setFrame(
-      AmbientWindowPositioning.largestFrame(
+      AmbientWindowPositioning.stripFrame(
         restoredFrame: restoredFrame,
         visibleFrames: visibleFrames,
         preferredVisibleFrame: preferredFrame
@@ -637,14 +742,63 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
       preferredVisibleFrame: preferredFrame
     ) ?? preferredFrame!
     window.minSize = AmbientWindowPositioning.minimumSize(visibleFrame: selectedFrame)
+    window.maxSize = AmbientWindowPositioning.maximumSize(
+      visibleFrame: selectedFrame,
+      includesForecastTray: ambientForecastTrayIsVisible
+    )
     window.setFrame(
-      AmbientWindowPositioning.largestFrame(
+      AmbientWindowPositioning.stripFrame(
         restoredFrame: window.frame,
         visibleFrames: visibleFrames,
         preferredVisibleFrame: preferredFrame
       ),
       display: false
     )
+  }
+
+  private func setAmbientForecastTrayVisible(_ isVisible: Bool) {
+    guard let window = ambientWindow,
+      let screen = window.screen ?? NSApp.keyWindow?.screen ?? NSScreen.main
+    else { return }
+    guard isVisible != ambientForecastTrayIsVisible else { return }
+
+    if isVisible {
+      ambientCollapsedFrame = window.frame
+    }
+    let collapsedFrame = ambientCollapsedFrame ?? window.frame
+    ambientForecastTrayIsVisible = isVisible
+    window.maxSize = AmbientWindowPositioning.maximumSize(
+      visibleFrame: screen.visibleFrame,
+      includesForecastTray: isVisible
+    )
+    let targetFrame = AmbientWindowPositioning.forecastTrayFrame(
+      collapsedFrame: collapsedFrame,
+      visibleFrame: screen.visibleFrame,
+      isVisible: isVisible
+    )
+
+    if !isVisible {
+      ambientCollapsedFrame = nil
+    }
+    NSAnimationContext.runAnimationGroup { context in
+      context.duration = 0.24
+      context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+      window.animator().setFrame(targetFrame, display: true)
+    }
+  }
+
+  private func repairWeatherOutlookWindowFrame(_ window: NSWindow) {
+    guard let screen = window.screen ?? NSApp.keyWindow?.screen ?? NSScreen.main else { return }
+    let visible = screen.visibleFrame
+    let width = min(max(window.frame.width, WeatherOutlookStyle.minimumSize.width), visible.width - 24)
+    let height = min(max(window.frame.height, WeatherOutlookStyle.minimumSize.height), visible.height - 24)
+    let repaired = NSRect(
+      x: min(max(window.frame.minX, visible.minX + 12), visible.maxX - width - 12),
+      y: min(max(window.frame.minY, visible.minY + 12), visible.maxY - height - 12),
+      width: width,
+      height: height
+    )
+    window.setFrame(repaired, display: false)
   }
 
   private func installPanelMonitors() {
@@ -738,7 +892,15 @@ extension NativePresentationCoordinator: NSWindowDelegate {
       } else if self.settingsWindow === closingWindow {
         closingWindow.contentViewController = NSViewController()
         self.settingsHostingController = nil
+      } else if self.weatherOutlookWindow === closingWindow {
+        closingWindow.contentViewController = NSViewController()
+        self.weatherOutlookHostingController = nil
       } else if self.ambientWindow === closingWindow {
+        if self.ambientForecastTrayIsVisible, let collapsedFrame = self.ambientCollapsedFrame {
+          closingWindow.setFrame(collapsedFrame, display: false)
+        }
+        self.ambientForecastTrayIsVisible = false
+        self.ambientCollapsedFrame = nil
         closingWindow.contentViewController = NSViewController()
         self.ambientHostingController = nil
       } else if self.importWindow === closingWindow {

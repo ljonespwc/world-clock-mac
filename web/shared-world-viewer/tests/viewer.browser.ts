@@ -220,19 +220,19 @@ test("keyboard accessibility, contrast and reduced motion in both views", async 
   );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
-test("no store listing is invented; informational dialog closes with Escape", async ({
+test("every acquisition action links to Mondo Clock on the Mac App Store", async ({
   page,
 }) => {
   await open(page);
-  await page
-    .locator("#page-hero-acquisition")
-    .getByRole("button", { name: "Get Mondo for Mac", exact: true })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "has not been announced",
+  const links = page.getByRole("link", {
+    name: "Get Mondo for Mac",
+    exact: true,
+  });
+  await expect(links).toHaveCount(3);
+  await expect(links.first()).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/us/app/mondo-clock/id6809886360",
   );
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
 });
 test("settled globe performs no repeated draws or network polling", async ({
   page,

@@ -1,7 +1,9 @@
 import { productName } from "../shared/presentation";
 export const brandName = productName(import.meta.env.VITE_PRODUCT_NAME);
-// Set only once a real acquisition destination has been approved.
-const destination = import.meta.env.VITE_MAC_URL as string | undefined;
+export const defaultAcquisitionURL =
+  "https://apps.apple.com/us/app/mondo-clock/id6809886360";
+const destination =
+  (import.meta.env.VITE_MAC_URL as string | undefined) ?? defaultAcquisitionURL;
 export function weatherEndpoint(): string | null {
   if (import.meta.env.VITE_WEATHER_MODE !== "live") return null;
   const value = import.meta.env.VITE_WEATHER_URL as string | undefined;

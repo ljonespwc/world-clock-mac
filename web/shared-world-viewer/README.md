@@ -79,7 +79,7 @@ Run `npm run weather:canary` after private provisioning, then `npm run weather:l
 
 The production handler fails closed without transport-bound authorization and rate controls. A raw fragment alone cannot prove that a weather request belongs to an authorized World. No public endpoint is runnable merely by supplying credentials. The short-code handler now supplies stored-snapshot authorization; public enablement still needs approved production storage and controls.
 
-`src/config.ts` centralizes acquisition and configurable `VITE_PRODUCT_NAME` branding; the build also updates static landing copy. Set `VITE_MAC_URL` to an approved HTTPS destination at build time. Without it, **Get Mondo for Mac** opens an honest informational dialog, never a fictional App Store listing. The current candidate has no configured destination.
+`src/config.ts` centralizes acquisition and configurable `VITE_PRODUCT_NAME` branding; the build also updates static landing copy. **Get Mondo for Mac** uses the approved public listing at <https://apps.apple.com/us/app/mondo-clock/id6809886360>. `VITE_MAC_URL` remains an optional build-time override for an approved HTTPS destination.
 
 ## Evidence
 

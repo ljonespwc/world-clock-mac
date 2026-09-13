@@ -12,9 +12,17 @@ test("homepage shows an explicit public example with a live clock and no import 
   await page.clock.setFixedTime(instant);
   await page.goto("/");
   await expect(page).toHaveTitle("Mondo — A world clock for Mac");
-  await expect(
-    page.getByRole("button", { name: "Get Mondo for Mac", exact: true }),
-  ).toHaveCount(3);
+  const acquisitionLinks = page.getByRole("link", {
+    name: "Get Mondo for Mac",
+    exact: true,
+  });
+  await expect(acquisitionLinks).toHaveCount(3);
+  for (const link of await acquisitionLinks.all()) {
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://apps.apple.com/us/app/mondo-clock/id6809886360",
+    );
+  }
   await expect(page.locator(".world-name")).toHaveCount(0);
   await expect(page.locator(".shared-note")).toHaveCount(0);
   await expect(page.locator(".places")).toBeVisible();
@@ -146,7 +154,7 @@ test("invalid and ambiguous World parameters do not fall back to the homepage ex
   }
 });
 
-test("landing content reflows, editorial art loads, and the closing acquisition action works", async ({
+test("landing content reflows, editorial art loads, and acquisition links are consistent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -302,17 +310,14 @@ test("landing content reflows, editorial art loads, and the closing acquisition 
   }
   const violations = await new AxeBuilder({ page }).analyze();
   expect(violations.violations).toEqual([]);
-  await page.locator("#benefits-acquisition .get-mac").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.locator("#benefits-acquisition .get-mac")).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/us/app/mondo-clock/id6809886360",
+  );
   const offlineQuestion = page.locator(".landing-questions details").last();
   await offlineQuestion.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(offlineQuestion.locator("p")).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(offlineQuestion.locator("p")).toBeHidden();
-  await page.locator("#page-hero-acquisition .get-mac").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
 });

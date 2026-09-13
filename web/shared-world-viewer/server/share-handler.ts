@@ -196,8 +196,8 @@ export function createShareHandler(options: {
         const remaining = world.entries.length - cities.length;
         const description = `See local time, weather, and daylight across ${listedCities}${remaining > 0 ? `, plus ${remaining} more` : ""}.`;
         const pageURL = origin + "/s/" + code;
-        const imageURL = origin + "/assets/mondo-share-preview.png?v=20260907a";
-        const metadata = `<meta property="og:type" content="website"><meta property="og:title" content="${escapeHTML(title)}"><meta property="og:description" content="${escapeHTML(description)}"><meta property="og:site_name" content="${escapeHTML(brand)}"><meta property="og:url" content="${escapeHTML(pageURL)}"><meta property="og:image" content="${escapeHTML(imageURL)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Earth at night"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHTML(imageURL)}">`;
+        const imageURL = origin + "/assets/mondo-share-preview.png?v=20260913a";
+        const metadata = `<meta property="og:type" content="website"><meta property="og:title" content="${escapeHTML(title)}"><meta property="og:description" content="${escapeHTML(description)}"><meta property="og:site_name" content="${escapeHTML(brand)}"><meta property="og:url" content="${escapeHTML(pageURL)}"><meta property="og:image" content="${escapeHTML(imageURL)}"><meta property="og:image:secure_url" content="${escapeHTML(imageURL)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Earth at night"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHTML(title)}"><meta name="twitter:description" content="${escapeHTML(description)}"><meta name="twitter:image" content="${escapeHTML(imageURL)}">`;
         let html = options.html
           .replace(
             /<title>[\s\S]*?<\/title>/,
@@ -208,7 +208,10 @@ export function createShareHandler(options: {
             () =>
               `<meta name="description" content="${escapeHTML(description)}">`,
           )
-          .replace("</head>", () => metadata + "</head>");
+          .replace(
+            /<!-- mondo-social-metadata:start -->[\s\S]*?<!-- mondo-social-metadata:end -->|<\/head>/,
+            (match) => (match === "</head>" ? metadata + "</head>" : metadata),
+          );
         if (previewCrawler)
           html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
         return new Response(request.method === "HEAD" ? null : html, {

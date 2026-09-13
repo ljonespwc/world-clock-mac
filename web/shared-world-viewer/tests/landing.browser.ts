@@ -12,6 +12,25 @@ test("homepage shows an explicit public example with a live clock and no import 
   await page.clock.setFixedTime(instant);
   await page.goto("/");
   await expect(page).toHaveTitle("Mondo — A world clock for Mac");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    "Mondo — A world clock for Mac",
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://mondoclock.com/assets/mondo-share-preview.png?v=20260913a",
+  );
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+    "content",
+    "1200",
+  );
+  await expect(
+    page.locator('meta[property="og:image:height"]'),
+  ).toHaveAttribute("content", "630");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary_large_image",
+  );
   const acquisitionLinks = page.getByRole("link", {
     name: "Get Mondo for Mac",
     exact: true,

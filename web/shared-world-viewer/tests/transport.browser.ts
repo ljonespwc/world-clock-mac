@@ -139,6 +139,8 @@ test("crawler gets specific metadata and no scripts or weather", async ({
     "content",
     /mondo-share-preview\.png/,
   );
+  await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
   expect(requests.some((r) => r.includes("/api/"))).toBe(false);
   expect(await page.locator("script").count()).toBe(0);
   const weather = await request.post(

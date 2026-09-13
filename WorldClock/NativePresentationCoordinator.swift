@@ -681,7 +681,7 @@ final class NativePresentationCoordinator: NSObject, ObservableObject {
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.collectionBehavior = [.moveToActiveSpace, .fullScreenNone]
-    let frameAutosaveName = "MondoLivingClockStripWindowV3"
+    let frameAutosaveName = "MondoLivingClockStripWindowV4"
     window.setFrameAutosaveName(frameAutosaveName)
     let restoredFrame = window.setFrameUsingName(frameAutosaveName) ? window.frame : nil
     let visibleFrames = NSScreen.screens.map(\.visibleFrame)

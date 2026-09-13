@@ -1,8 +1,8 @@
 import AppKit
 
 enum AmbientWindowPositioning {
-  static let idealSize = NSSize(width: 1_440, height: 330)
-  static let preferredMinimumSize = NSSize(width: 760, height: 280)
+  static let idealSize = NSSize(width: 1_440, height: 370)
+  static let preferredMinimumSize = NSSize(width: 760, height: 360)
   static let preferredMaximumHeight: CGFloat = 390
   static let forecastTrayHeight: CGFloat = 600
 

@@ -124,9 +124,12 @@ enum LivingClockRotation {
   static func shouldPause(
     isVisible: Bool,
     forecastTrayIsVisible: Bool,
+    pointerIsInside: Bool,
     selectedInstantMode: SelectedInstantMode
   ) -> Bool {
-    !isVisible || forecastTrayIsVisible || selectedInstantMode == .exploring
+    !isVisible
+      || selectedInstantMode == .exploring
+      || (forecastTrayIsVisible && pointerIsInside)
   }
 
   static func featuredEntry(

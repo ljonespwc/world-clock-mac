@@ -51,6 +51,9 @@ struct AmbientReviewOverrides: Equatable, Sendable {
 struct LivingClockStripLayout: Equatable, Sendable {
   static let maximumVisiblePlaces = 6
   static let cardSpacing: CGFloat = 10
+  static let topBarHeight: CGFloat = 42
+  static let topBarTopInset: CGFloat = 10
+  static let minimumTopBarToRailGap: CGFloat = 10
 
   let visiblePlaces: Int
   let cardHeight: CGFloat
@@ -64,7 +67,7 @@ struct LivingClockStripLayout: Equatable, Sendable {
       return LivingClockStripLayout(
         visiblePlaces: width >= 1_180 ? 4 : 3,
         cardHeight: 250,
-        horizontalInset: width >= 900 ? 24 : 16
+        horizontalInset: width >= 1_180 ? 36 : (width >= 900 ? 24 : 16)
       )
     }
     let visiblePlaces: Int
@@ -76,8 +79,15 @@ struct LivingClockStripLayout: Equatable, Sendable {
     }
     return LivingClockStripLayout(
       visiblePlaces: visiblePlaces,
-      cardHeight: 218,
-      horizontalInset: width >= 900 ? 24 : 16
+      cardHeight: 206,
+      horizontalInset: width >= 1_180 ? 36 : (width >= 900 ? 24 : 16)
+    )
+  }
+
+  func cardTopInset(in stripHeight: CGFloat) -> CGFloat {
+    max(
+      Self.topBarTopInset + Self.topBarHeight + Self.minimumTopBarToRailGap,
+      (stripHeight - cardHeight) / 2
     )
   }
 }

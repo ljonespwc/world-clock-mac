@@ -17,6 +17,7 @@ struct AmbientDisplayView: View {
   @State private var stripHeight = AmbientWindowPositioning.idealSize.height
   @State private var forecastTransitionGeneration = 0
   @State private var isForecastWindowTransitioning = false
+  @State private var isPointerInside = false
 
   let reviewOverrides: AmbientReviewOverrides?
   let onForecastTrayVisibilityChanged: (Bool) -> Void
@@ -49,6 +50,7 @@ struct AmbientDisplayView: View {
     LivingClockRotation.shouldPause(
       isVisible: isVisible,
       forecastTrayIsVisible: forecastTrayTargetIsVisible,
+      pointerIsInside: isPointerInside,
       selectedInstantMode: applicationState.selectedInstantMode
     )
   }
@@ -105,24 +107,24 @@ struct AmbientDisplayView: View {
         .transition(.opacity)
 
         VStack(spacing: 0) {
-          ZStack {
+          ZStack(alignment: .top) {
             if let featured {
-              VStack(spacing: 12) {
-                topBar(featured: featured, chrome: chrome, layout: layout)
-                cardRail(
-                  featuredEntryID: featured.id,
-                  palette: palette,
-                  chrome: chrome,
-                  layout: layout,
-                  availableWidth: proxy.size.width
-                )
-                .frame(height: layout.cardHeight)
-              }
-              .padding(.horizontal, layout.horizontalInset)
-              .padding(.top, 10)
-              .padding(.bottom, 16)
+              topBar(featured: featured, chrome: chrome, layout: layout)
+                .padding(.top, LivingClockStripLayout.topBarTopInset)
+                .zIndex(1)
+
+              cardRail(
+                featuredEntryID: featured.id,
+                palette: palette,
+                chrome: chrome,
+                layout: layout,
+                availableWidth: proxy.size.width
+              )
+              .frame(height: layout.cardHeight)
+              .padding(.top, layout.cardTopInset(in: min(stripHeight, proxy.size.height)))
             }
           }
+          .padding(.horizontal, layout.horizontalInset)
           .frame(height: min(stripHeight, proxy.size.height), alignment: .top)
           .clipped()
 
@@ -141,6 +143,7 @@ struct AmbientDisplayView: View {
         effectiveReduceMotion ? nil : .easeInOut(duration: LivingClockRotation.transitionDuration),
         value: scene.identifier
       )
+      .onHover { isPointerInside = $0 }
       .onChange(of: layout.visiblePlaces, initial: true) { _, visiblePlaces in
         let capacity = max(1, visiblePlaces)
         visibleCardCapacity = capacity
@@ -223,28 +226,41 @@ struct AmbientDisplayView: View {
   ) -> some View {
     let hasOverflow = orderedEntries.count > layout.visiblePlaces
     return HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 1) {
-        Text("LIVING CLOCK")
-          .font(.system(size: 11, weight: .semibold))
-          .tracking(1.5)
-        Text(world.name)
-          .font(.system(size: 12, weight: .regular))
-          .foregroundStyle(chrome.secondary)
-          .lineLimit(1)
+      Menu {
+        ForEach(applicationState.worlds) { candidate in
+          Button {
+            _ = applicationState.switchWorld(to: candidate.id)
+          } label: {
+            if candidate.id == applicationState.activeWorldID {
+              Label(candidate.name, systemImage: "checkmark")
+            } else {
+              Text(candidate.name)
+            }
+          }
+        }
+      } label: {
+        MeridianWorldMenuLabel(
+          worldName: world.name,
+          compact: false,
+          accentColor: MeridianVisualStyle.accent,
+          separatorColor: chrome.secondary.opacity(0.72),
+          nameColor: chrome.primary
+        )
       }
-      .foregroundStyle(chrome.primary)
-      .padding(.horizontal, 10)
-      .padding(.vertical, 7)
-      .background {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
-          .fill(chrome.fill)
-      }
-      .overlay {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
-          .stroke(chrome.stroke, lineWidth: 1)
-      }
+      .menuStyle(.button)
+      .buttonStyle(.plain)
+      .meridianWorldMenuChrome(
+        compact: false,
+        fill: chrome.fill,
+        stroke: chrome.stroke
+      )
+      .focusEffectDisabled()
+      .fixedSize(horizontal: true, vertical: false)
       .shadow(color: chrome.shadow, radius: 8, y: 2)
       .padding(.leading, hasOverflow ? 40 : 0)
+      .help("Switch Worlds")
+      .accessibilityLabel("Active World, \(world.name)")
+      .accessibilityHint("Switch Worlds")
 
       Spacer(minLength: 12)
 
@@ -272,7 +288,7 @@ struct AmbientDisplayView: View {
       .accessibilityLabel("Forecast for \(featured.displayName)")
       .accessibilityValue(forecastTrayTargetIsVisible ? "Expanded" : "Collapsed")
     }
-    .frame(height: 42)
+    .frame(height: LivingClockStripLayout.topBarHeight)
   }
 
   @ViewBuilder

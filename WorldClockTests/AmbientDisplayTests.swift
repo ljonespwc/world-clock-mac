@@ -304,10 +304,16 @@ final class AmbientDisplayTests: XCTestCase {
   }
 
   func testStripLayoutShowsSixPlacesAtNormalWidthAndRecomposesForSmallerWindows() {
-    XCTAssertEqual(
-      LivingClockStripLayout.resolve(width: 1_200, usesAccessibilityTextSize: false).visiblePlaces,
-      6
+    let fullLayout = LivingClockStripLayout.resolve(
+      width: 1_200,
+      usesAccessibilityTextSize: false
     )
+    XCTAssertEqual(fullLayout.visiblePlaces, 6)
+    XCTAssertEqual(fullLayout.horizontalInset, 36)
+    XCTAssertEqual(fullLayout.cardHeight, 206)
+    let cardTopInset = fullLayout.cardTopInset(in: 330)
+    XCTAssertEqual(cardTopInset, 62)
+    XCTAssertEqual(330 - cardTopInset - fullLayout.cardHeight, cardTopInset)
     XCTAssertEqual(
       LivingClockStripLayout.resolve(width: 1_000, usesAccessibilityTextSize: false).visiblePlaces,
       5
@@ -417,7 +423,10 @@ final class AmbientDisplayTests: XCTestCase {
       visibleFrames: [primary],
       preferredVisibleFrame: primary
     )
-    XCTAssertEqual(fallback.size, NSSize(width: primary.width - 24, height: 330))
+    XCTAssertEqual(
+      fallback.size,
+      NSSize(width: primary.width - 24, height: AmbientWindowPositioning.idealSize.height)
+    )
     XCTAssertEqual(fallback.midX, primary.midX)
     XCTAssertEqual(fallback.maxY, primary.maxY - 12)
 
@@ -428,7 +437,12 @@ final class AmbientDisplayTests: XCTestCase {
         visibleFrames: [primary],
         preferredVisibleFrame: primary
       ),
-      validRestored
+      NSRect(
+        x: validRestored.minX,
+        y: validRestored.minY,
+        width: validRestored.width,
+        height: AmbientWindowPositioning.preferredMinimumSize.height
+      )
     )
   }
 

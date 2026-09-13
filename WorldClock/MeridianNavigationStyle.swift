@@ -15,20 +15,37 @@ enum MeridianNavigationStyle {
 struct MeridianWorldMenuLabel: View {
   let worldName: String
   let compact: Bool
+  let accentColor: Color
+  let separatorColor: Color
+  let nameColor: Color
+
+  init(
+    worldName: String,
+    compact: Bool,
+    accentColor: Color = MeridianVisualStyle.accent,
+    separatorColor: Color = MeridianVisualStyle.tertiary,
+    nameColor: Color = MeridianVisualStyle.primary
+  ) {
+    self.worldName = worldName
+    self.compact = compact
+    self.accentColor = accentColor
+    self.separatorColor = separatorColor
+    self.nameColor = nameColor
+  }
 
   var body: some View {
     (
       Text("WORLD")
         .font(.system(size: compact ? 9 : 10, weight: .semibold))
         .tracking(1.1)
-        .foregroundColor(MeridianVisualStyle.accent)
+        .foregroundColor(accentColor)
         + Text(" · ")
         .font(.system(size: compact ? 11 : 12, weight: .medium))
-        .foregroundColor(MeridianVisualStyle.tertiary)
+        .foregroundColor(separatorColor)
         + Text(worldName.uppercased())
         .font(.system(size: compact ? 15 : 17, weight: .semibold))
         .tracking(0.35)
-        .foregroundColor(MeridianVisualStyle.primary)
+        .foregroundColor(nameColor)
     )
     .lineLimit(1)
     .minimumScaleFactor(0.78)
@@ -45,6 +62,8 @@ struct MeridianWorldMenuLabel: View {
 
 struct MeridianWorldMenuChrome: ViewModifier {
   let compact: Bool
+  let fill: Color
+  let stroke: Color
 
   func body(content: Content) -> some View {
     content
@@ -52,18 +71,32 @@ struct MeridianWorldMenuChrome: ViewModifier {
       .frame(minHeight: compact ? 40 : MeridianNavigationStyle.worldMenuHeight)
       .background {
         RoundedRectangle(cornerRadius: MeridianNavigationStyle.cornerRadius + 1, style: .continuous)
-          .fill(Color.white.opacity(0.045))
+          .fill(fill)
       }
       .overlay {
         RoundedRectangle(cornerRadius: MeridianNavigationStyle.cornerRadius + 1, style: .continuous)
-          .stroke(MeridianVisualStyle.accent.opacity(0.20), lineWidth: 1)
+          .stroke(stroke, lineWidth: 1)
       }
   }
 }
 
 extension View {
   func meridianWorldMenuChrome(compact: Bool) -> some View {
-    modifier(MeridianWorldMenuChrome(compact: compact))
+    modifier(
+      MeridianWorldMenuChrome(
+        compact: compact,
+        fill: Color.white.opacity(0.045),
+        stroke: MeridianVisualStyle.accent.opacity(0.20)
+      )
+    )
+  }
+
+  func meridianWorldMenuChrome(
+    compact: Bool,
+    fill: Color,
+    stroke: Color
+  ) -> some View {
+    modifier(MeridianWorldMenuChrome(compact: compact, fill: fill, stroke: stroke))
   }
 }
 

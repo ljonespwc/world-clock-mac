@@ -155,11 +155,12 @@ final class LivingClockSceneTests: XCTestCase {
     )
   }
 
-  func testRotationRunsThroughPointerAndKeyboardInteractionButPausesForForecastOrTimeTravel() {
+  func testRotationPausesOnlyForHiddenTimeTravelOrForecastInteraction() {
     XCTAssertFalse(
       LivingClockRotation.shouldPause(
         isVisible: true,
         forecastTrayIsVisible: false,
+        pointerIsInside: true,
         selectedInstantMode: .live
       )
     )
@@ -167,6 +168,15 @@ final class LivingClockSceneTests: XCTestCase {
       LivingClockRotation.shouldPause(
         isVisible: true,
         forecastTrayIsVisible: true,
+        pointerIsInside: true,
+        selectedInstantMode: .live
+      )
+    )
+    XCTAssertFalse(
+      LivingClockRotation.shouldPause(
+        isVisible: true,
+        forecastTrayIsVisible: true,
+        pointerIsInside: false,
         selectedInstantMode: .live
       )
     )
@@ -174,6 +184,7 @@ final class LivingClockSceneTests: XCTestCase {
       LivingClockRotation.shouldPause(
         isVisible: true,
         forecastTrayIsVisible: false,
+        pointerIsInside: false,
         selectedInstantMode: .exploring
       )
     )
@@ -181,6 +192,7 @@ final class LivingClockSceneTests: XCTestCase {
       LivingClockRotation.shouldPause(
         isVisible: false,
         forecastTrayIsVisible: false,
+        pointerIsInside: false,
         selectedInstantMode: .live
       )
     )
